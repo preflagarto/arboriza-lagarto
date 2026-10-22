@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar árvore' if is_edit else 'Nova árvore' }}{% endblock %}
+{% block content %}
+<div class="form-page">
+ <div class="eyebrow"><a class="eyebrow-back" href="{{ url_for('home') }}">← VOLTAR AO INVENTÁRIO</a> <span class="eyebrow-line"></span> {{ 'EDIÇÃO DE REGISTRO' if is_edit else 'NOVO REGISTRO' }}</div>
+ <div class="form-header"><div><h1>{{ 'Editar' if is_edit else 'Cadastrar' }} <em>árvore.</em></h1><p>Preencha a ficha botânica. Os campos com <strong>*</strong> são obrigatórios; os demais podem ser complementados depois.</p></div>{% if is_edit %}<div class="header-actions"><a class="button button-outline" target="_blank" rel="noopener" href="{{ url_for('preview_tree',tree_id=tree.id) }}">↗ Visualizar página</a><a class="button button-primary" href="{{ url_for('export_tree',tree_id=tree.id) }}">↓ Exportar HTML</a></div>{% endif %}</div>
+ <form class="tree-form" method="post" enctype="multipart/form-data" action="{{ url_for('edit_tree', tree_id=tree.id) if is_edit else url_for('new_tree') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-body">
+   <div class="form-main">
+    <section class="form-panel"><div class="panel-heading"><span class="step-no">01</span><div><h2>Identificação botânica</h2><p>Informações fundamentais para identificar a espécie.</p></div></div><div class="field-grid">
+     <div class="field"><label for="nome_comum">Nome vulgar / comum <span>*</span></label><input id="nome_comum" name="nome_comum" value="{{ tree.get('nome_comum','') }}" placeholder="Ex.: Ipê-amarelo" maxlength="250" required></div>
+     <div class="field"><label for="nome_cientifico">Nome científico <span>*</span></label><input id="nome_cientifico" name="nome_cientifico" value="{{ tree.get('nome_cientifico','') }}" placeholder="Ex.: Handroanthus chrysotrichus" maxlength="250" required></div>
+     <div class="field"><label for="familia">Família</label><input id="familia" name="familia" value="{{ tree.get('familia','') }}" placeholder="Ex.: Bignoniaceae" maxlength="250"></div>
+     <div class="field"><label for="origem">Origem</label><input id="origem" name="origem" value="{{ tree.get('origem','') }}" placeholder="Ex.: Nativa do Brasil" maxlength="250"></div>
+    </div></section>
+    <section class="form-panel"><div class="panel-heading"><span class="step-no">02</span><div><h2>Ecologia e ocorrência</h2><p>Onde a espécie ocorre e como se desenvolve.</p></div></div><div class="field-grid">
+     <div class="field field-full"><label for="ocorrencia">Ocorrência</label><textarea id="ocorrencia" name="ocorrencia" rows="3" placeholder="Regiões, biomas e ambientes de ocorrência...">{{ tree.get('ocorrencia','') }}</textarea></div>
+     <div class="field"><label for="porte">Porte</label><input id="porte" name="porte" list="portes" value="{{ tree.get('porte','') }}" placeholder="Ex.: Médio (6 a 12 m)" maxlength="250"><datalist id="portes"><option value="Pequeno"><option value="Médio"><option value="Grande"></datalist></div>
+     <div class="field"><label for="estagio_sucessional">Estágio sucessional ecológico</label><input id="estagio_sucessional" name="estagio_sucessional" list="estagios" value="{{ tree.get('estagio_sucessional','') }}" placeholder="Selecione ou digite" maxlength="250"><datalist id="estagios"><option value="Pioneira"><option value="Secundária inicial"><option value="Secundária tardia"><option value="Clímax"><option value="Não informado"></datalist></div>
+    </div></section>
+    <section class="form-panel"><div class="panel-heading"><span class="step-no">03</span><div><h2>Descrição da espécie</h2><p>Textos exibidos em seções da página final.</p></div></div><div class="field-grid">
+      <div class="field field-full"><label for="caracteristicas">Características</label><textarea id="caracteristicas" name="caracteristicas" rows="5" placeholder="Descreva tronco, folhas, flores, frutos e demais características...">{{ tree.get('caracteristicas','') }}</textarea></div>
+      <div class="field field-full"><label for="fenologia">Fenologia</label><textarea id="fenologia" name="fenologia" rows="4" placeholder="Ex.: Floração de agosto a janeiro. Frutificação de fevereiro a abril.">{{ tree.get('fenologia','') }}</textarea></div>
+      <div class="field field-full"><label for="uso">Uso</label><textarea id="uso" name="uso" rows="4" placeholder="Ex.: Arborização urbana, paisagismo, madeira, alimentação da fauna...">{{ tree.get('uso','') }}</textarea></div>
+    </div></section>
+    <section class="form-panel"><div class="panel-heading"><span class="step-no">04</span><div><h2>Registro fotográfico</h2><p>JPG, PNG ou WebP, até 12 MB por imagem. As fotos são otimizadas automaticamente.</p></div></div><div class="photo-grid">{% for key, label, hint in [('foto_arvore','Foto da árvore','Imagem principal da página'),('foto_fruto','Foto do fruto','Detalhe dos frutos'),('foto_folha','Foto da folha','Detalhe das folhas')] %}
+      <div class="photo-field"><label for="{{ key }}">{{ label }}</label><div class="photo-drop" data-photo-drop><div class="photo-preview {% if tree.get(key) %}has-photo{% endif %}" data-photo-preview>{% if tree.get(key) %}<img src="{{ url_for('uploaded_photo',filename=tree[key]) }}" alt="{{ label }} cadastrada">{% else %}<span class="photo-symbol">↥</span><strong>Selecionar imagem</strong><small>{{ hint }}</small>{% endif %}</div><input type="file" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp,image/gif" data-photo-input><span class="photo-choose">{{ 'Trocar imagem' if tree.get(key) else 'Escolher arquivo' }} ↗</span></div>{% if tree.get(key) %}<label class="remove-photo"><input type="checkbox" name="remover_{{ key }}" value="1"> Remover foto atual ao salvar</label>{% endif %}</div>
+     {% endfor %}</div></section>
+   </div>
+   <aside class="form-side"><div class="tips-box"><span class="tips-icon">✳</span><h3>Uma página por árvore.</h3><p>Quando salvar, você poderá gerar um arquivo <strong>.html</strong> completo, com fotos, estilos e interação incluídos.</p><div class="tip-separator"></div><div class="tips-item"><span>01</span> Preencha a ficha.</div><div class="tips-item"><span>02</span> Adicione as fotografias.</div><div class="tips-item"><span>03</span> Salve e exporte o HTML.</div></div><div class="aside-note"><strong>🌿 Dica de campo</strong><p>Você pode voltar a um registro e atualizá-lo quantas vezes quiser.</p></div></aside>
+  </div>
+  <div class="form-submit-bar"><span><strong>{{ 'Edição do registro nº %03d'|format(tree.id) if is_edit else 'Novo registro botânico' }}</strong><small>Os dados serão salvos somente neste computador.</small></span><div><a class="button button-outline" href="{{ url_for('home') }}">Voltar</a><button class="button button-primary" type="submit">{{ 'Salvar alterações' if is_edit else 'Salvar cadastro' }} <span>→</span></button></div></div>
+ </form>
+ {% if is_edit %}<div class="danger-zone"><div><strong>Excluir este registro</strong><p>A árvore e suas fotos serão removidas permanentemente do cadastro.</p></div><form method="post" action="{{ url_for('delete_tree',tree_id=tree.id) }}" data-confirm="Excluir definitivamente este registro e suas fotografias?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="delete-button">Excluir árvore</button></form></div>{% endif %}
+</div>
+{% endblock %}

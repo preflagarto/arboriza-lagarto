@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#154632">
+  <title>{% block title %}Painel{% endblock %} • Arboriza Lagarto</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <script defer src="{{ url_for('static', filename='admin.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="Arboriza Lagarto - início"><span class="brand-mark">✳</span><span><strong>ARBORIZA</strong><small>LAGARTO · SE</small></span></a>
+      <div class="nav-label">ESPAÇO DE TRABALHO</div>
+      <nav class="side-nav">
+        <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint == 'home' %}active{% endif %}"><span class="nav-icon">▦</span> Visão geral</a>
+        <a href="{{ url_for('new_tree') }}" class="nav-item {% if request.endpoint == 'new_tree' %}active{% endif %}"><span class="nav-icon">✳</span> Cadastrar árvore</a>
+        <a href="{{ url_for('public_catalog') }}" class="nav-item" target="_blank" rel="noopener"><span class="nav-icon">↗</span> Catálogo público</a>
+        <a href="{{ url_for('export_all') }}" class="nav-item"><span class="nav-icon">↓</span> Baixar todos os HTMLs</a>
+      </nav>
+      <div class="sidebar-foot"><span class="online-dot"></span> Uso na rede Wi-Fi local <p>Os registros e fotos ficam armazenados no computador servidor.</p></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><span class="breadcrumbs">PROJETO DE ARBORIZAÇÃO <span class="crumb-slash">/</span> LAGARTO, SERGIPE</span><span class="topbar-pill">🌱 INVENTÁRIO BOTÂNICO</span></header>
+      <div class="admin-brand-strip" aria-label="Identidade institucional"><img src="{{ url_for('static', filename='semdu_prefeitura.png') }}" alt="SEMDU e Prefeitura de Lagarto"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
+      <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, msg in messages %}<div class="flash {{ category }}" role="status">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="app-footer">Arboriza Lagarto <span>·</span> Gerador de páginas botânicas <span>·</span> Gerador de HTML estático</footer>
+      <div class="admin-brand-strip" aria-label="Identidade institucional"><img src="{{ url_for('static', filename='semdu_prefeitura.png') }}" alt="SEMDU e Prefeitura de Lagarto"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
+    </div>
+  </div>
+</body>
+</html>
