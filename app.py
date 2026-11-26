@@ -19,6 +19,8 @@ from flask import (
 )
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from legado.formato import EQUIPE_TECNICA, FIELDS, PHOTOS, filename_for, institutional_assets
+
 Image.MAX_IMAGE_PIXELS = 25_000_000
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -40,11 +42,6 @@ app.config.update(
     TEMPLATES_AUTO_RELOAD=True,
 )
 
-FIELDS = (
-    "familia", "nome_cientifico", "nome_comum", "origem", "ocorrencia",
-    "porte", "estagio_sucessional", "caracteristicas", "fenologia", "uso",
-)
-PHOTOS = {"foto_arvore": "Árvore", "foto_fruto": "Fruto", "foto_folha": "Folha"}
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 
 
@@ -93,10 +90,6 @@ def slugify(text: str) -> str:
     normalized = unicodedata.normalize("NFKD", text)
     ascii_text = normalized.encode("ascii", "ignore").decode("ascii").lower()
     return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", ascii_text))[:65] or "arvore"
-
-
-def filename_for(tree: dict) -> str:
-    return f"arvore-{tree['id']:04d}.html"
 
 
 def get_tree(tree_id: int) -> dict:
@@ -218,26 +211,6 @@ def image_data_uri(filename: str | None) -> str | None:
     if not path.is_file():
         return None
     return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-
-
-# Identidade visual e créditos institucionais usados em TODAS as páginas públicas.
-LOGO_SEMDU = BASE_DIR / "static" / "semdu_prefeitura.png"
-LOGO_BRASAO = BASE_DIR / "static" / "brasao_lagarto.webp"
-EQUIPE_TECNICA = [
-    ("Arthur Sérgio de Almeida Reis", "Prefeito do Município de Lagarto"),
-    ("Jackson Santos do Nascimento Junior", "Secretário Municipal de Desenvolvimento Urbano"),
-    ("Aline Oliveira Moura", "Engenheira Florestal"),
-    ("Rafael Dias de Aragão", "Técnico em Agrimensura"),
-    ("DEBORAH EVELLEN ALMEIDA REIS", "Estagiária de Biologia"),
-    ("Verônica da Costa Reis", "Estagiária de Arquitetura"),
-]
-
-
-def institutional_assets() -> dict:
-    return {
-        "semdu": "data:image/png;base64," + base64.b64encode(LOGO_SEMDU.read_bytes()).decode("ascii"),
-        "brasao": "data:image/webp;base64," + base64.b64encode(LOGO_BRASAO.read_bytes()).decode("ascii"),
-    }
 
 
 def catalog_thumbnail(filename: str | None) -> str | None:

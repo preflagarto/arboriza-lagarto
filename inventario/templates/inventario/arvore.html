@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ arvore.codigo_identificador }} · {{ arvore.especie.nome_popular }}</title></head>
+<body><main>
+    <a href="{% url 'catalogo-publico' %}">Catálogo municipal</a>
+    <h1>{{ arvore.especie.nome_popular }}</h1>
+    <p><i>{{ arvore.especie.nome_cientifico }}</i> · {{ arvore.codigo_identificador }}</p>
+    <p>{{ arvore.endereco_referencia }} · {{ arvore.bairro.nome }} · {{ arvore.latitude }}, {{ arvore.longitude }}</p>
+    <p>{{ arvore.get_porte_estimado_display }} · {{ arvore.get_estado_fitossanitario_display }}</p>
+</main></body></html>
