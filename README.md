@@ -70,3 +70,28 @@ O perfil local usa `postgresql:///arboriza`. Para outro banco, defina `DATABASE_
 As 17 entidades estão distribuídas em cinco aplicações. No banco, duas relações um para um e uma restrição em `Usuario` garantem que cada conta tenha exatamente um perfil compatível. O índice do CPF fica na tabela da conta para que o PostgreSQL imponha a unicidade apenas entre contas ativas. A chave numérica interna, o UUID público e o código municipal de cada árvore têm funções distintas.
 
 Execute `uv run pytest -n auto` para testar o esquema no PostgreSQL e as exportações do Flask. O perfil de testes usa cache em memória e tarefas Celery síncronas. A sequência completa das verificações de qualidade consta no [plano de migração](plan.md).
+
+### Operações por domínio
+
+| Rota | Acesso e finalidade |
+|---|---|
+| `GET /` e `GET /api/arvores/` | Consulta pública. Aceitam `busca`, `bairro` e `especie` (UUID), e `estado`. A lista inclui as fotos ativas. |
+| `POST /api/arvores/<uuid>/intervencoes/` | Técnicos e administradores informam `tipo_acao`, `data_intervencao`, `parecer_tecnico` e `estado_resultante`. A intervenção e o estado da árvore são gravados juntos. |
+| `GET /api/denuncias/` e `GET /api/denuncias/<uuid>/` | Cada cidadão vê suas denúncias. A equipe pode consultar toda a fila. Filtros da lista incluem `status`, `bairro`, `arvore` e `data_abertura` (AAAA-MM-DD). |
+| `GET /api/denuncias/<uuid>/anexos/<anexo_uuid>/` | O download verifica o acesso à denúncia e o vínculo do anexo. Configure `ARBORIZA_ANEXOS_DIR` como diretório privado de mídia. O campo `url_arquivo` da foto guarda a chave relativa a esse diretório. |
+| `POST /api/denuncias/<uuid>/tramitacoes/` | A equipe informa `status_novo`, `parecer_tecnico` e, opcionalmente, `observacoes_vistoria`. Durante uma etapa aberta, pode registrar um novo parecer mantendo o status. |
+| `GET /api/indicadores/`, `GET /api/arvores/exportar/` e `GET /api/denuncias/exportar/` | Técnicos e administradores consultam totais e exportam CSV UTF-8 com os filtros da listagem correspondente. |
+| `POST /api/servidores/` | Um administrador autenticado cadastra a conta funcional com `nome_completo`, `email`, `password`, `matricula`, `cargo` e `perfil` (`TECNICO` ou `ADMINISTRADOR`). O primeiro administrador pode ser provisionado localmente via `createsuperuser`, indicando um perfil de servidor existente. |
+
+O cadastro de servidores, o registro de intervenções e a tramitação de denúncias gravam a auditoria na mesma transação. O log identifica o servidor, a operação, o registro afetado e a mudança. O primeiro administrador responde pelo próprio cadastro inicial.
+
+**Permissões do PostgreSQL.** Use um papel proprietário para migrações e outro papel para o processo web e o worker. Após migrar, execute o primeiro comando abaixo com a conexão do proprietário. Substitua `arboriza_app` pelo papel de execução já provisionado para as tabelas de negócio. O segundo comando pode ser executado com a conexão da aplicação.
+
+```bash
+uv run python manage.py configurar_auditoria arboriza_app
+uv run python manage.py configurar_auditoria arboriza_app --verificar
+```
+
+O comando concede somente `SELECT` e `INSERT` na tabela de auditoria e verifica os privilégios efetivos, inclusive os herdados. A configuração é revertida se o papel retiver permissões incompatíveis.
+
+**Notificações.** A tramitação cria uma notificação persistente e agenda a tarefa Celery após o commit. Configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` para o SMTP do município. Após uma falha do broker ou do SMTP, `uv run python manage.py reenviar_notificacoes` recoloca os e-mails pendentes ou com falha na fila. O reenvio reutiliza a notificação original.
