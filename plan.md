@@ -1,15 +1,28 @@
 # Plano de migração do Arboriza Lagarto para Django
 
-O objetivo é evoluir o gerador local de fichas em Flask para um sistema municipal com inventário georreferenciado, consulta pública, participação cidadã e gestão técnica. Os dados botânicos, as fotografias, os endereços públicos existentes e as exportações HTML para uso offline devem sobreviver à migração. O comportamento esperado está em [requisitos.md](requisitos.md) e as entidades e restrições estão em [modelagem.md](modelagem.md).
+Migrar o catálogo da SEMDU de Flask e SQLite para Django e PostgreSQL. Ao final, a população poderá localizar árvores e acompanhar denúncias, e a equipe municipal poderá registrar intervenções e consultar o histórico de cada exemplar. A migração deve preservar dados botânicos, fotos, endereços públicos e fichas HTML para uso offline.
 
-## 1. Preparar a aplicação Django
+As entregas abaixo seguem as regras de negócio, o modelo de dados e as diretrizes de desenvolvimento do repositório. [Requisitos](requisitos.md) · [Modelagem](modelagem.md) · [Diretrizes técnicas](AGENT.md)
 
-- Adotar Django com templates renderizados no servidor e PostgreSQL como banco de destino. Organizar o sistema por domínio e implementar as relações e restrições das 17 entidades da modelagem.
-- Definir o modelo de usuário e configurar `AUTH_USER_MODEL` antes da primeira migração. Cada usuário terá exatamente uma especialização, cidadão ou servidor. Aplicar as permissões de Público, Técnico e Administrador no servidor, inclusive nas consultas a anexos e nas exportações.
-- Usar os modelos de usuário, cidadão, servidor e token de recuperação para identidade. Espécie, bairro e categoria de denúncia formam os catálogos auxiliares. Árvore, foto de árvore, intervenção e foto de intervenção compõem o inventário. Comentário, denúncia, tramitação, foto de denúncia e notificação sustentam a participação cidadã. O log de auditoria registra as operações críticas.
-- Implementar auditoria desde a primeira operação administrativa. Gravar a alteração e seu log na mesma transação, identificando autor, data, hora e alteração. Conceder à conta da aplicação apenas leitura e inserção na tabela de logs.
+## 1. Preparar a aplicação e o banco
 
-## 2. Migrar o catálogo existente
+- Configurar Python 3.12+, Django 5.2 LTS e PostgreSQL 16+. Manter as páginas públicas em templates Django. Para a API do mapa e as demais consultas HTTP que retornam dados, adotar uma das opções previstas no guia, Django REST Framework ou Django Ninja.
+- Gerenciar dependências com `uv`. Separar `base.py`, `local.py`, `test.py` e `production.py` em `config/settings/`. Carregar a configuração por variáveis de ambiente. Configurar Redis para cache e Celery para tarefas como envio de e-mail e consolidação de acessos.
+- Distribuir as 17 entidades entre identidade e acesso, catálogos auxiliares, inventário e intervenções, participação cidadã e auditoria. Definir `AUTH_USER_MODEL` antes da primeira migração e referenciá-lo por `settings.AUTH_USER_MODEL` ou `get_user_model()`. Cada conta terá um perfil de cidadão ou servidor, e os servidores terão papel técnico ou administrativo.
+- Usar `BigAutoField` para chaves internas e UUID único e indexado nas rotas públicas da API. Manter o código municipal da árvore e o protocolo de denúncia como identificadores de negócio. Ao tornar um campo obrigatório em tabela existente, permitir nulos na primeira migração, preencher e conferir os dados e aplicar a restrição em uma nova migração. Preservar as migrações já integradas ou aplicadas.
+
+## 2. Organizar a implementação por domínio
+
+| Camada | Aplicação no Arboriza |
+|---|---|
+| Modelos (`models.py`) | Definir campos, relações, índices e restrições no banco. Garantir, por exemplo, a unicidade do código da árvore e do par de coordenadas. |
+| Escrita (`services.py`) | Implementar serviços tipados com `@transaction.atomic`. Ao registrar uma intervenção ou tramitar uma denúncia, gravar a mudança e a auditoria na mesma transação, com autor e data. Acionar tarefas Celery por `transaction.on_commit()`. Fazer essas chamadas explicitamente no serviço. |
+| Leitura (`selectors.py`) | Concentrar filtros do catálogo, fila de denúncias e indicadores em consultas tipadas pelo ORM. Na lista de árvores, carregar espécie e bairro com `select_related()` e coleções de fotos exibidas com `prefetch_related()`. |
+| HTTP (`apis.py` ou `views.py`) | Declarar a permissão de cada rota, validar a entrada, chamar o serviço ou seletor e renderizar o template ou serializar a resposta. Documentar o acesso anônimo à consulta pública. Verificar perfil e titularidade também em anexos e exportações. |
+
+Implementar a auditoria junto à primeira operação administrativa. Conceder à conta da aplicação apenas leitura e inserção na tabela de logs e testar que um erro durante a gravação do log também desfaz a mudança de negócio.
+
+## 3. Migrar o catálogo existente
 
 O SQLite atual contém textos botânicos e fotos de árvore, fruto e folha. O esquema carece de coordenadas, bairro, estado fitossanitário e servidor responsável. Antes de emitir um código municipal ou uma placa, a equipe técnica precisa confirmar se a ficha descreve um exemplar físico ou uma espécie.
 
@@ -20,7 +33,7 @@ O SQLite atual contém textos botânicos e fotos de árvore, fruto e folha. O es
 | Revisão técnica | Manter os dados incompletos em área de revisão. Um servidor confirma espécie e exemplar, informa localização e estado observado e verifica a fotografia. Registrar a autoria da revisão separadamente da proveniência do legado. |
 | Publicação | Gerar código e URL estáveis para o exemplar validado. Manter os endereços legados acessíveis e redirecioná-los quando houver correspondência confirmada. Preservar a ficha HTML individual, o catálogo index.html e o ZIP com imagens incorporadas e links relativos. Verificar a navegação offline após descompactar o pacote. |
 
-## 3. Implementar as entregas e verificar a cobertura funcional
+## 4. Entregar e validar as funcionalidades
 
 A ordem abaixo segue as dependências entre contas, inventário, participação e relatórios. Cada linha associa regras e requisitos à verificação que encerra a entrega.
 
@@ -33,7 +46,22 @@ A ordem abaixo segue as dependências entre contas, inventário, participação 
 | Denúncias | RN03, RN12–RN14, RN16. RF31–RF39 | Aceitar denúncia vinculada a uma árvore ou a um ponto no mapa, com categoria, descrição, fotos opcionais e protocolo único. Disponibilizar fila técnica filtrada por estado, bairro, data ou árvore, com anexos, vistoria e parecer. Testar abertura, análise, vistoria e encerramento como concluída ou improcedente. Verificar que cada cidadão acompanha apenas suas denúncias e recebe atualização no painel e por e-mail a cada mudança de estado ou parecer. Permitir reenvio de e-mail após falha sem duplicar a tramitação. |
 | Gestão e transparência | RN09–RN10, RN16, RN20. RF46–RF50 | Disponibilizar consulta administrativa dos logs por usuário, ação e período. Entregar ao técnico e ao administrador indicadores de árvores por bairro e estado, denúncias por estado e árvores mais acessadas, com exportação filtrada em CSV UTF-8 e PDF. Oferecer estatísticas públicas por bairro, espécies predominantes e taxa de resolução. Conferir os totais com uma base de resultados conhecidos e verificar o sigilo dos dados pessoais. |
 
-## 4. Homologar os requisitos não funcionais
+## 5. Testar as entregas e homologar o sistema
+
+Para cada serviço, cobrir o fluxo de sucesso, as falhas de validação e, quando aplicável, a reversão da transação. Usar `pytest` com `pytest-django`, criar os dados com `factory_boy` em `tests/factories.py` e simular serviços externos com `pytest-mock` ou `responses`. No fluxo de denúncias, verificar que a tarefa de e-mail só é agendada após a confirmação da transação e que o reenvio mantém um único registro da tramitação.
+
+A partir da criação do projeto Django, executar as verificações do guia a cada entrega. Configurar o `mypy` com `django-stubs`. Na verificação de implantação, usar as configurações de produção.
+
+```bash
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run mypy .
+uv run python manage.py makemigrations --check --dry-run
+uv run pytest -n auto
+uv run python manage.py check --deploy
+```
+
+Além das verificações de código, homologar as metas de operação e de uso em campo.
 
 | Requisitos | Verificação para aceite |
 |---|---|
@@ -43,7 +71,7 @@ A ordem abaixo segue as dependências entre contas, inventário, participação 
 | RNF13–RNF16 | Monitorar mensalmente a disponibilidade de 99,5% da área pública e dos destinos de QR Codes. Automatizar backups incrementais diários e completos semanais de banco e mídias, com réplica externa e retenção mínima de 30 dias. Ensaiar restauração com RPO de até 24 horas e RTO de até quatro horas. Testar imutabilidade dos logs e configurar retenção mínima de cinco anos. |
 | RNF17–RNF20 | Homologar as duas últimas versões estáveis de Chrome, Firefox, Safari e Edge nas plataformas aplicáveis. Verificar intercâmbio GeoJSON em WGS 84 com pontos conhecidos, CSV UTF-8, PDF e leitura dos QR Codes SVG e PNG após impressão. Documentar configuração, migrações e operação. Automatizar regressões de CPF, coordenadas, permissões, ciclo de denúncias e exportações legadas. |
 
-## 5. Fazer a virada para produção
+## 6. Fazer a virada para produção
 
 1. Ensaiar a migração em homologação e reconciliar o total de fichas de origem com as importadas e as pendentes. Conferir vínculos das fotos, nomes dos arquivos exportados e endereços antigos.
 2. Suspender edições no Flask, fazer a cópia final do banco e dos uploads e executar a importação no Django. Manter a instalação de origem preservada durante a conferência.
