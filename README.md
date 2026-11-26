@@ -23,7 +23,7 @@ Descompacte o ZIP **dos HTMLs exportados** e publique tudo junto em um host est�
 
 ## Branding e equipe técnica
 
-As imagens `static/semdu_prefeitura.png` e `static/brasao_lagarto.webp` e os seis integrantes da equipe constam no cabeçalho e no rodapé das fichas e do catálogo. As imagens são transformadas em `data:` URI pelo Flask na hora de exportar. Os nomes ficam configurados em `EQUIPE_TECNICA` no arquivo `app.py`.
+As imagens `static/semdu_prefeitura.png` e `static/brasao_lagarto.webp` e os seis integrantes da equipe constam no cabeçalho e no rodapé das fichas e do catálogo. As imagens são transformadas em `data:` URI pelo Flask na hora de exportar. Os nomes ficam configurados em `EQUIPE_TECNICA` em [legado/formato.py](legado/formato.py).
 
 ## Pastas
 
@@ -57,7 +57,7 @@ uv run python manage.py migrate
 uv run python manage.py runserver
 ```
 
-O perfil local usa `postgresql:///arboriza`. Para outro banco, defina `DATABASE_URL`. O catálogo HTML abre em `/`. A API pública do Django REST Framework oferece uma lista paginada em `/api/arvores/` e a consulta individual em `/api/arvores/<uuid>/`. O catálogo começa vazio. A importação do SQLite faz parte da etapa 3 do plano.
+O perfil local usa `postgresql:///arboriza`. Para outro banco, defina `DATABASE_URL`. O catálogo HTML abre em `/`. A API pública do Django REST Framework oferece uma lista paginada em `/api/arvores/` e a consulta individual em `/api/arvores/<uuid>/`. O catálogo municipal começa vazio. Para trazer as fichas do SQLite, siga a seção de migração abaixo.
 
 | Configuração | Uso |
 |---|---|
@@ -95,3 +95,33 @@ uv run python manage.py configurar_auditoria arboriza_app --verificar
 O comando concede somente `SELECT` e `INSERT` na tabela de auditoria e verifica os privilégios efetivos, inclusive os herdados. A configuração é revertida se o papel retiver permissões incompatíveis.
 
 **Notificações.** A tramitação cria uma notificação persistente e agenda a tarefa Celery após o commit. Configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` para o SMTP do município. Após uma falha do broker ou do SMTP, `uv run python manage.py reenviar_notificacoes` recoloca os e-mails pendentes ou com falha na fila. O reenvio reutiliza a notificação original.
+
+### Migrar o catálogo Flask
+
+Prepare uma **cópia consistente da mesma instalação** com `arvores.db` e a pasta `uploads/` lado a lado. Faça a cópia com o Flask parado ou use o mecanismo de backup do SQLite e uma cópia correspondente das fotos. O importador abre o SQLite em modo de leitura. Use a conexão do proprietário para as migrações Django.
+
+```bash
+uv run python manage.py migrate
+uv run python manage.py importar_catalogo /caminho/da/copia --simular
+uv run python manage.py importar_catalogo /caminho/da/copia
+uv run python manage.py importar_catalogo /caminho/da/copia
+```
+
+A simulação lista, por ID, campos ausentes, caminhos das fotos, problemas de leitura e possíveis duplicidades pelo nome científico. Cada linha da saída é um objeto JSON. Na segunda importação da mesma cópia, o resumo deve indicar as fichas como `inalterada`. Compare o total de origem com o inventário e confira os IDs ausentes na cópia antes da virada.
+
+O papel que importa a cópia precisa de leitura e escrita nas tabelas de fichas e fotos legadas. Na publicação, o papel da aplicação também precisa de `USAGE` na sequência `inventario_arvore_id_seq` para reservar o identificador municipal.
+
+Cada ficha é importada em sua própria transação. O PostgreSQL guarda a linha de origem, incluindo ID, slug e datas, e os bytes das fotos com seus tipos e SHA-256. Uma interrupção permite reexecutar o comando. Enquanto a ficha aguarda revisão, uma cópia corrigida pode atualizar os dados ou recuperar uma foto. A falta de um arquivo já recuperado é registrada no inventário. Fichas que desapareceram da cópia são listadas e preservadas. Divergências em fichas já revisadas são relatadas para conferência.
+
+**Revisão técnica.** No navegador, abra `/revisao/legado/` e entre com uma conta de técnico ou administrador. Escolha a ficha, confira a descrição e as fotos e registre a decisão usando os catálogos de espécies e bairros do município.
+
+Pela API, técnicos e administradores consultam `GET /api/legado/fichas/?situacao=PENDENTE`. A resposta contém o UUID da ficha, os dados originais, o inventário e, para cada foto recuperada, o tipo, o endereço de consulta e o hash. Envie a decisão a `POST /api/legado/fichas/<uuid>/revisar/`, usando os UUIDs da espécie e do bairro dos catálogos municipais.
+
+| Decisão | Campos e resultado |
+|---|---|
+| `ESPECIE` | Enviar `situacao` e `especie`. A ficha botânica continua acessível no catálogo histórico. |
+| `PUBLICADA` | Enviar também `bairro`, `endereco_referencia`, `latitude`, `longitude`, `porte_estimado`, `estado_fitossanitario`, `foto_confirmada` (por exemplo, `foto_arvore`) e `foto_sha256` da imagem verificada. A resposta traz o código municipal e a URL estável do exemplar. |
+
+A decisão registra o servidor e a data da revisão em separado dos dados de origem. O catálogo municipal em `/` lista os exemplares validados. O catálogo histórico em `/catalogo` e os arquivos `arvore-0001.html`, `arvore-0002.html` etc. continuam acessíveis. As URLs antigas das fichas passam a redirecionar para o exemplar após a confirmação.
+
+**Exportação offline.** No Django, `/arvores/<id_origem>/exportar` entrega a ficha histórica individual, `/exportar-catalogo` entrega o índice e `/baixar-todos-html` ou `/exportar-todas` entrega o ZIP do acervo importado. Descompacte o ZIP e abra `index.html`. As fichas usam links relativos e levam as fotos, as marcas institucionais, os estilos e os scripts no próprio HTML.

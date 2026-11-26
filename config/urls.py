@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from identidade.views import CadastroServidor
 from inventario.views import (
@@ -17,6 +17,7 @@ from participacao.views import (
 )
 
 urlpatterns = [
+    path("", include("legado.urls")),
     path("api/servidores/", CadastroServidor.as_view(), name="cadastrar-servidor"),
     path("", CatalogoPublico.as_view(), name="catalogo-publico"),
     path("api/arvores/", ArvoresPublicas.as_view({"get": "list"}), name="arvore-lista"),

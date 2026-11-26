@@ -41,6 +41,15 @@
  <div class="wrap hero-under"><span class="scroll-mark">INVENTÁRIO ARBÓREO</span><span>LAGARTO, SERGIPE · BRASIL</span></div>
 </header>
 <main>
+{% if legada %}
+<section class="section"><div class="wrap">
+{% if municipal %}<h2>Exemplar do inventário municipal</h2>
+<p>{{ municipal.codigo_identificador }} · {{ municipal.especie.nome_popular }} (<i>{{ municipal.especie.nome_cientifico }}</i>)</p>
+<p>{{ municipal.endereco_referencia }} · {{ municipal.bairro.nome }} · {{ municipal.latitude }}, {{ municipal.longitude }}</p>
+<p>{{ municipal.get_porte_estimado_display() }} · {{ municipal.get_estado_fitossanitario_display() }}</p>
+{% else %}<p>Ficha botânica do catálogo histórico de Lagarto.</p>{% endif %}
+</div></section>
+{% endif %}
 <section id="identificacao" class="section"><div class="wrap identity"><div class="identity-intro"><div class="section-label">01 / IDENTIFICAÇÃO</div><h2 class="section-heading">Quem é esta <em>árvore?</em></h2><p class="lead">Cada espécie conta uma história. Conheça sua classificação botânica e os ambientes nos quais está presente.</p></div><div class="identity-card" aria-label="Ficha de identificação">
 {% for title, value, cname in [('Nome comum',tree.nome_comum,''),('Nome científico',tree.nome_cientifico,'scientific'),('Família',tree.familia,''),('Origem',tree.origem,''),('Ocorrência',tree.ocorrencia,''),('Porte',tree.porte,''),('Estágio sucessional',tree.estagio_sucessional,'')] %}
 {% if value %}<div class="identity-row"><span class="identity-label">{{ title }}</span><span class="identity-value {{ cname }}">{{ value }}</span></div>{% endif %}

@@ -29,6 +29,8 @@ dependencies = [
     { name = "django", extra = ["argon2"] },
     { name = "django-environ" },
     { name = "djangorestframework" },
+    { name = "jinja2" },
+    { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
 ]
 
@@ -38,7 +40,6 @@ dev = [
     { name = "djangorestframework-stubs" },
     { name = "factory-boy" },
     { name = "flask" },
-    { name = "pillow" },
     { name = "pytest-django" },
     { name = "pytest-xdist" },
     { name = "ruff" },
@@ -51,6 +52,8 @@ requires-dist = [
     { name = "django", extras = ["argon2"], specifier = ">=5.2.8,<5.3" },
     { name = "django-environ", specifier = ">=0.12,<1" },
     { name = "djangorestframework", specifier = ">=3.16,<4" },
+    { name = "jinja2", specifier = ">=3.1,<4" },
+    { name = "pillow", specifier = ">=10,<13" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
 ]
 
@@ -60,7 +63,6 @@ dev = [
     { name = "djangorestframework-stubs", specifier = ">=3.16,<4" },
     { name = "factory-boy", specifier = ">=3.3,<4" },
     { name = "flask", specifier = ">=3,<4" },
-    { name = "pillow", specifier = ">=10,<13" },
     { name = "pytest-django", specifier = ">=4.11,<5" },
     { name = "pytest-xdist", specifier = ">=3.8,<4" },
     { name = "ruff", specifier = ">=0.12" },
