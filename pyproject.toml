@@ -1,0 +1,49 @@
+[project]
+name = "arboriza-lagarto"
+version = "0.1.0"
+description = "Inventário municipal de árvores de Lagarto"
+requires-python = ">=3.12"
+dependencies = [
+    "Django[argon2]>=5.2.8,<5.3",
+    "celery[redis]>=5.5,<6",
+    "cryptography>=45",
+    "django-environ>=0.12,<1",
+    "djangorestframework>=3.16,<4",
+    "psycopg[binary]>=3.2,<4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=5.2,<6",
+    "djangorestframework-stubs>=3.16,<4",
+    "factory-boy>=3.3,<4",
+    "pytest-django>=4.11,<5",
+    "pytest-xdist>=3.8,<4",
+    "ruff>=0.12",
+    # Dependências dos testes de regressão do catálogo Flask.
+    "flask>=3,<4",
+    "pillow>=10,<13",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+extend-exclude = ["app.py", "tests/test_app.py", "**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["^app\\.py$", "^tests/test_app\\.py$", "/migrations/"]
+check_untyped_defs = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "environ", "factory.*"]
+ignore_missing_imports = true

@@ -45,3 +45,28 @@ As imagens `static/semdu_prefeitura.png` e `static/brasao_lagarto.webp` e os sei
 ## Testes
 
 Após instalar as dependências, opcionalmente instale `pytest` e execute `python -m pytest tests/ -q` na pasta do projeto.
+
+## Base Django do inventário municipal
+
+A aplicação Django tem banco próprio. O painel Flask e as exportações existentes continuam disponíveis pelos comandos acima. Para preparar a nova base, use Python 3.12 ou superior, `uv`, PostgreSQL 16 ou superior e Redis. Execute na raiz do repositório com uma conta PostgreSQL que possa criar o banco local.
+
+```bash
+uv sync --locked
+createdb arboriza
+uv run python manage.py migrate
+uv run python manage.py runserver
+```
+
+O perfil local usa `postgresql:///arboriza`. Para outro banco, defina `DATABASE_URL`. O catálogo HTML abre em `/`. A API pública do Django REST Framework oferece uma lista paginada em `/api/arvores/` e a consulta individual em `/api/arvores/<uuid>/`. O catálogo começa vazio. A importação do SQLite faz parte da etapa 3 do plano.
+
+| Configuração | Uso |
+|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.local` é o padrão do comando de gestão. O WSGI e o worker usam `config.settings.production` por padrão. |
+| `DATABASE_URL`, `TEST_DATABASE_URL` | URLs PostgreSQL da aplicação e da conexão usada pelo pytest para criar seus bancos. Por padrão os testes usam a conexão local a `arboriza`. O usuário de testes precisa de permissão `CREATEDB`. |
+| `REDIS_URL`, `CELERY_BROKER_URL` | O cache e a fila Celery usam, por padrão, os bancos Redis locais 1 e 0, respectivamente. Para iniciar um worker local, use `DJANGO_SETTINGS_MODULE=config.settings.local uv run celery -A config worker`. |
+| `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` | Em produção, definir uma chave secreta e os nomes de host separados por vírgulas. O perfil de produção também exige `DATABASE_URL` e HTTPS. |
+| `ARBORIZA_DADOS_KEY`, `ARBORIZA_INDICE_KEY` | Chaves privadas independentes para criptografar os dados de contato e localizar contas ativas por e-mail ou CPF. Configurá-las antes de criar contas e preservá-las junto ao procedimento de restauração. A primeira usa o formato de `cryptography.fernet.Fernet.generate_key()`. Para a segunda, usar um segredo aleatório de 32 bytes ou mais. |
+
+As 17 entidades estão distribuídas em cinco aplicações. No banco, duas relações um para um e uma restrição em `Usuario` garantem que cada conta tenha exatamente um perfil compatível. O índice do CPF fica na tabela da conta para que o PostgreSQL imponha a unicidade apenas entre contas ativas. A chave numérica interna, o UUID público e o código municipal de cada árvore têm funções distintas.
+
+Execute `uv run pytest -n auto` para testar o esquema no PostgreSQL e as exportações do Flask. O perfil de testes usa cache em memória e tarefas Celery síncronas. A sequência completa das verificações de qualidade consta no [plano de migração](plan.md).

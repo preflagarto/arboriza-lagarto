@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo de árvores de Lagarto</title>
+</head>
+<body>
+    <main>
+        <h1>Catálogo de árvores de Lagarto</h1>
+        {% if arvores %}
+            <ul>
+                {% for arvore in arvores %}
+                    <li>{{ arvore.especie.nome_popular }} · {{ arvore.bairro.nome }} · {{ arvore.codigo_identificador }}</li>
+                {% endfor %}
+            </ul>
+            {% if is_paginated %}
+                <nav aria-label="Páginas do catálogo">
+                    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+                    Página {{ page_obj.number }} de {{ paginator.num_pages }}
+                    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <p>Nenhuma árvore cadastrada.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
