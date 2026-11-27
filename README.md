@@ -5,6 +5,10 @@ O Arboriza Lagarto é o inventário de árvores da SEMDU de Lagarto (SE). No por
 | Para | Onde acessar no Django |
 |---|---|
 | Consultar o inventário municipal | `/` para a lista e `/arvores/<uuid>/` para a página de um exemplar |
+| Localizar árvores no mapa | `/mapa/` com busca, filtros e marcadores por estado fitossanitário |
+| Consultar os indicadores públicos | `/transparencia/` |
+| Criar conta, recuperar senha e acompanhar denúncias | `/conta/cadastrar/`, `/conta/recuperar/` e `/conta/` |
+| Cadastrar árvores e analisar denúncias | `/gestao/` para a equipe municipal |
 | Consultar o acervo histórico importado | `/catalogo` para a lista e `/catalogo/arvore/<id_origem>` para a ficha |
 | Revisar fichas como técnico ou administrador | `/revisao/legado/` |
 | Levar o acervo histórico para uso offline | `/baixar-todos-html` |
@@ -13,7 +17,7 @@ Uma ficha histórica pode descrever uma espécie inteira. Ela ganha um código m
 
 ## Iniciar o Django localmente
 
-Use Python 3.12 ou superior, `uv` e PostgreSQL 16 ou superior. Na raiz do repositório, com o PostgreSQL em execução, instale as dependências e prepare o banco. Execute `createdb` apenas na primeira instalação, com um usuário autorizado a criar bancos.
+Use Python 3.12 ou superior, `uv` e PostgreSQL 16 ou superior. Redis e o worker Celery atendem à contagem de acessos e às notificações. Na raiz do repositório, com o PostgreSQL em execução, instale as dependências e prepare o banco. Execute `createdb` apenas na primeira instalação, com um usuário autorizado a criar bancos.
 
 ```bash
 uv sync --locked
@@ -63,6 +67,16 @@ A simulação escreve o inventário na saída do terminal. Cada linha é um obje
 
 **5. Exportar para uso offline.** Baixe o ZIP em `/baixar-todos-html` ou `/exportar-todas`, descompacte-o e abra `index.html`. Mantenha o índice e as fichas `arvore-0001.html`, `arvore-0002.html` etc. na mesma pasta. Os links são relativos, e os arquivos incorporam as imagens, as marcas institucionais, os estilos e os scripts. Para baixar apenas o índice, use `/exportar-catalogo`. Para uma única ficha, use `/arvores/<id_origem>/exportar`.
 
+## Usar o portal
+
+No catálogo e no mapa, busque pelo código, nome popular, nome científico ou endereço. O marcador abre um cartão com a foto principal, o estado da árvore e o link da ficha. A ficha reúne a galeria, os dados botânicos, as intervenções e os comentários. As placas em SVG e PNG apontam para essa mesma URL após edições ou supressão. O mapa usa Leaflet 1.9.4 e MarkerCluster 1.5.3 distribuídos com o projeto e carrega os mapas de fundo do OpenStreetMap.
+
+O cidadão entra por e-mail e senha. Em `/conta/`, pode atualizar telefone e senha, acompanhar seus protocolos e consultar os pareceres recebidos. A recuperação envia um link com validade de uma hora. Solicitar outro link invalida o anterior. Para denunciar um exemplar conhecido, use o link da ficha. Para um local sem árvore catalogada, abra `/denuncias/nova/`, informe o bairro e escolha o ponto no mapa, use o GPS ou preencha as coordenadas.
+
+Na gestão, cadastre espécies e bairros antes de registrar exemplares. O cadastro de árvore exige ao menos uma fotografia. A ficha oferece à equipe os comandos para edição e registro de intervenção. A supressão preserva a ficha, o código e o histórico. Na fila de denúncias, a equipe filtra os casos, abre o protocolo e registra análise, vistoria, conclusão ou improcedência com parecer e evidências.
+
+O painel público mostra árvores por bairro, as dez espécies com maior número de exemplares e a porcentagem de denúncias concluídas sobre o total recebido. O painel da equipe também mostra as dez árvores mais acessadas. O cache deduplica visitas à mesma ficha por sessão ou IP por 30 minutos, e o worker consolida os acessos no PostgreSQL.
+
 ## API Django
 
 Os identificadores das rotas da API são UUIDs. As listagens paginadas aceitam `page`. As consultas públicas podem ser feitas diretamente no navegador, por exemplo em [uma busca por ipê](http://127.0.0.1:8000/api/arvores/?busca=ip%C3%AA). Nas rotas protegidas, use sessão autenticada ou autenticação HTTP Basic sobre HTTPS. Requisições de escrita com sessão exigem token CSRF.
@@ -70,23 +84,35 @@ Os identificadores das rotas da API são UUIDs. As listagens paginadas aceitam `
 | Operação | Método e rota | Quem pode usar |
 |---|---|---|
 | Listar árvores e consultar uma ficha | `GET /api/arvores/` e `GET /api/arvores/<uuid>/` | Público |
+| Cadastrar e editar exemplar | `POST /api/arvores/` e `PATCH /api/arvores/<uuid>/` | Técnico ou administrador |
+| Obter os pontos em GeoJSON | `GET /api/mapa/` | Público |
+| Listar e publicar comentários | `GET` e `POST /api/arvores/<uuid>/comentarios/` | Leitura pública e publicação por cidadão |
+| Editar ou excluir comentário | `PATCH` e `DELETE /api/comentarios/<uuid>/` | Autor |
+| Moderar comentários | `GET /api/moderacao/` e `POST /api/moderacao/<uuid>/` com `motivo` | Administrador |
+| Abrir denúncia | `POST /api/denuncias/` | Cidadão |
 | Registrar intervenção | `POST /api/arvores/<uuid>/intervencoes/` | Técnico ou administrador |
 | Listar denúncias e consultar detalhes | `GET /api/denuncias/` e `GET /api/denuncias/<uuid>/` | Cidadão autenticado vê suas denúncias. A equipe vê toda a fila. |
 | Baixar anexo | `GET /api/denuncias/<uuid>/anexos/<anexo_uuid>/` | Titular da denúncia ou equipe |
 | Tramitar denúncia | `POST /api/denuncias/<uuid>/tramitacoes/` | Técnico ou administrador |
 | Consultar indicadores | `GET /api/indicadores/` | Técnico ou administrador |
-| Exportar CSV UTF-8 | `GET /api/arvores/exportar/` e `GET /api/denuncias/exportar/` | Técnico ou administrador |
+| Exportar CSV UTF-8 ou PDF | `GET /api/arvores/exportar/` e `GET /api/denuncias/exportar/` | Técnico ou administrador |
 | Listar e revisar fichas históricas | `GET /api/legado/fichas/` e `POST /api/legado/fichas/<uuid>/revisar/` | Técnico ou administrador |
-| Cadastrar servidor | `POST /api/servidores/` | Administrador |
+| Listar, cadastrar e editar servidores | `GET` e `POST /api/servidores/`, `PATCH /api/servidores/<uuid>/` | Administrador |
+| Gerenciar parâmetros | `GET` e `POST /api/parametros/{tipo}/`, `PATCH /api/parametros/{tipo}/<uuid>/` com `bairros`, `especies` ou `categorias` | Administrador |
+| Consultar auditoria | `GET /api/auditoria/` com filtros opcionais `usuario` (UUID), `acao`, `inicio` e `fim` (datas inclusivas) | Administrador |
 
-A lista de árvores aceita `busca`, `bairro`, `especie` e `estado`. A fila de denúncias aceita `status`, `bairro`, `arvore` e `data_abertura` (`AAAA-MM-DD`). Bairro, espécie e árvore são filtrados por UUID. Cada exportação CSV aceita os filtros da listagem correspondente.
+A lista de árvores aceita `busca`, `bairro`, `especie` e `estado`. A fila de denúncias aceita `status`, `bairro`, `arvore` e `data_abertura` (`AAAA-MM-DD`). Bairro, espécie e árvore são filtrados por UUID. Cada exportação aceita os filtros da listagem correspondente e o parâmetro `formato=csv` (padrão) ou `formato=pdf`. A fila e o catálogo também oferecem links para exportar a seleção atual.
 
 | Escrita | Campos da requisição |
 |---|---|
+| Árvore | `especie` e `bairro` por UUID, `porte_estimado`, `estado_fitossanitario`, `endereco_referencia`, `latitude`, `longitude` e `fotos`. Para substituir uma foto ativa em uma edição, envie também seu UUID em `substituir_foto`. |
+| Denúncia | `categoria` (UUID), `descricao`, e `arvore` (UUID) ou `bairro` (UUID), `latitude` e `longitude`. Fotos opcionais. |
 | Intervenção | `tipo_acao`, `data_intervencao`, `parecer_tecnico`, `estado_resultante` |
 | Tramitação | `status_novo`, `parecer_tecnico` e, opcionalmente, `observacoes_vistoria` |
 | Revisão | `situacao` e `especie`. Para `PUBLICADA`, incluir `bairro`, `endereco_referencia`, `latitude`, `longitude`, `porte_estimado`, `estado_fitossanitario`, `foto_confirmada` e `foto_sha256`. A fila aceita `?situacao=PENDENTE` e retorna o tipo e o hash da foto. |
 | Servidor | `nome_completo`, `email`, `password`, `matricula`, `cargo` e `perfil` (`TECNICO` ou `ADMINISTRADOR`) |
+
+Envie as fotografias como `multipart/form-data`, repetindo o campo `fotos`. A aplicação aceita JPEG, PNG e WebP de até 5 MB e converte as imagens para WebP, com lado maior de até 1.800 pixels. Fotos de denúncia e de providência técnica usam a rota privada de anexos.
 
 ## Configuração e operação
 
@@ -97,10 +123,11 @@ O projeto usa Django 5.2 LTS e Django REST Framework. O comando `manage.py` usa 
 | `DJANGO_SETTINGS_MODULE` | Seleciona `config.settings.local`, `config.settings.test` ou `config.settings.production`. |
 | `DATABASE_URL`, `TEST_DATABASE_URL` | Conexões PostgreSQL da aplicação e dos testes. `DATABASE_URL` é obrigatória em produção. |
 | `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` | Obrigatórias em produção. Informe os hosts separados por vírgula e sirva a aplicação por HTTPS. |
+| `PUBLIC_BASE_URL` | Origem HTTPS permanente do portal, por exemplo `https://arboriza.exemplo.org`. Defina antes de imprimir placas ou enviar links de recuperação. O padrão em produção usa o primeiro host permitido. |
 | `ARBORIZA_DADOS_KEY`, `ARBORIZA_INDICE_KEY` | Chaves independentes e obrigatórias em produção. A primeira usa o formato de `Fernet.generate_key()` e protege os dados pessoais. A segunda é um segredo aleatório usado nos índices HMAC de e-mail e CPF. Preserve ambas para restaurar o banco. |
 | `REDIS_URL`, `CELERY_BROKER_URL` | O cache usa `redis://localhost:6379/1` e a fila usa `redis://localhost:6379/0` por padrão. |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Conexão SMTP e remetente das notificações. |
-| `ARBORIZA_ANEXOS_DIR` | Diretório privado das fotos de denúncias. O padrão é `instance/denuncias/`. |
+| `ARBORIZA_ANEXOS_DIR` | Diretório privado de anexos anteriores à etapa 4. Novas fotos são armazenadas no PostgreSQL na mesma transação do registro. O padrão é `instance/denuncias/`. |
 
 **Notificações.** A tramitação grava o parecer, a mudança de estado, a notificação e a auditoria na mesma transação. O e-mail entra na fila após o commit. Para processá-lo localmente, mantenha o Redis em execução e inicie o worker em outro terminal Bash.
 
@@ -131,7 +158,7 @@ O [painel Flask local](http://127.0.0.1:5000/) permite cadastrar e editar fichas
 
 ## Testes e documentação do projeto
 
-Com PostgreSQL disponível, use uma conta de testes com permissão `CREATEDB`. O pytest cria bancos isolados, usa cache e e-mail em memória e executa as tarefas Celery de forma síncrona. A suíte cobre permissões, rollback de auditoria, importação repetida, revisão técnica, exportação offline e regressões do Flask.
+Com PostgreSQL disponível, use uma conta de testes com permissão `CREATEDB`. O pytest cria bancos isolados, usa cache e e-mail em memória e executa as tarefas Celery de forma síncrona. A suíte cobre os fluxos de campo, a privacidade das denúncias, a recuperação de senha, a concorrência nas restrições de unicidade, a moderação, os relatórios, a auditoria e as exportações legadas. Quando disponíveis, `zbarimg` decodifica o QR gerado e `pdftotext` confere os dados filtrados nos PDFs.
 
 ```bash
 uv run ruff check .

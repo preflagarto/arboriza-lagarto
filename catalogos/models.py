@@ -10,6 +10,9 @@ class Localidade(models.TextChoices):
 
 
 class Bairro(RegistroDatado):
+    def __str__(self) -> str:
+        return self.nome
+
     nome = models.CharField(max_length=100, unique=True)
     tipo_localidade = models.CharField(
         max_length=20, choices=Localidade, default=Localidade.BAIRRO
@@ -26,6 +29,9 @@ class Bairro(RegistroDatado):
 
 
 class Especie(RegistroDatado):
+    def __str__(self) -> str:
+        return self.nome_popular
+
     nome_popular = models.CharField(max_length=120)
     nome_cientifico = models.CharField(max_length=150, unique=True)
     familia_botanica = models.CharField(max_length=100, blank=True)
@@ -35,6 +41,9 @@ class Especie(RegistroDatado):
 
 
 class CategoriaDenuncia(RegistroDatado):
+    def __str__(self) -> str:
+        return self.nome
+
     nome = models.CharField(max_length=80, unique=True)
     descricao = models.CharField(max_length=255, blank=True)
     ativo = models.BooleanField(default=True)

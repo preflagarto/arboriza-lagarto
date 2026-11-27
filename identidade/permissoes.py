@@ -42,3 +42,11 @@ def servidor_responsavel(
 class Administrador(ContaAtiva):
     def has_permission(self, request, view) -> bool:
         return super().has_permission(request, view) and request.user.is_superuser
+
+
+class CidadaoAtivo(ContaAtiva):
+    def has_permission(self, request, view) -> bool:
+        return (
+            super().has_permission(request, view)
+            and request.user.perfil == Perfil.PUBLICO
+        )

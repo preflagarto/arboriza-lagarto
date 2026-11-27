@@ -1,6 +1,8 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, reverse_lazy
 
+from inventario.portal import arvore_publica
+
 from . import views
 from .revisao_web import Pendencias, RevisarNoCampo
 
@@ -26,7 +28,7 @@ urlpatterns = [
         views.Revisao.as_view(),
         name="revisar-ficha",
     ),
-    path("arvores/<uuid:uuid>/", views.arvore_publica, name="arvore-publica"),
+    path("arvores/<uuid:uuid>/", arvore_publica, name="arvore-publica"),
     path("midias/legado/<uuid:uuid>/", views.foto_publica, name="foto-legada"),
     path("arquivos/<str:caminho>", views.foto_publica),
     path("catalogo", views.indice, name="catalogo-legado"),

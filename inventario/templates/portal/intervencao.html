@@ -1,0 +1,4 @@
+{% extends 'portal/base.html' %}{% block conteudo %}<h1>Registrar intervenção · {{ arvore.codigo_identificador }}</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<label>Fotografias (opcional) <input type="file" name="fotos" multiple accept="image/jpeg,image/png,image/webp"></label>
+<button>Registrar intervenção</button></form>{% endblock %}

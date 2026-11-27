@@ -17,13 +17,18 @@ from participacao.views import (
 )
 
 urlpatterns = [
+    path("", include("config.portal_urls")),
     path("", include("legado.urls")),
     path("api/servidores/", CadastroServidor.as_view(), name="cadastrar-servidor"),
     path("", CatalogoPublico.as_view(), name="catalogo-publico"),
-    path("api/arvores/", ArvoresPublicas.as_view({"get": "list"}), name="arvore-lista"),
+    path(
+        "api/arvores/",
+        ArvoresPublicas.as_view({"get": "list", "post": "create"}),
+        name="arvore-lista",
+    ),
     path(
         "api/arvores/<uuid:uuid>/",
-        ArvoresPublicas.as_view({"get": "retrieve"}),
+        ArvoresPublicas.as_view({"get": "retrieve", "patch": "partial_update"}),
         name="arvore-detalhe",
     ),
     path("api/arvores/exportar/", ExportacaoArvores.as_view(), name="exportar-arvores"),

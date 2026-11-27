@@ -9,14 +9,14 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from comum.filtros import filtros_validados
-from comum.http import Paginacao, exportar_csv
+from comum.http import Paginacao, exportar_relatorio
 from identidade.permissoes import EquipeTecnica
 from participacao.selectors import indicadores_denuncias
 
-from .forms import FiltrosCatalogo
-from .models import Acao, Arvore, Estado, FotoArvore
+from .forms import FiltrosCatalogo, filtros_visuais
+from .models import Acao, Arvore, Estado, FotoArvore, Porte
 from .selectors import arvores_publicas, indicadores_arvores
-from .services import registrar_intervencao
+from .services import gravar_arvore, registrar_intervencao
 
 
 @method_decorator(login_not_required, name="dispatch")
@@ -28,7 +28,7 @@ class CatalogoPublico(ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        self.filtros = FiltrosCatalogo(self.request.GET)
+        self.filtros = filtros_visuais(self.request.GET)
         if not self.filtros.is_valid():
             return Arvore.objects.none()
         return arvores_publicas(**self.filtros.cleaned_data)
@@ -62,6 +62,8 @@ class ArvorePublicaSerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "fotos",
+            "qr_code_svg_url",
+            "qr_code_png_url",
         )
 
 
@@ -76,6 +78,36 @@ class ArvoresPublicas(ReadOnlyModelViewSet):
     serializer_class = ArvorePublicaSerializer
     pagination_class = Paginacao
     lookup_field = "uuid"
+
+    def get_permissions(self):
+        if self.action in ("create", "partial_update"):
+            return [EquipeTecnica()]
+        return super().get_permissions()
+
+    def create(self, request):
+        return self._gravar(request, None)
+
+    def partial_update(self, request, uuid):
+        return self._gravar(request, uuid)
+
+    def _gravar(self, request, uuid):
+        entrada = EntradaArvore(data=request.data, partial=uuid is not None)
+        entrada.is_valid(raise_exception=True)
+        dados = dict(entrada.validated_data)
+        try:
+            arvore = gravar_arvore(
+                autor=request.user,
+                uuid=uuid,
+                substituir=dados.pop("substituir_foto", None),
+                fotos=tuple(request.FILES.getlist("fotos")),
+                dados=dados,
+            )
+        except Arvore.DoesNotExist as erro:
+            raise Http404 from erro
+        return Response(
+            self.get_serializer(arvores_publicas().get(pk=arvore.pk)).data,
+            status=200 if uuid else 201,
+        )
 
     def get_queryset(self):
         return catalogo_filtrado(self.request.query_params)
@@ -96,7 +128,10 @@ class Intervencoes(APIView):
         entrada.is_valid(raise_exception=True)
         try:
             evento = registrar_intervencao(
-                autor=request.user, arvore_uuid=uuid, **entrada.validated_data
+                autor=request.user,
+                arvore_uuid=uuid,
+                fotos=tuple(request.FILES.getlist("fotos")),
+                **entrada.validated_data,
             )
         except Arvore.DoesNotExist as exc:
             raise Http404 from exc
@@ -124,8 +159,11 @@ class ExportacaoArvores(APIView):
                 "estado_fitossanitario",
             )
         )
-        return exportar_csv(
-            "arvores.csv", ("Código", "Espécie", "Bairro", "Estado"), linhas.iterator()
+        return exportar_relatorio(
+            request.query_params.get("formato", "csv"),
+            "arvores",
+            ("Código", "Espécie", "Bairro", "Estado"),
+            linhas.iterator(),
         )
 
 
@@ -139,3 +177,15 @@ class Indicadores(APIView):
                 "denuncias_por_status": indicadores_denuncias(request.user),
             }
         )
+
+
+class EntradaArvore(serializers.Serializer):
+    especie = serializers.UUIDField()
+    bairro = serializers.UUIDField()
+    latitude = serializers.DecimalField(max_digits=9, decimal_places=6)
+    longitude = serializers.DecimalField(max_digits=9, decimal_places=6)
+    endereco_referencia = serializers.CharField(max_length=255)
+    porte_estimado = serializers.ChoiceField(choices=Porte.choices)
+    estado_fitossanitario = serializers.ChoiceField(choices=Estado.choices)
+    observacoes = serializers.CharField(required=False, allow_blank=True)
+    substituir_foto = serializers.UUIDField(required=False)

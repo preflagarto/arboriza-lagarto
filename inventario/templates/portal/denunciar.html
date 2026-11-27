@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
+{% block conteudo %}<h1>Registrar denúncia</h1>{% if arvore %}<p>Exemplar {{ arvore.codigo_identificador }} · {{ arvore.especie }}</p>
+{% else %}{% include 'portal/escolher_ponto.html' %}{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<p><label>Fotografias (opcional) <input type="file" name="fotos" multiple accept="image/jpeg,image/png,image/webp"></label></p>
+<button>Registrar e obter protocolo</button></form>{% endblock %}

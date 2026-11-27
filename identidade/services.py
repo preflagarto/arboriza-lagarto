@@ -1,11 +1,20 @@
+import hashlib
+import secrets
+from datetime import timedelta
+from uuid import UUID
+
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.mail import send_mail
 from django.db import connections, transaction
+from django.urls import reverse
+from django.utils import timezone
 
 from auditoria.models import AcaoAuditoria
 from auditoria.services import registrar_acao
 
-from .models import Cidadao, Perfil, Servidor, Usuario
+from .models import Cidadao, Perfil, Servidor, TokenRecuperacaoSenha, Usuario
 from .permissoes import servidor_responsavel
 from .privacidade import indice
 
@@ -118,3 +127,122 @@ def criar_usuario(
                 using=using,
             )
         return usuario
+
+
+@transaction.atomic
+def cadastrar_cidadao(
+    *, nome_completo: str, email: str, cpf: str, telefone: str, senha: str
+) -> Usuario:
+    validate_password(senha, Usuario(nome_completo=nome_completo, email=email))
+    cidadao = Cidadao(cpf=cpf, telefone=telefone, aceite_lgpd_em=timezone.now())
+    return criar_usuario(
+        email=email, nome_completo=nome_completo, password=senha, cidadao=cidadao
+    )
+
+
+@transaction.atomic
+def atualizar_perfil(
+    *, autor: Usuario, telefone: str, senha_atual: str, nova_senha: str = ""
+) -> Usuario:
+    conta = Usuario.objects.select_for_update().get(pk=autor.pk, is_active=True)
+    if conta.cidadao is None or not conta.check_password(senha_atual):
+        raise ValidationError("Confira a senha atual da conta de cidadão.")
+    conta.cidadao.telefone = telefone
+    conta.cidadao.full_clean()
+    conta.cidadao.save(update_fields=["telefone"])
+    if nova_senha:
+        validate_password(nova_senha, conta)
+        conta.set_password(nova_senha)
+        conta.save(update_fields=["password", "atualizado_em"])
+        TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
+    return conta
+
+
+@transaction.atomic
+def solicitar_recuperacao(email: str) -> None:
+    conta = (
+        Usuario.objects.select_for_update()
+        .filter(is_active=True, email_hash=indice("email", email.strip().casefold()))
+        .first()
+    )
+    if conta is None:
+        return
+    token = secrets.token_urlsafe(32)
+    TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
+    TokenRecuperacaoSenha.objects.create(
+        usuario=conta,
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        expira_em=timezone.now() + timedelta(hours=1),
+    )
+    url = settings.PUBLIC_BASE_URL.rstrip("/") + reverse(
+        "redefinir-senha", args=[token]
+    )
+    transaction.on_commit(
+        lambda: send_mail(
+            "Recuperação de senha · Arboriza Lagarto",
+            f"Para escolher uma nova senha, acesse em até uma hora:\n{url}",
+            None,
+            [conta.email],
+        ),
+        robust=True,
+    )
+
+
+@transaction.atomic
+def redefinir_senha(token: str, senha: str) -> None:
+    tokens = TokenRecuperacaoSenha.objects.filter(
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        usado_em__isnull=True,
+        expira_em__gt=timezone.now(),
+    )
+    conta = (
+        Usuario.objects.select_for_update()
+        .filter(pk__in=tokens.values("usuario_id"), is_active=True)
+        .first()
+    )
+    if conta is None or not tokens.filter(usuario=conta).update(
+        usado_em=timezone.now()
+    ):
+        raise ValidationError("Link inválido ou expirado.")
+    validate_password(senha, conta)
+    conta.set_password(senha)
+    conta.save(update_fields=["password", "atualizado_em"])
+
+
+@transaction.atomic
+def editar_servidor(*, autor: Usuario, uuid: UUID, alteracoes: dict) -> Usuario:
+    responsavel = servidor_responsavel(autor, administrador=True)
+    conta = Usuario.objects.select_for_update().get(uuid=uuid, servidor__isnull=False)
+    servidor = conta.servidor
+    assert servidor is not None
+    anterior = {"perfil": conta.perfil, "ativo": conta.is_active}
+    for campo in ("nome_completo", "perfil", "is_active"):
+        if campo in alteracoes:
+            setattr(conta, campo, alteracoes[campo])
+    if conta.perfil not in (Perfil.TECNICO, Perfil.ADMINISTRADOR):
+        raise ValidationError("Perfil funcional inválido.")
+    if "email" in alteracoes:
+        conta.email = alteracoes["email"].strip().casefold()
+        conta.email_hash = indice("email", conta.email)
+    if "email" in alteracoes or not conta.is_active:
+        TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
+    for campo in ("cargo", "matricula"):
+        if campo in alteracoes:
+            setattr(servidor, campo, alteracoes[campo])
+    servidor.full_clean()
+    servidor.save()
+    conta.full_clean(exclude=["cpf_hash"])
+    conta.save()
+    registrar_acao(
+        servidor=responsavel,
+        acao=AcaoAuditoria.GESTAO_USUARIO,
+        entidade="USUARIO",
+        registro=str(conta.uuid),
+        antes=anterior,
+        depois={
+            "perfil": conta.perfil,
+            "ativo": conta.is_active,
+            "campos": sorted(alteracoes),
+        },
+    )
+    return conta

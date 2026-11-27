@@ -77,3 +77,17 @@ Além das verificações de código, homologar as metas de operação e de uso e
 2. Suspender edições no Flask, fazer a cópia final do banco e dos uploads e executar a importação no Django. Manter a instalação de origem preservada durante a conferência.
 3. Antes de liberar gravações no Django, verificar login por perfil, uma ficha por QR Code, downloads individuais e em lote, acesso ao mapa e envio de notificações. Se a conferência falhar, reabrir a instalação de origem e corrigir a importação antes de repetir a virada.
 4. Liberar a aplicação após a reconciliação, registrar eventuais fichas ainda em revisão e acompanhar disponibilidade, erros de envio de e-mail e execução dos backups.
+
+## 7. Integrar o sistema ao Docker
+
+Usar Docker Compose para que a equipe consiga subir o inventário a partir de um checkout limpo. Preparar o ambiente durante o desenvolvimento e validá-lo em homologação antes da virada da etapa 6.
+
+| Entrega | Implementação e aceite |
+|---|---|
+| Imagem da aplicação | Criar um `Dockerfile` com Python 3.12+ e instalar as dependências com `uv` e `uv.lock`. Usar a mesma imagem para Django e Celery, com processos executados por usuário sem privilégios. Incluir templates e imagens institucionais. Excluir do contexto de build, via `.dockerignore`, credenciais, `instance/`, `.git/` e `.venv/`. |
+| Serviços e rede | Definir `web`, `worker`, `db` (PostgreSQL 16+) e `redis` em `compose.yaml`. Configurar `DATABASE_URL`, `REDIS_URL` e `CELERY_BROKER_URL` com os nomes dos serviços na rede interna. Aguardar a prontidão do PostgreSQL e do Redis. Em desenvolvimento, expor o portal em `127.0.0.1:8000` e iniciar o worker com `celery -A config worker`. |
+| Banco, arquivos e legado | Usar volumes persistentes para o PostgreSQL e para os anexos privados em `ARBORIZA_ANEXOS_DIR`. Montar a cópia do catálogo Flask em `/legado` como somente leitura. Executar `python manage.py importar_catalogo /legado --simular` e importar duas vezes o mesmo conteúdo para conferir as contagens de fichas e fotos. |
+| Implantação | Executar as migrações uma vez por versão com o papel proprietário, verificar as permissões com `configurar_auditoria` e iniciar web e worker com o papel da aplicação. Em homologação e produção, usar `config.settings.production`, servir `config.wsgi:application` com um servidor WSGI atrás de HTTPS e disponibilizar os estáticos de `collectstatic`. Fornecer chaves Django, chaves dos dados pessoais e credenciais por ambiente em tempo de execução. |
+| Documentação | Acrescentar ao README os comandos para construir as imagens, iniciar os serviços, migrar o banco, executar os testes, consultar logs e parar os contêineres preservando os volumes. |
+
+**Verificação de ponta a ponta.** Em um ambiente descartável, validar o arquivo com `docker compose config --quiet` e construir as imagens. Abrir o catálogo, tramitar uma denúncia e conferir a entrega da notificação pelo worker em uma caixa de e-mail de teste. Recriar os contêineres usando os mesmos volumes e confirmar que a ficha da árvore e o anexo da denúncia continuam acessíveis a quem tem permissão. Por fim, baixar o ZIP do catálogo importado e abrir `index.html` offline.

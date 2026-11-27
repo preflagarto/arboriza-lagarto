@@ -1,3 +1,5 @@
+from io import BytesIO
+
 from django import forms
 from django.core.exceptions import SuspiciousFileOperation
 from django.core.files.storage import storages
@@ -5,16 +7,24 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.generics import ListAPIView
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from comum.filtros import filtros_validados
-from comum.http import Paginacao, exportar_csv
-from identidade.permissoes import ContaAtiva, EquipeTecnica
+from comum.http import Paginacao, exportar_relatorio
+from identidade.permissoes import Administrador, CidadaoAtivo, ContaAtiva, EquipeTecnica
+from inventario.models import Arvore
 
-from .models import Denuncia, StatusDenuncia
-from .selectors import anexos_visiveis, denuncias_visiveis
-from .services import tramitar_denuncia
+from .models import Comentario, Denuncia, StatusDenuncia
+from .selectors import anexos_visiveis, comentarios_publicos, denuncias_visiveis
+from .services import (
+    abrir_denuncia,
+    alterar_comentario,
+    comentar,
+    moderar_comentario,
+    tramitar_denuncia,
+)
 
 
 class FiltrosDenuncias(forms.Form):
@@ -52,6 +62,19 @@ class FilaDenuncias(ListAPIView):
     serializer_class = DenunciaSerializer
     pagination_class = Paginacao
 
+    def get_permissions(self):
+        return [CidadaoAtivo()] if self.request.method == "POST" else [ContaAtiva()]
+
+    def post(self, request):
+        entrada = EntradaDenuncia(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        denuncia = abrir_denuncia(
+            autor=request.user,
+            fotos=tuple(request.FILES.getlist("fotos")),
+            **entrada.validated_data,
+        )
+        return Response(DenunciaSerializer(denuncia).data, status=201)
+
     def get_queryset(self):
         return fila_filtrada(self.request)
 
@@ -65,6 +88,20 @@ class DetalheDenuncia(APIView):
             {
                 **DenunciaSerializer(denuncia).data,
                 "descricao": denuncia.descricao,
+                "arvore": denuncia.arvore.uuid if denuncia.arvore else None,
+                "latitude": denuncia.latitude,
+                "longitude": denuncia.longitude,
+                "endereco_referencia": denuncia.endereco_referencia,
+                "tramitacoes": list(
+                    denuncia.tramitacoes.order_by("criado_em", "pk").values(
+                        "uuid",
+                        "status_anterior",
+                        "status_novo",
+                        "parecer_tecnico",
+                        "observacoes_vistoria",
+                        "criado_em",
+                    )
+                ),
                 "anexos": list(
                     anexos_visiveis(request.user, uuid)
                     .order_by("pk")
@@ -80,7 +117,11 @@ class AnexoDenuncia(APIView):
     def get(self, request, uuid, anexo_uuid):
         foto = get_object_or_404(anexos_visiveis(request.user, uuid), uuid=anexo_uuid)
         try:
-            arquivo = storages["anexos_denuncias"].open(foto.url_arquivo, "rb")
+            arquivo = (
+                BytesIO(bytes(foto.conteudo))
+                if foto.conteudo is not None
+                else storages["anexos_denuncias"].open(foto.url_arquivo, "rb")
+            )
         except (FileNotFoundError, SuspiciousFileOperation) as exc:
             raise Http404 from exc
         return FileResponse(
@@ -99,8 +140,9 @@ class ExportacaoDenuncias(APIView):
         linhas = fila_filtrada(request).values_list(
             "protocolo", "status", "categoria__nome", "bairro__nome"
         )
-        return exportar_csv(
-            "denuncias.csv",
+        return exportar_relatorio(
+            request.query_params.get("formato", "csv"),
+            "denuncias",
             ("Protocolo", "Status", "Categoria", "Bairro"),
             linhas.iterator(),
         )
@@ -120,7 +162,10 @@ class Tramitacoes(APIView):
         entrada.is_valid(raise_exception=True)
         try:
             evento = tramitar_denuncia(
-                autor=request.user, denuncia_uuid=uuid, **entrada.validated_data
+                autor=request.user,
+                denuncia_uuid=uuid,
+                fotos=tuple(request.FILES.getlist("fotos")),
+                **entrada.validated_data,
             )
         except Denuncia.DoesNotExist as exc:
             raise Http404 from exc
@@ -132,3 +177,106 @@ class Tramitacoes(APIView):
             },
             status=201,
         )
+
+
+class EntradaDenuncia(serializers.Serializer):
+    categoria = serializers.UUIDField()
+    descricao = serializers.CharField()
+    arvore = serializers.UUIDField(required=False)
+    bairro = serializers.UUIDField(required=False)
+    latitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=False)
+    longitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=False)
+    endereco_referencia = serializers.CharField(
+        max_length=255, required=False, allow_blank=True
+    )
+
+
+class TextoComentario(serializers.Serializer):
+    texto = serializers.CharField()
+
+
+class ComentariosArvore(APIView):
+    def get_permissions(self):
+        # RN15: a leitura é pública e a publicação exige conta de cidadão.
+        return [CidadaoAtivo()] if self.request.method == "POST" else [AllowAny()]
+
+    def get(self, request, uuid):
+        get_object_or_404(Arvore, uuid=uuid)
+        return Response(
+            [
+                {
+                    "uuid": c.uuid,
+                    "autor": c.cidadao.usuario.nome_completo,
+                    "criado_em": c.criado_em,
+                    "texto": c.texto,
+                }
+                for c in comentarios_publicos(uuid)
+            ]
+        )
+
+    def post(self, request, uuid):
+        entrada = TextoComentario(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            item = comentar(
+                autor=request.user, arvore_uuid=uuid, **entrada.validated_data
+            )
+        except Arvore.DoesNotExist as erro:
+            raise Http404 from erro
+        return Response({"uuid": item.uuid}, status=201)
+
+
+class MeuComentario(APIView):
+    permission_classes = [CidadaoAtivo]
+
+    def patch(self, request, uuid):
+        entrada = TextoComentario(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        return self.alterar(request, uuid, entrada.validated_data["texto"])
+
+    def delete(self, request, uuid):
+        return self.alterar(request, uuid, None)
+
+    def alterar(self, request, uuid, texto):
+        try:
+            alterar_comentario(autor=request.user, uuid=uuid, texto=texto)
+        except Comentario.DoesNotExist as erro:
+            raise Http404 from erro
+        return Response(status=204)
+
+
+class Motivo(serializers.Serializer):
+    motivo = serializers.CharField(max_length=500)
+
+
+class Moderar(APIView):
+    permission_classes = [Administrador]
+
+    def post(self, request, uuid):
+        entrada = Motivo(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            moderar_comentario(autor=request.user, uuid=uuid, **entrada.validated_data)
+        except Comentario.DoesNotExist as erro:
+            raise Http404 from erro
+        return Response(status=204)
+
+
+class FilaModeracao(ListAPIView):
+    permission_classes = [Administrador]
+    pagination_class = Paginacao
+
+    class Saida(serializers.ModelSerializer):
+        class Meta:
+            model = Comentario
+            fields = (
+                "uuid",
+                "texto",
+                "oculto",
+                "motivo_moderacao",
+                "excluido_pelo_autor",
+                "criado_em",
+            )
+
+    serializer_class = Saida
+    queryset = Comentario.objects.order_by("-criado_em", "-pk")

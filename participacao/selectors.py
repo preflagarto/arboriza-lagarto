@@ -6,7 +6,7 @@ from django.db.models import Count, QuerySet
 
 from identidade.models import Usuario
 
-from .models import Denuncia, FotoDenuncia
+from .models import Comentario, Denuncia, FotoDenuncia
 
 
 def denuncias_visiveis(
@@ -50,3 +50,29 @@ def indicadores_denuncias(autor: Usuario) -> list[dict]:
         .annotate(total=Count("pk"))
         .order_by("status")
     )
+
+
+def comentarios_publicos(arvore_uuid: UUID) -> QuerySet[Comentario]:
+    return (
+        Comentario.objects.select_related("cidadao__usuario")
+        .only("uuid", "texto", "criado_em", "cidadao__usuario__nome_completo")
+        .filter(arvore__uuid=arvore_uuid, oculto=False, excluido_pelo_autor=False)
+        .order_by("-criado_em", "-pk")
+    )
+
+
+def resolucao_publica() -> dict:
+    from django.db.models import Q
+
+    from .models import StatusDenuncia
+
+    dados = Denuncia.objects.aggregate(
+        total=Count("pk"),
+        concluidas=Count("pk", filter=Q(status=StatusDenuncia.CONCLUIDA)),
+    )
+    return {
+        **dados,
+        "percentual": round(100 * dados["concluidas"] / dados["total"], 1)
+        if dados["total"]
+        else 0,
+    }

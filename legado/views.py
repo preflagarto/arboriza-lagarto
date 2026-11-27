@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_not_required
 from django.http import FileResponse, Http404, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_safe
 from rest_framework import serializers
@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from comum.http import Paginacao
 from identidade.permissoes import EquipeTecnica
-from inventario.models import Arvore, Estado, Porte
+from inventario.models import Estado, Porte
 
 from .exportacao import catalogo, html_ficha, pacote_offline
 from .formato import PHOTOS, filename_for, institutional_assets
@@ -131,25 +131,6 @@ def ficha_historica(request, id_origem, download=False):
             f'attachment; filename="{filename_for(ficha.dados)}"'
         )
     return resposta
-
-
-@login_not_required
-@require_safe
-def arvore_publica(request, uuid):
-    arvore = get_object_or_404(
-        Arvore.objects.select_related("especie", "bairro"), uuid=uuid
-    )
-    ficha = fichas_catalogo().filter(arvore=arvore).first()
-    if ficha:
-        return HttpResponse(
-            html_ficha(
-                ficha,
-                ficha.fotos.defer("conteudo", "miniatura"),
-                offline=False,
-                logos=institutional_assets(),
-            )
-        )
-    return render(request, "inventario/arvore.html", {"arvore": arvore})
 
 
 @login_not_required

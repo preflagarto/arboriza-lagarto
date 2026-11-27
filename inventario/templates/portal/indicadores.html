@@ -1,0 +1,13 @@
+{% extends 'portal/base.html' %}{% block conteudo %}
+<h1>{% if equipe %}Painel da equipe{% else %}Transparência ambiental{% endif %}</h1>
+<p>{{ arvores.total }} árvore{{ arvores.total|pluralize }} no inventário municipal.</p>
+<h2>Árvores por bairro</h2><ul>{% for linha in arvores.por_bairro %}<li>{{ linha.bairro__nome }} · {{ linha.total }}</li>{% empty %}<li>Nenhuma árvore cadastrada.</li>{% endfor %}</ul>
+{% if equipe %}
+<h2>Árvores por estado</h2><ul>{% for linha in arvores.por_estado %}<li>{{ linha.estado_fitossanitario }} · {{ linha.total }}</li>{% endfor %}</ul>
+<h2>Árvores mais acessadas</h2><ol>{% for linha in arvores.mais_acessadas %}<li><a href="{% url 'arvore-publica' linha.uuid %}">{{ linha.codigo_identificador }}</a> · {{ linha.contador_acessos }} acessos</li>{% endfor %}</ol>
+<h2>Denúncias por status</h2><ul>{% for linha in denuncias %}<li>{{ linha.status }} · {{ linha.total }}</li>{% endfor %}</ul>
+<p><a href="{% url 'nova-arvore' %}">Cadastrar árvore</a> · <a href="{% url 'pendencias-legado' %}">Revisar catálogo legado</a> · <a href="{% url 'fila-equipe' %}">Fila de denúncias</a></p>
+<h2>Exportações</h2><p>Inventário · <a href="{% url 'exportar-arvores' %}">CSV</a> · <a href="{% url 'exportar-arvores' %}?formato=pdf">PDF</a></p><p>Denúncias · <a href="{% url 'exportar-denuncias' %}">CSV</a> · <a href="{% url 'exportar-denuncias' %}?formato=pdf">PDF</a></p>
+{% else %}
+<h2>Espécies predominantes</h2><ol>{% for linha in especies %}<li>{{ linha.especie__nome_popular }} ({{ linha.especie__nome_cientifico }}) · {{ linha.total }}</li>{% empty %}<li>Nenhuma espécie inventariada.</li>{% endfor %}</ol>
+<h2>Taxa de resolução de denúncias</h2><p>{{ resolucao.percentual }}% · {{ resolucao.concluidas }} concluídas de {{ resolucao.total }} recebidas.</p>{% endif %}{% endblock %}

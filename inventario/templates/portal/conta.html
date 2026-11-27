@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}{% block conteudo %}<h1>Minha conta</h1>
+<h2>Minhas denúncias</h2><a href="{% url 'denunciar' %}">Registrar denúncia</a>
+<ul>{% for d in denuncias %}<li><a href="{% url 'consulta-denuncia' d.uuid %}">{{ d.protocolo }}</a> · {{ d.get_status_display }} · {{ d.categoria.nome }}</li>{% empty %}<li>Nenhuma denúncia registrada.</li>{% endfor %}</ul>
+<h2>Notificações</h2>{% for n in avisos %}<p><strong>{{ n.titulo }}</strong> · {{ n.criado_em }}<br>{{ n.mensagem }}</p>{% empty %}<p>Nenhuma atualização recebida.</p>{% endfor %}
+<h2>Telefone e senha</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Salvar alterações</button></form>{% endblock %}
