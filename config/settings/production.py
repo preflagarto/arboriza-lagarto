@@ -32,3 +32,7 @@ if (
     or origem_publica.fragment
 ):
     raise ImproperlyConfigured("Informe a origem HTTPS do portal em PUBLIC_BASE_URL.")
+
+# O proxy HTTPS do Compose sobrescreve o cabeçalho e é a única entrada pública.
+if env.bool("DJANGO_PROXY_HTTPS", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

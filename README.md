@@ -15,7 +15,81 @@ O Arboriza Lagarto é o inventário de árvores da SEMDU de Lagarto (SE). No por
 
 Uma ficha histórica pode descrever uma espécie inteira. Ela ganha um código municipal e uma página de exemplar quando um servidor confirma a árvore em campo. A instalação original em Flask continua disponível para editar o acervo SQLite e gerar as exportações existentes.
 
-## Iniciar o Django localmente
+## Iniciar com Docker Compose
+
+O Docker com o plugin Compose é suficiente para iniciar o portal. Na primeira instalação de desenvolvimento, copie o modelo para `.env` na raiz do repositório. Os valores iniciais usam PostgreSQL, Redis e Mailpit do próprio Compose.
+
+```bash
+cp -n .env.example .env
+```
+
+Para construir e iniciar os serviços, execute os comandos na mesma pasta.
+
+```bash
+docker compose config --quiet
+docker compose build web
+docker compose up -d
+docker compose ps -a
+```
+
+Abra o [portal local](http://127.0.0.1:8000/) e a [caixa de e-mail de teste do Mailpit](http://127.0.0.1:8025/). O inventário começa vazio. O Django e o worker Celery usam a mesma imagem. O serviço `migrate` prepara o banco, configura e verifica as permissões de auditoria e coleta os arquivos estáticos. A saída `Exited (0)` desse serviço indica sucesso. O portal e o worker aguardam essa conclusão e a prontidão do PostgreSQL e do Redis.
+
+O Compose lê `.env` e `compose.override.yaml` automaticamente no desenvolvimento. Para trocar as portas locais, edite `ARBORIZA_PORTA` (portal) e `ARBORIZA_PORTA_EMAIL` (Mailpit) em `.env` e execute `docker compose up -d` novamente. Variáveis já exportadas no terminal têm precedência. O Compose entrega a cada serviço as variáveis declaradas para ele. Os arquivos com credenciais ficam fora do Git e da imagem.
+
+Para executar comandos Django neste ambiente, use `docker compose exec web python manage.py`. Use o serviço `migrate` para aplicar migrações com o papel proprietário.
+
+| Operação em desenvolvimento | Comando |
+|---|---|
+| Aplicar migrações e conferir as permissões após atualizar o código | `docker compose run --rm migrate` |
+| Executar a suíte em bancos de teste separados | `docker compose run --rm testes` |
+| Ler o resultado da preparação do banco | `docker compose logs migrate` |
+| Acompanhar o portal e o processamento das notificações | `docker compose logs -f web worker` |
+| Parar e remover os contêineres, preservando os volumes | `docker compose down` |
+
+Para retomar, execute `docker compose up -d` com o mesmo nome de projeto. O PostgreSQL guarda as fichas e as fotos novas no volume `postgres`. O volume `anexos`, montado em `/dados/anexos`, guarda anexos privados anteriores à etapa 4.
+
+### Importar uma cópia do catálogo Flask com Docker
+
+Com o ambiente em execução, aponte `ARBORIZA_LEGADO_DIR` para a pasta que contém `arvores.db` e `uploads/`. O importador monta a cópia em `/legado` como somente leitura. Em uma base de teste nova, simule a operação e importe a mesma cópia duas vezes para conferir o resultado.
+
+```bash
+export ARBORIZA_LEGADO_DIR=/caminho/da/copia
+docker compose run --rm --no-deps importador --simular
+docker compose run --rm --no-deps importador
+docker compose run --rm --no-deps importador
+```
+
+A segunda importação deve classificar as mesmas fichas como `inalterada`. Consulte o acervo em `/catalogo`. Para conferir a exportação offline, baixe `/baixar-todos-html`, descompacte o ZIP e abra `index.html`.
+
+### Homologação e produção com HTTPS
+
+Configure o DNS do domínio para o servidor e disponibilize as portas TCP 80 e 443 ao Caddy. Na primeira instalação, crie o arquivo de produção e preencha os campos obrigatórios antes de iniciar os serviços.
+
+```bash
+(umask 077 && cp -n .env.production.example .env.production)
+```
+
+| Variáveis | Uso |
+|---|---|
+| `ARBORIZA_DOMINIO` | Nome público do portal, por exemplo `arboriza.exemplo.org`. Define o host permitido, a origem HTTPS dos QR Codes e o domínio do certificado. |
+| `ARBORIZA_OWNER_DB_PASSWORD`, `ARBORIZA_APP_DB_PASSWORD` | Senhas distintas do proprietário das migrações e do papel de execução. Os papéis são provisionados na primeira inicialização do volume PostgreSQL. Para trocar as senhas de um banco existente, atualize também os papéis no PostgreSQL. |
+| `DJANGO_SECRET_KEY`, `ARBORIZA_DADOS_KEY`, `ARBORIZA_INDICE_KEY` | Chave secreta do Django, chave Fernet e segredo dos índices de busca. Preserve os valores entre implantações. |
+| `EMAIL_HOST`, `DEFAULT_FROM_EMAIL` | Servidor SMTP e remetente. Ajuste `EMAIL_PORT` (padrão 587), `EMAIL_USE_TLS` (padrão `true`), `EMAIL_HOST_USER` e `EMAIL_HOST_PASSWORD` conforme o provedor. |
+
+Em Bash, use a mesma seleção de arquivos e o mesmo nome de projeto para construir, operar e atualizar a instalação. Para homologação, escolha um nome de projeto e um domínio próprios.
+
+```bash
+producao=(docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml)
+"${producao[@]}" config --quiet
+"${producao[@]}" build web
+"${producao[@]}" up -d
+"${producao[@]}" logs migrate
+"${producao[@]}" exec web python manage.py check --deploy
+```
+
+O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchido por `collectstatic` e encaminha as requisições do portal ao Gunicorn. O Django e o worker usam `config.settings.production` e o papel `arboriza_app`. O proprietário `arboriza_owner` executa as migrações. Para parar a instalação preservando banco, anexos e certificados, execute `"${producao[@]}" down`.
+
+## Iniciar o Django diretamente no host
 
 Use Python 3.12 ou superior, `uv` e PostgreSQL 16 ou superior. Redis e o worker Celery atendem à contagem de acessos e às notificações. Na raiz do repositório, com o PostgreSQL em execução, instale as dependências e prepare o banco. Execute `createdb` apenas na primeira instalação, com um usuário autorizado a criar bancos.
 
@@ -28,9 +102,9 @@ uv run python manage.py runserver
 
 Abra o [catálogo local](http://127.0.0.1:8000/). O perfil de desenvolvimento usa `postgresql:///arboriza`. Para usar outra conexão, defina `DATABASE_URL` antes de executar as migrações. O inventário começa vazio.
 
-### Primeiro acesso da equipe
+## Primeiro acesso da equipe
 
-O primeiro administrador precisa de um registro funcional. Em uma instalação nova, abra `uv run python manage.py shell` e execute o trecho abaixo com a matrícula e o cargo reais.
+O primeiro administrador precisa de um registro funcional. Em uma instalação nova, abra `docker compose exec web python manage.py shell` (Docker) ou `uv run python manage.py shell` (host) e execute o trecho abaixo com a matrícula e o cargo reais.
 
 ```python
 from identidade.models import Servidor
@@ -41,7 +115,7 @@ servidor = Servidor.objects.create(
 print(servidor.pk)
 ```
 
-Saia do shell e execute `uv run python manage.py createsuperuser`. Informe o e-mail, o nome completo, a chave numérica do servidor e a senha. Se o registro funcional já existir, use a chave existente. Entre em `/revisao/legado/` com o e-mail e a senha. A partir daí, o administrador pode cadastrar outros técnicos e administradores pela API.
+Saia do shell e execute `docker compose exec web python manage.py createsuperuser` (Docker) ou `uv run python manage.py createsuperuser` (host). Informe o e-mail, o nome completo, a chave numérica do servidor e a senha. Se o registro funcional já existir, use a chave existente. Entre em `/revisao/legado/` com o e-mail e a senha. A partir daí, o administrador pode cadastrar outros técnicos e administradores pela API.
 
 ## Migrar, revisar e publicar o acervo
 
@@ -116,7 +190,13 @@ Envie as fotografias como `multipart/form-data`, repetindo o campo `fotos`. A ap
 
 ## Configuração e operação
 
-O projeto usa Django 5.2 LTS e Django REST Framework. O comando `manage.py` usa `config.settings.local` por padrão. O WSGI e o worker Celery usam `config.settings.production`. Defina as variáveis no ambiente dos processos. [Configurações Django](config/settings/)
+O projeto usa Django 5.2 LTS e Django REST Framework. Diretamente no host, o Django lê `.env` da raiz do projeto. Variáveis já definidas no processo têm precedência. O comando `manage.py` seleciona `config.settings.local` por padrão. O WSGI e o worker Celery selecionam `config.settings.production`. Para usar outro perfil, defina `DJANGO_SETTINGS_MODULE` no processo que inicia o Django. [Configurações Django](config/settings/)
+
+Para usar o arquivo de produção diretamente no host, preencha também `DJANGO_ALLOWED_HOSTS` e `DATABASE_URL` nele. O comando abaixo seleciona o perfil e o arquivo para uma verificação. No Compose, use os comandos da seção de HTTPS acima.
+
+```bash
+DJANGO_SETTINGS_MODULE=config.settings.production ARBORIZA_ENV_FILE=.env.production uv run python manage.py check --deploy
+```
 
 | Variável | Uso |
 |---|---|

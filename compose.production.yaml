@@ -1,0 +1,49 @@
+x-producao: &producao
+  DJANGO_SETTINGS_MODULE: config.settings.production
+  DJANGO_ALLOWED_HOSTS: ${ARBORIZA_DOMINIO:?informe o domínio público}
+  PUBLIC_BASE_URL: https://${ARBORIZA_DOMINIO:?}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+  ARBORIZA_DADOS_KEY: ${ARBORIZA_DADOS_KEY:?}
+  ARBORIZA_INDICE_KEY: ${ARBORIZA_INDICE_KEY:?}
+  PGPASSWORD: ${ARBORIZA_APP_DB_PASSWORD:?}
+  EMAIL_HOST: ${EMAIL_HOST:?}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?}
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:?}
+      ARBORIZA_APP_DB_PASSWORD: ${ARBORIZA_APP_DB_PASSWORD:?}
+  migrate:
+    environment:
+      <<: *producao
+      PGPASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:?}
+  web:
+    environment:
+      <<: *producao
+      DJANGO_PROXY_HTTPS: "true"
+  worker:
+    environment: *producao
+  importador:
+    environment: *producao
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      ARBORIZA_DOMINIO: ${ARBORIZA_DOMINIO:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - estaticos:/srv/static:ro
+      - certificados:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+volumes:
+  certificados:
+  caddy_config:

@@ -1,0 +1,75 @@
+# Ambiente local, carregado automaticamente pelo Docker Compose.
+x-local: &local
+  DJANGO_SETTINGS_MODULE: config.settings.local
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+  DJANGO_ALLOWED_HOSTS:
+  DJANGO_SECRET_KEY:
+  ARBORIZA_DADOS_KEY:
+  ARBORIZA_INDICE_KEY:
+  PGPASSWORD: ${ARBORIZA_APP_DB_PASSWORD:-desenvolvimento-app}
+  EMAIL_HOST: ${EMAIL_HOST:-mailpit}
+  EMAIL_PORT: ${EMAIL_PORT:-1025}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-false}
+  EMAIL_HOST_USER:
+  EMAIL_HOST_PASSWORD:
+  DEFAULT_FROM_EMAIL:
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://127.0.0.1:${ARBORIZA_PORTA:-8000}}
+
+# O código editado no host aparece também no worker e nos testes.
+x-codigo: &codigo
+  - ./auditoria:/app/auditoria
+  - ./catalogos:/app/catalogos
+  - ./comum:/app/comum
+  - ./config:/app/config
+  - ./identidade:/app/identidade
+  - ./inventario:/app/inventario
+  - ./legado:/app/legado
+  - ./participacao:/app/participacao
+  - ./static:/app/static
+  - ./templates:/app/templates
+  - ./tests:/app/tests
+  - ./manage.py:/app/manage.py
+  - ./app.py:/app/app.py
+  - ./pyproject.toml:/app/pyproject.toml
+  - ./uv.lock:/app/uv.lock
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:-desenvolvimento-owner}
+      ARBORIZA_APP_DB_PASSWORD: ${ARBORIZA_APP_DB_PASSWORD:-desenvolvimento-app}
+  migrate:
+    volumes: *codigo
+    environment:
+      <<: *local
+      PGPASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:-desenvolvimento-owner}
+  web:
+    build:
+      target: development
+    environment: *local
+    ports:
+      - "127.0.0.1:${ARBORIZA_PORTA:-8000}:8000"
+    volumes: *codigo
+  worker:
+    environment: *local
+    volumes: *codigo
+  importador:
+    volumes: *codigo
+    environment: *local
+  mailpit:
+    image: axllent/mailpit:v1.27.0
+    ports:
+      - "127.0.0.1:${ARBORIZA_PORTA_EMAIL:-8025}:8025"
+  testes:
+    profiles: ["testes"]
+    volumes: *codigo
+    image: ${ARBORIZA_IMAGE:-${COMPOSE_PROJECT_NAME}-app:local}
+    pull_policy: never
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      TEST_DATABASE_URL: postgresql://arboriza_owner@db:5432/arboriza
+      PGPASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:-desenvolvimento-owner}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["pytest", "-n", "auto", "--maxprocesses=4"]

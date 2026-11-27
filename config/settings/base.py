@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import environ
@@ -5,6 +6,11 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 env = environ.Env()
+if arquivo_env := os.environ.get("ARBORIZA_ENV_FILE"):
+    with Path(arquivo_env).open(encoding="utf-8") as arquivo:
+        env.read_env(arquivo)
+else:
+    env.read_env(BASE_DIR / ".env")
 
 INSTALLED_APPS = [
     "django.contrib.auth",

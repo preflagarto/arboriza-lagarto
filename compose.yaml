@@ -1,0 +1,96 @@
+x-aplicacao: &aplicacao
+  image: ${ARBORIZA_IMAGE:-${COMPOSE_PROJECT_NAME}-app:local}
+  pull_policy: never
+  init: true
+  volumes:
+    - anexos:/dados/anexos
+
+x-runtime: &runtime
+  DATABASE_URL: postgresql://arboriza_app@db:5432/arboriza
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/1}
+  CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+  ARBORIZA_ANEXOS_DIR: /dados/anexos
+
+x-prontos: &prontos
+  db:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: arboriza
+      POSTGRES_USER: arboriza_owner
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/01-papel.sql:/docker-entrypoint-initdb.d/01-papel.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "arboriza_owner", "-d", "arboriza"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *aplicacao
+    environment:
+      <<: *runtime
+      DATABASE_URL: postgresql://arboriza_owner@db:5432/arboriza
+    volumes:
+      - estaticos:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py configurar_auditoria arboriza_app
+        python manage.py configurar_auditoria arboriza_app --verificar
+        python manage.py collectstatic --noinput
+  web:
+    <<: *aplicacao
+    build:
+      context: .
+      target: production
+    environment: *runtime
+    depends_on: *prontos
+  worker:
+    <<: *aplicacao
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment: *runtime
+    depends_on: *prontos
+  importador:
+    <<: *aplicacao
+    profiles: ["legado"]
+    environment: *runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ${ARBORIZA_LEGADO_DIR:-./instance}
+        target: /legado
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint: ["python", "manage.py", "importar_catalogo", "/legado"]
+    command: []
+volumes:
+  postgres:
+  anexos:
+  redis:
+  estaticos:
