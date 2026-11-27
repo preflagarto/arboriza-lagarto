@@ -1,0 +1,18 @@
+:root { color-scheme: light; font: 1rem/1.55 "Source Sans 3", system-ui, sans-serif; color: #1d3026; background: #fafbf8; }
+body { margin: 0; }
+header, main { padding: 1rem max(1rem, calc((100% - 64rem) / 2)); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #e2ede3; }
+nav, .legenda, .filtros { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+a { color: #175638; }
+input, select, textarea, button { font: inherit; box-sizing: border-box; max-width: 100%; padding: .35rem; }
+textarea { display: block; width: 32rem; }
+button { cursor: pointer; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #0a66b0; }
+h1, h2 { line-height: 1.2; }
+.foto { max-width: min(16rem, 100%); max-height: 14rem; object-fit: contain; }
+#mapa { height: clamp(18rem, 54vh, 38rem); background: #e6ece7; }
+.leaflet-popup-content img { display: block; max-height: 8rem; object-fit: contain; }
+.legenda { list-style: none; padding: 0; }
+.ponto { display: inline-block; width: 1em; height: 1em; border: 2px solid #fff; outline: 1px solid #222; border-radius: 50%; margin-right: .4em; }
+.SAUDAVEL { background: #297647; } .EM_TRATAMENTO { background: #ad6b00; } .RISCO_DE_QUEDA { background: #b02e26; } .SUPRIMIDA { background: #585858; }
+.errorlist { color: #962e20; }

@@ -2,8 +2,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
-from django.db.models import Q
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 
@@ -13,6 +12,7 @@ from catalogos.models import Bairro, Especie
 from identidade.models import Usuario
 from identidade.permissoes import servidor_responsavel
 from inventario.models import Arvore, FotoArvore
+from inventario.services import atribuir_rotas_qr, identificacao_municipal
 
 from .formato import PHOTOS
 from .models import FichaLegada, FotoLegada, Situacao
@@ -66,22 +66,6 @@ def importar_ficha(origem: FichaOrigem) -> str:
     return "atualizada" if alterada else "inalterada"
 
 
-def _identificacao_municipal() -> tuple[int, str]:
-    # Reservar a chave no próprio PostgreSQL também funciona sob concorrência.
-    with connection.cursor() as cursor:
-        while True:
-            cursor.execute(
-                "SELECT nextval(pg_get_serial_sequence(%s, 'id'))",
-                [Arvore._meta.db_table],
-            )
-            pk = cursor.fetchone()[0]
-            codigo = f"LAG-{pk:06d}"
-            if not Arvore.objects.filter(
-                Q(pk=pk) | Q(codigo_identificador=codigo)
-            ).exists():
-                return pk, codigo
-
-
 @transaction.atomic
 def revisar_ficha(
     *,
@@ -121,7 +105,7 @@ def revisar_ficha(
             raise ValidationError(
                 {"foto_confirmada": "Confirme uma fotografia disponível desta ficha."}
             )
-        pk, codigo = _identificacao_municipal()
+        pk, codigo = identificacao_municipal()
         uuid_publico = uuid4()
         arvore = Arvore(
             id=pk,
@@ -137,6 +121,7 @@ def revisar_ficha(
             estado_fitossanitario=estado_fitossanitario,
             servidor_cadastro=revisor,
         )
+        atribuir_rotas_qr(arvore)
         arvore.full_clean()
         try:
             with transaction.atomic():

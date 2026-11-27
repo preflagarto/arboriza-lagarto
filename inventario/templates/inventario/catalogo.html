@@ -1,20 +1,14 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Catálogo de árvores de Lagarto</title>
-</head>
-<body>
-    <main>
+{% extends 'portal/base.html' %}{% block conteudo %}
         <h1>Catálogo de árvores de Lagarto</h1>
+<form class="filtros">{{ filtros.as_p }}<button>Buscar</button></form>
+{% if user.is_staff %}<p>Exportar seleção · <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}">CSV</a> · <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}">PDF</a></p>{% endif %}
         {% if filtros.errors %}
             {{ filtros.errors }}
         {% elif arvores %}
             <ul>
                 {% for arvore in arvores %}
-                    <li>{{ arvore.especie.nome_popular }} · {{ arvore.bairro.nome }} · <a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a>
-                        {% for foto in arvore.fotos_publicas %}<img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% endfor %}
+                    <li>{{ arvore.especie.nome_popular }} · {{ arvore.bairro.nome }} · {{ arvore.get_estado_fitossanitario_display }} · <a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a>
+                        {% for foto in arvore.fotos_publicas|slice:":1" %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% endfor %}
                     </li>
                 {% endfor %}
             </ul>
@@ -28,6 +22,4 @@
         {% else %}
             <p>Nenhuma árvore cadastrada.</p>
         {% endif %}
-    </main>
-</body>
-</html>
+{% endblock %}

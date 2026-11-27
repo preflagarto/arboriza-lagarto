@@ -19,6 +19,7 @@ class RegistroDatado(RegistroPublico):
 
 
 class Foto(RegistroPublico):
+    conteudo = models.BinaryField(null=True, editable=False)
     url_arquivo = models.CharField(max_length=500)
     tamanho_bytes = models.PositiveIntegerField()
     texto_alternativo = models.CharField(max_length=255)

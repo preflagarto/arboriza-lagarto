@@ -1,0 +1,104 @@
+from django.contrib.auth.views import LoginView, LogoutView
+from django.urls import path, register_converter
+
+from auditoria.views import Auditoria
+from catalogos.views import EditarParametro, Parametros
+from identidade import conta
+from identidade.views import ServidorAdministrado
+from inventario import arquivos, portal
+from participacao.painel import consulta_denuncia, fila
+from participacao.portal import denunciar, escrever_comentario
+from participacao.views import ComentariosArvore, FilaModeracao, MeuComentario, Moderar
+
+urlpatterns = [
+    path(
+        "gestao/arvores/<uuid:uuid>/intervencoes/",
+        portal.intervencao,
+        name="nova-intervencao",
+    ),
+    path("gestao/denuncias/", fila, name="fila-equipe"),
+    path("gestao/arvores/nova/", portal.editar_arvore, name="nova-arvore"),
+    path("gestao/arvores/<uuid:uuid>/", portal.editar_arvore, name="editar-arvore"),
+    path(
+        "conta/denuncias/<uuid:uuid>/",
+        consulta_denuncia,
+        name="consulta-denuncia",
+    ),
+    path(
+        "conta/entrar/",
+        LoginView.as_view(template_name="portal/login.html"),
+        name="conta-login",
+    ),
+    path("conta/sair/", LogoutView.as_view(), name="conta-logout"),
+    path("conta/cadastrar/", conta.cadastrar, name="cadastrar-cidadao"),
+    path("conta/", conta.perfil, name="minha-conta"),
+    path("conta/recuperar/", conta.recuperar, name="recuperar-senha"),
+    path("conta/redefinir/<slug:token>/", conta.recuperar, name="redefinir-senha"),
+    path("mapa/", portal.mapa, name="mapa"),
+    path("api/mapa/", portal.pontos, name="pontos-mapa"),
+    path("midias/arvores/<uuid:uuid>/", arquivos.foto_arvore, name="foto-arvore"),
+    path(
+        "midias/intervencoes/<uuid:uuid>/",
+        arquivos.foto_intervencao,
+        name="foto-intervencao",
+    ),
+    path("gestao/", portal.painel, name="painel-equipe"),
+    path("transparencia/", portal.transparencia, name="transparencia"),
+    path("denuncias/nova/", denunciar, name="denunciar"),
+    path(
+        "arvores/<uuid:uuid>/comentar/",
+        escrever_comentario,
+        name="escrever-comentario",
+    ),
+    path(
+        "api/arvores/<uuid:uuid>/comentarios/",
+        ComentariosArvore.as_view(),
+        name="comentarios-arvore",
+    ),
+    path(
+        "api/comentarios/<uuid:uuid>/", MeuComentario.as_view(), name="meu-comentario"
+    ),
+    path("api/moderacao/", FilaModeracao.as_view(), name="fila-moderacao"),
+    path("api/moderacao/<uuid:uuid>/", Moderar.as_view(), name="moderar"),
+    path("api/auditoria/", Auditoria.as_view(), name="auditoria"),
+    path(
+        "api/servidores/<uuid:uuid>/",
+        ServidorAdministrado.as_view(),
+        name="editar-servidor",
+    ),
+]
+
+
+class FormatoQR:
+    regex = "svg|png"
+
+    def to_python(self, value):
+        return value
+
+    def to_url(self, value):
+        return value
+
+
+register_converter(FormatoQR, "formato_qr")
+urlpatterns.append(
+    path(
+        "arvores/<uuid:uuid>/qr.<formato_qr:formato>",
+        arquivos.qr_arvore,
+        name="qr-arvore",
+    )
+)
+for tipo in Parametros.tipos:
+    urlpatterns += [
+        path(
+            f"api/parametros/{tipo}/",
+            Parametros.as_view(),
+            {"tipo": tipo},
+            name=f"parametros-{tipo}",
+        ),
+        path(
+            f"api/parametros/{tipo}/<uuid:uuid>/",
+            EditarParametro.as_view(),
+            {"tipo": tipo},
+            name=f"editar-{tipo}",
+        ),
+    ]

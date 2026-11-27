@@ -1,10 +1,21 @@
-<!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ arvore.codigo_identificador }} · {{ arvore.especie.nome_popular }}</title></head>
-<body><main>
-    <a href="{% url 'catalogo-publico' %}">Catálogo municipal</a>
-    <h1>{{ arvore.especie.nome_popular }}</h1>
-    <p><i>{{ arvore.especie.nome_cientifico }}</i> · {{ arvore.codigo_identificador }}</p>
-    <p>{{ arvore.endereco_referencia }} · {{ arvore.bairro.nome }} · {{ arvore.latitude }}, {{ arvore.longitude }}</p>
-    <p>{{ arvore.get_porte_estimado_display }} · {{ arvore.get_estado_fitossanitario_display }}</p>
-</main></body></html>
+{% extends 'portal/base.html' %}{% load l10n %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
+{% block titulo %}{{ arvore.codigo_identificador }} · {{ arvore.especie }}{% endblock %}
+{% block conteudo %}<h1>{{ arvore.especie.nome_popular }}</h1><p><i>{{ arvore.especie.nome_cientifico }}</i> · {{ arvore.codigo_identificador }}</p>
+<p>{{ arvore.especie.familia_botanica }} {{ arvore.especie.descricao_botanica }}</p>
+<dl>{% for campo,valor in botanica %}<dt>{{ campo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
+{% if ficha %}<p><a href="/arvores/{{ ficha.id_origem }}/exportar">Baixar ficha histórica</a></p>{% endif %}
+<p>{{ arvore.get_porte_estimado_display }} · {{ arvore.get_estado_fitossanitario_display }}</p>
+<p>{{ arvore.endereco_referencia }} · {{ arvore.bairro }} · {{ arvore.latitude|unlocalize }}, {{ arvore.longitude|unlocalize }}</p>
+<div id="mapa" data-lat="{{ arvore.latitude|unlocalize }}" data-lon="{{ arvore.longitude|unlocalize }}" aria-label="Localização da árvore"></div>
+<h2>Galeria</h2>{% for foto in arvore.fotos_publicas %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% empty %}<p>Sem fotografia disponível.</p>{% endfor %}
+<h2>Intervenções</h2>{% for i in intervencoes %}<article><h3>{{ i.get_tipo_acao_display }} · {{ i.data_intervencao }}</h3><p>{{ i.parecer_tecnico }} · {{ i.get_estado_anterior_display }} → {{ i.get_estado_resultante_display }}</p>
+{% for foto in i.fotos.all %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% endfor %}</article>{% empty %}<p>Nenhuma intervenção registrada.</p>{% endfor %}
+<p>{{ arvore.contador_acessos }} acesso{{ arvore.contador_acessos|pluralize }} · Placa da árvore <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG</a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG</a></p>
+<p><a href="{% url 'denunciar' %}?arvore={{ arvore.uuid }}">Registrar denúncia sobre esta árvore</a></p>
+{% if user.is_staff %}<p><a href="{% url 'editar-arvore' arvore.uuid %}">Editar exemplar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a></p>{% endif %}
+<details><summary>Visualizar QR Code da placa</summary><img width="200" height="200" loading="lazy" alt="QR Code da ficha {{ arvore.codigo_identificador }}" src="{% url 'qr-arvore' arvore.uuid 'svg' %}"></details>
+<h2>Comentários</h2>{% for c in comentarios %}<article><p><strong>{{ c.cidadao.usuario.nome_completo }}</strong> · {{ c.criado_em }}</p><p>{{ c.texto }}</p>
+{% if user.cidadao_id == c.cidadao_id %}<form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}<input type="hidden" name="comentario" value="{{ c.uuid }}"><label>Editar comentário <textarea name="texto" required>{{ c.texto }}</textarea></label><button>Salvar</button><button name="excluir" formnovalidate>Excluir</button></form>{% endif %}</article>
+{% empty %}<p>Nenhum comentário publicado.</p>{% endfor %}
+{% if user.cidadao_id %}<form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}<label>Seu comentário <textarea name="texto" required></textarea></label><button>Publicar</button></form>
+{% elif not user.is_authenticated %}<a href="{% url 'conta-login' %}?next={{ request.path }}">Entre para comentar</a>{% endif %}{% endblock %}

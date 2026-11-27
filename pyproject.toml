@@ -12,6 +12,8 @@ dependencies = [
     "django-environ>=0.12,<1",
     "djangorestframework>=3.16,<4",
     "psycopg[binary]>=3.2,<4",
+    "qrcode>=8,<9",
+    "reportlab>=4,<5",
 ]
 
 [dependency-groups]
@@ -46,5 +48,5 @@ check_untyped_defs = true
 django_settings_module = "config.settings.test"
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "environ", "factory.*"]
+module = ["celery.*", "environ", "factory.*", "qrcode.*", "reportlab.*"]
 ignore_missing_imports = true

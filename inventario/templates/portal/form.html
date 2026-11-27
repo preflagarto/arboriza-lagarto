@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}{{ titulo }} · Arboriza Lagarto{% endblock %}
+{% block conteudo %}<h1>{{ titulo }}</h1>
+{% if mensagem %}<p role="status">{{ mensagem }}</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Confirmar</button></form>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'portal/base.html' %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
+{% block conteudo %}<h1>{% if arvore %}Editar {{ arvore.codigo_identificador }}{% else %}Cadastrar árvore{% endif %}</h1>
+{% include 'portal/escolher_ponto.html' %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+{% if fotos %}<label>Substituir fotografia <select name="substituir_foto"><option value="">Apenas adicionar</option>{% for foto in fotos %}<option value="{{ foto.uuid }}">{{ foto.texto_alternativo }} · {{ forloop.counter }}</option>{% endfor %}</select></label>{% endif %}
+<p><label>Fotografias <input type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple {% if not fotos %}required{% endif %}></label></p><button>Salvar exemplar</button></form>{% endblock %}

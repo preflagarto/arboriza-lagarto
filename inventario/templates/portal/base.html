@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'portal/portal.css' %}">{% block recursos %}{% endblock %}
+</head><body><header><a href="{% url 'catalogo-publico' %}"><strong>Arboriza Lagarto</strong></a>
+<nav aria-label="Principal"><a href="{% url 'mapa' %}">Mapa</a><a href="{% url 'transparencia' %}">Transparência</a>
+{% if user.is_authenticated %}<a href="{% url 'minha-conta' %}">{% if user.is_staff %}Gestão{% else %}Minha conta{% endif %}</a>
+<form action="{% url 'conta-logout' %}" method="post">{% csrf_token %}<button>Sair</button></form>
+{% else %}<a href="{% url 'conta-login' %}">Entrar</a>{% endif %}</nav></header>
+<main>{% block conteudo %}{% endblock %}</main></body></html>

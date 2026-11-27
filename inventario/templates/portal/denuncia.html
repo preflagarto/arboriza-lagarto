@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}{% load l10n %}{% block conteudo %}
+<h1>Denúncia {{ denuncia.protocolo }}</h1><p>{{ denuncia.get_status_display }} · {{ denuncia.categoria }} · {{ denuncia.bairro }}</p>
+{% if denuncia.arvore %}<p>Exemplar <a href="{% url 'arvore-publica' denuncia.arvore.uuid %}">{{ denuncia.arvore.codigo_identificador }}</a></p>
+{% else %}<p>Ponto informado · {{ denuncia.latitude|unlocalize }}, {{ denuncia.longitude|unlocalize }}</p>{% endif %}
+{% if denuncia.endereco_referencia %}<p>{{ denuncia.endereco_referencia }}</p>{% endif %}
+<p>{{ denuncia.descricao }}</p><h2>Histórico</h2>
+{% for evento in denuncia.tramitacoes.all %}<p>{{ evento.criado_em }} · {{ evento.get_status_novo_display }}<br>{{ evento.parecer_tecnico }} {{ evento.observacoes_vistoria }}</p>{% empty %}<p>Aguardando análise.</p>{% endfor %}
+<h2>Fotografias</h2><ul>{% for foto in fotos %}<li><a href="{% url 'anexo-denuncia' denuncia.uuid foto.uuid %}">{{ foto.get_origem_display }} · {{ forloop.counter }}</a></li>{% empty %}<li>Nenhum anexo.</li>{% endfor %}</ul>{% if form %}<h2>Registrar parecer</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<label>Fotografias da providência <input type="file" name="fotos" multiple accept="image/jpeg,image/png,image/webp"></label><button>Registrar tramitação</button></form>{% endif %}{% endblock %}
