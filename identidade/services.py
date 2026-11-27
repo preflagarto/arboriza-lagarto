@@ -1,7 +1,12 @@
-from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import connections, transaction
+
+from auditoria.models import AcaoAuditoria
+from auditoria.services import registrar_acao
 
 from .models import Cidadao, Perfil, Servidor, Usuario
+from .permissoes import servidor_responsavel
 from .privacidade import indice
 
 
@@ -27,6 +32,7 @@ def criar_usuario(
     perfil: str = Perfil.PUBLICO,
     cidadao: Cidadao | None = None,
     servidor: Servidor | None = None,
+    autor: Usuario | None = None,
     using: str = "default",
 ) -> Usuario:
     """Persiste a especialização e a conta na mesma transação."""
@@ -49,9 +55,40 @@ def criar_usuario(
             if cidadao.pk is None:
                 cidadao.full_clean()
                 cidadao.save(using=using)
-        if servidor is not None and servidor.pk is None:
-            servidor.full_clean()
-            servidor.save(using=using)
+        responsavel = None
+        if servidor is not None:
+            if autor is None:
+                # Serializa o bootstrap inclusive quando a tabela de contas está vazia.
+                with connections[using].cursor() as cursor:
+                    cursor.execute(
+                        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                        ["arboriza.bootstrap.admin"],
+                    )
+                if (
+                    perfil != Perfil.ADMINISTRADOR
+                    or Usuario.objects.using(using)
+                    .filter(perfil=Perfil.ADMINISTRADOR)
+                    .exists()
+                ):
+                    raise PermissionDenied(
+                        "A criação de servidores exige um administrador responsável."
+                    )
+            else:
+                responsavel = servidor_responsavel(
+                    autor, administrador=True, using=using
+                )
+            if servidor.pk is None:
+                servidor.administrador_criador = responsavel
+                servidor.full_clean()
+                servidor.save(using=using)
+            elif responsavel is not None:
+                servidor = (
+                    Servidor.objects.using(using)
+                    .select_for_update()
+                    .get(pk=servidor.pk)
+                )
+                servidor.administrador_criador = responsavel
+                servidor.save(using=using, update_fields=["administrador_criador"])
         usuario = Usuario(
             email=email,
             email_hash=indice("email", email),
@@ -61,7 +98,23 @@ def criar_usuario(
             cidadao=cidadao,
             servidor=servidor,
         )
+        if autor is not None and password is not None:
+            validate_password(password, usuario)
         usuario.set_password(password)
         usuario.full_clean(exclude=["cpf_hash"] if cpf_hash is None else [])
         usuario.save(using=using, force_insert=True)
+        if servidor is not None:
+            registrar_acao(
+                servidor=responsavel or servidor,
+                acao=AcaoAuditoria.GESTAO_USUARIO,
+                entidade="USUARIO",
+                registro=str(usuario.uuid),
+                antes=None,
+                depois={
+                    "perfil": perfil,
+                    "ativo": usuario.is_active,
+                    "bootstrap": responsavel is None,
+                },
+                using=using,
+            )
         return usuario

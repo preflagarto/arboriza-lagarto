@@ -1,0 +1,36 @@
+{% extends "legado/base.html" %}
+{% block conteudo %}
+<a href="{% url 'pendencias-legado' %}">Fichas pendentes</a>
+<h1>Ficha {{ ficha.id_origem }} · {{ ficha.dados.nome_comum }}</h1>
+<p><i>{{ ficha.dados.nome_cientifico }}</i> · <a href="{% url 'ficha-legada' ficha.id_origem %}">Consultar ficha botânica</a></p>
+{% if ficha.inventario.possiveis_duplicatas %}<p>Mesmo nome científico nas fichas {{ ficha.inventario.possiveis_duplicatas|join:", " }}.</p>{% endif %}
+{% for tipo, problema in ficha.inventario.problemas_fotos.items %}<p>{{ tipo }} · {{ problema }}</p>{% endfor %}
+{% if erros %}<ul role="alert">{% for campo, mensagens in erros.items %}<li>{{ campo }} · {{ mensagens|join:" " }}</li>{% endfor %}</ul>{% endif %}
+{% if ficha.situacao == "PENDENTE" %}
+<form method="post">{% csrf_token %}
+    <label>Esta ficha descreve
+        <select name="situacao" required><option value="">Selecione</option>
+        <option value="ESPECIE" {% if dados.situacao == "ESPECIE" %}selected{% endif %}>Uma espécie botânica</option>
+        <option value="PUBLICADA" {% if dados.situacao == "PUBLICADA" %}selected{% endif %}>Um exemplar físico identificado</option></select>
+    </label>
+    <label>Espécie confirmada
+        <select name="especie" required><option value="">Selecione</option>
+        {% for especie in especies %}<option value="{{ especie.uuid }}" {% if dados.especie == especie.uuid|stringformat:"s" %}selected{% endif %}>{{ especie.nome_popular }} · {{ especie.nome_cientifico }}</option>{% endfor %}</select>
+    </label>
+    <fieldset><legend>Observação do exemplar físico</legend>
+        <label>Bairro <select name="bairro"><option value="">Selecione</option>{% for bairro in bairros %}<option value="{{ bairro.uuid }}" {% if dados.bairro == bairro.uuid|stringformat:"s" %}selected{% endif %}>{{ bairro.nome }}</option>{% endfor %}</select></label>
+        <label>Endereço de referência <input name="endereco_referencia" maxlength="255" value="{{ dados.endereco_referencia }}"></label>
+        <label>Latitude <input type="number" name="latitude" step="0.000001" min="-90" max="90" value="{{ dados.latitude }}"></label>
+        <label>Longitude <input type="number" name="longitude" step="0.000001" min="-180" max="180" value="{{ dados.longitude }}"></label>
+        <label>Porte <select name="porte_estimado"><option value="">Selecione</option>{% for valor, rotulo in portes %}<option value="{{ valor }}" {% if dados.porte_estimado == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>
+        <label>Estado fitossanitário <select name="estado_fitossanitario"><option value="">Selecione</option>{% for valor, rotulo in estados %}<option value="{{ valor }}" {% if dados.estado_fitossanitario == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>
+        <fieldset><legend>Confirme a fotografia principal do exemplar</legend>
+            {% for foto in ficha.fotos.all %}<label><input type="radio" name="fotografia" value="{{ foto.tipo }}:{{ foto.sha256 }}">
+                <img src="{% url 'foto-legada' foto.uuid %}" alt="{{ foto.get_tipo_display }}"> {{ foto.get_tipo_display }}</label>
+            {% empty %}<p>Nenhuma foto recuperada.</p>{% endfor %}
+        </fieldset>
+    </fieldset>
+    <button type="submit">Confirmar revisão</button>
+</form>
+{% else %}<p>{{ ficha.get_situacao_display }} · Revisada em {{ ficha.revisada_em }}.</p>{% endif %}
+{% endblock %}

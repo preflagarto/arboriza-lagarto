@@ -2,6 +2,7 @@ from django.db import models
 
 
 class AcaoAuditoria(models.TextChoices):
+    REVISAO_LEGADO = "REVISAO_LEGADO", "Revisão de ficha legada"
     CADASTRO_ARVORE = "CADASTRO_ARVORE", "Cadastro de árvore"
     EDICAO_ARVORE = "EDICAO_ARVORE", "Edição de árvore"
     REGISTRO_INTERVENCAO = "REGISTRO_INTERVENCAO", "Registro de intervenção"

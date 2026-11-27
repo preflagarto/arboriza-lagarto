@@ -1,0 +1,9 @@
+{% extends "legado/base.html" %}
+{% block conteudo %}
+<h1>Acesso à revisão técnica</h1>
+<form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Entrar</button>
+</form>
+{% endblock %}
