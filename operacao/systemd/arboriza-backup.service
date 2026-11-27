@@ -1,0 +1,13 @@
+[Unit]
+Description=Cópia do banco, dos anexos e da auditoria do Arboriza Lagarto
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/mnt/arboriza-replica
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/arboriza-lagarto
+Environment=ARBORIZA_REPLICA_DIR=/mnt/arboriza-replica
+ExecStartPre=/usr/bin/mountpoint -q /mnt/arboriza-replica
+ExecStart=/usr/bin/docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml -f compose.backup.yaml run --rm -T --no-deps backup

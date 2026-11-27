@@ -1,4 +1,4 @@
-{% extends 'portal/base.html' %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
+{% extends 'portal/base.html' %}{% block titulo %}Mapa das árvores · Arboriza Lagarto{% endblock %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
 {% block conteudo %}<h1>Mapa das árvores de Lagarto</h1>
 <form class="filtros">{{ filtros.as_p }}<button>Filtrar</button></form>
 <div id="mapa" data-pontos="{% url 'pontos-mapa' %}" aria-label="Mapa das árvores"></div><p id="situacao" role="status"></p>

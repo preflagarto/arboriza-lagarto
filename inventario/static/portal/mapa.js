@@ -1,6 +1,7 @@
 "use strict";
 const area = document.getElementById("mapa");
-const mapa = L.map(area, {maxZoom: 19}).setView([-10.917, -37.67], 13);
+const mapa = L.map(area, {maxZoom: 19, zoomControl: false}).setView([-10.917, -37.67], 13);
+L.control.zoom({zoomInTitle: "Aproximar mapa", zoomOutTitle: "Afastar mapa"}).addTo(mapa);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -32,7 +33,13 @@ async function mostrarCatalogo() {
         const resposta = await fetch(area.dataset.pontos + location.search);
         if (!resposta.ok) throw new Error();
         const dados = await resposta.json();
-        const grupo = L.markerClusterGroup({chunkedLoading: true});
+        const grupo = L.markerClusterGroup({
+            chunkedLoading: true,
+            animate: false,
+            chunkProgress(processados, total) {
+                if (processados === total) aviso.textContent = total + " árvores no mapa.";
+            },
+        });
         const marcadores = dados.features.map(({geometry, properties}) => {
             const [lon, lat] = geometry.coordinates;
             const icone = L.divIcon({className: "marcador ponto " + properties.estado, iconSize: [18, 18]});
@@ -41,8 +48,12 @@ async function mostrarCatalogo() {
         });
         mapa.addLayer(grupo);
         grupo.addLayers(marcadores);
-        if (marcadores.length) mapa.fitBounds(L.latLngBounds(marcadores.map(m => m.getLatLng())), {maxZoom: 16});
-        aviso.textContent = marcadores.length + " árvores no mapa.";
+        if (marcadores.length) {
+            const limites = L.latLngBounds(marcadores.map(marcador => marcador.getLatLng()));
+            mapa.fitBounds(limites, {maxZoom: 16, animate: false});
+        } else {
+            aviso.textContent = "0 árvores no mapa.";
+        }
     } catch {
         aviso.textContent = "Não foi possível carregar os pontos. Consulte a lista de árvores.";
     }

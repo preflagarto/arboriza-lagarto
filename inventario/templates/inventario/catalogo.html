@@ -1,4 +1,4 @@
-{% extends 'portal/base.html' %}{% block conteudo %}
+{% extends 'portal/base.html' %}{% block titulo %}Catálogo de árvores · Arboriza Lagarto{% endblock %}{% block conteudo %}
         <h1>Catálogo de árvores de Lagarto</h1>
 <form class="filtros">{{ filtros.as_p }}<button>Buscar</button></form>
 {% if user.is_staff %}<p>Exportar seleção · <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}">CSV</a> · <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}">PDF</a></p>{% endif %}

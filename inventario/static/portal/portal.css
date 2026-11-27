@@ -1,5 +1,7 @@
 :root { color-scheme: light; font: 1rem/1.55 "Source Sans 3", system-ui, sans-serif; color: #1d3026; background: #fafbf8; }
 body { margin: 0; }
+.pular { position: absolute; left: 1rem; top: -5rem; }
+.pular:focus { top: .5rem; z-index: 1100; padding: .5rem; background: white; }
 header, main { padding: 1rem max(1rem, calc((100% - 64rem) / 2)); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #e2ede3; }
 nav, .legenda, .filtros { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }

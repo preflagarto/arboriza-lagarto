@@ -238,6 +238,8 @@ O [painel Flask local](http://127.0.0.1:5000/) permite cadastrar e editar fichas
 
 ## Testes e documentação do projeto
 
+A etapa 5 inclui os ensaios de navegador, o monitoramento mensal, os backups e a recuperação em um banco novo. [Resultados e roteiro de homologação](operacao/README.md)
+
 Com PostgreSQL disponível, use uma conta de testes com permissão `CREATEDB`. O pytest cria bancos isolados, usa cache e e-mail em memória e executa as tarefas Celery de forma síncrona. A suíte cobre os fluxos de campo, a privacidade das denúncias, a recuperação de senha, a concorrência nas restrições de unicidade, a moderação, os relatórios, a auditoria e as exportações legadas. Quando disponíveis, `zbarimg` decodifica o QR gerado e `pdftotext` confere os dados filtrados nos PDFs.
 
 ```bash
