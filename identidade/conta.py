@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
 from django.shortcuts import redirect, render
@@ -16,6 +17,15 @@ from .services import (
     redefinir_senha,
     solicitar_recuperacao,
 )
+
+
+class Entrar(LoginView):
+    template_name = "identidade/login.html"
+
+    def form_valid(self, form):
+        resposta = super().form_valid(form)
+        self.request.session.set_expiry(None if self.request.POST.get("lembrar") else 0)
+        return resposta
 
 
 class Cadastro(forms.Form):

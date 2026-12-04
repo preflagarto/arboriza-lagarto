@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar · Arboriza Lagarto</title>
+    <link rel="stylesheet" href="{% static 'identidade/login.css' %}">
+    <script defer src="{% static 'identidade/login.js' %}"></script>
+</head>
+<body>
+    <header><div class="barra">
+        <a href="{% url 'catalogo-publico' %}">← Voltar ao portal público</a>
+        <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="SEMDU e Prefeitura de Lagarto">
+    </div></header>
+    <main>
+        <div class="marca">
+            <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="Brasão de Lagarto">
+            <div><strong>Arboriza</strong> <span>Lagarto • SE</span><br>Gestão de Arborização Urbana</div>
+        </div>
+        <h1>Acesso institucional</h1>
+        <p>Entre com seu e-mail para acessar sua conta. A equipe da SEMDU pode cadastrar árvores, registrar vistorias e gerenciar o inventário.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <label for="id_username">E-mail</label>
+            <input id="id_username" name="username" type="email" autocomplete="username" required
+                   value="{{ form.username.value|default_if_none:'' }}" placeholder="nome.sobrenome@lagarto.se.gov.br">
+            {{ form.username.errors }}
+            <div class="linha"><label for="id_password">Senha</label>
+                <a href="{% url 'recuperar-senha' %}">Esqueci minha senha</a></div>
+            <div class="senha">
+                <input id="id_password" name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+                <button id="alternar-senha" type="button" aria-controls="id_password" hidden>Mostrar senha</button>
+            </div>
+            {{ form.password.errors }}
+            <label class="lembrar"><input type="checkbox" name="lembrar" {% if request.POST.lembrar %}checked{% endif %}> Manter sessão ativa neste equipamento</label>
+            <button class="entrar" type="submit">Entrar no sistema</button>
+        </form>
+        <div class="ajuda">Precisa de acesso técnico? Solicite à coordenação de TI da SEMDU.<br>
+            <a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a></div>
+    </main>
+    <footer><div class="barra"><span>Projeto Arboriza — Prefeitura Municipal de Lagarto</span>
+        <span>Secretaria Municipal de Desenvolvimento Urbano (SEMDU)</span></div></footer>
+</body>
+</html>

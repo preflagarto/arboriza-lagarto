@@ -1,4 +1,4 @@
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.urls import path, register_converter
 
 from auditoria.views import Auditoria
@@ -32,7 +32,7 @@ urlpatterns = [
     ),
     path(
         "conta/entrar/",
-        LoginView.as_view(template_name="portal/login.html"),
+        conta.Entrar.as_view(),
         name="conta-login",
     ),
     path("conta/sair/", LogoutView.as_view(), name="conta-logout"),
