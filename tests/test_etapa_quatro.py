@@ -520,3 +520,18 @@ def test_fluxos_de_campo_pelos_formularios(tecnico, cidadao, client):
         "Recebido" in client.get(url).content.decode()
         and client.post(url, {}).status_code == 403
     )
+
+
+def test_listagem_de_gestao_filtra_e_autoriza(client, tecnico, cidadao):
+    arvore = ArvoreFactory.create()
+    outra = ArvoreFactory.create()
+    url = reverse("listar-arvores")
+    assert client.get(url).status_code == 302
+    client.force_login(cidadao)
+    assert client.get(url).status_code == 403
+    client.force_login(tecnico)
+    resposta = client.get(url, {"busca": arvore.codigo_identificador, "bairro": arvore.bairro.uuid})
+    assert list(resposta.context["pagina"]) == [arvore]
+    html = resposta.content.decode()
+    assert reverse("nova-intervencao", args=[arvore.uuid]) in html
+    assert reverse("editar-arvore", args=[outra.uuid]) not in html

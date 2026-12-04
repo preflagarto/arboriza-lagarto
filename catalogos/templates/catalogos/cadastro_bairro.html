@@ -1,0 +1,18 @@
+{% extends 'portal/base_gestao.html' %}
+{% block titulo %}Cadastro de bairros{% endblock %}
+{% block conteudo %}
+<h1>Cadastro de bairros</h1>
+<form method="post" class="registros bairro-form">
+  <h2>Cadastro individual</h2>
+  {% csrf_token %}{{ cadastro.as_p }}
+  <button class="btn btn--primary">Cadastrar bairro</button>
+</form>
+<form method="post" enctype="multipart/form-data" class="registros bairro-form">
+  <h2>Importar bairros por CSV</h2>
+  <p>Envie um arquivo UTF-8 com o cabeçalho <code>nome</code> ou <code>nome,tipo_localidade</code>. Use vírgula ou ponto e vírgula como separador.</p>
+  <p>Os tipos aceitos são BAIRRO, POVOADO e ZONA_RURAL. Ao omitir a coluna de tipo, os registros são cadastrados como BAIRRO. Todos entram como ativos.</p>
+  <p>Exemplo de linha: <code>Centro,BAIRRO</code>. Um nome já cadastrado ou uma linha inválida cancela toda a importação.</p>
+  {% csrf_token %}{{ importacao.as_p }}
+  <button class="btn btn--primary" name="acao" value="importar">Importar CSV</button>
+</form>
+{% endblock %}

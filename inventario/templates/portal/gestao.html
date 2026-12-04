@@ -1,0 +1,54 @@
+{% extends 'portal/base_gestao.html' %}
+{% block conteudo %}
+<header>
+  <h1>Painel de gestão arbórea</h1>
+  <p>Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano</p>
+</header>
+<dl class="resumo">
+  <div>
+    <dt>Total catalogadooooooooooooooooooooooooooooooooooooo</dt>
+    <dd>{{ total }}</dd>
+  </div>
+  <div>
+    <dt>Bairros com registros</dt>
+    <dd>{{ bairros }}</dd>
+  </div>
+  <div>
+    <dt>Espécies catalogadas</dt>
+    <dd>{{ especies }}</dd>
+  </div>
+  <div>
+    <dt>Vistorias agendadas</dt>
+    <dd>{{ vistorias }}</dd>
+  </div>
+</dl>
+<section class="registros">
+  <h2>Registros recentes no catálogo</h2>
+  <p>Últimas árvores cadastradas pela equipe técnica</p>
+  {% if recentes %}
+  <div class="rolagem" role="region" aria-label="Registros recentes" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Espécie</th>
+          <th>Setor</th>
+          <th>Estado</th>
+          <th>Cadastro</th>
+        </tr>
+      </thead>
+      <tbody>{% for arvore in recentes %}
+        <tr>
+          <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
+          <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
+          <td>{{ arvore.bairro.nome }}</td>
+          <td>{{ arvore.get_estado_fitossanitario_display }}</td>
+          <td>{{ arvore.criado_em|date:"d/m/Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>Nenhuma árvore cadastrada.</p>{% endif %}
+</section>
+{% endblock %}

@@ -2,6 +2,7 @@ from django.contrib.auth.views import LogoutView
 from django.urls import path, register_converter
 
 from auditoria.views import Auditoria
+from catalogos import bairros, especies
 from catalogos.views import EditarParametro, Parametros
 from identidade import conta
 from identidade.primeiro_admin import primeiro_administrador
@@ -23,6 +24,8 @@ urlpatterns = [
         name="nova-intervencao",
     ),
     path("gestao/denuncias/", fila, name="fila-equipe"),
+    path("gestao/arvores/", portal.listar_arvores, name="listar-arvores"),
+    path("gestao/arvores/especies/", especies.gerir, name="gestao-especies"),
     path("gestao/arvores/nova/", portal.editar_arvore, name="nova-arvore"),
     path("gestao/arvores/<uuid:uuid>/", portal.editar_arvore, name="editar-arvore"),
     path(
@@ -48,6 +51,8 @@ urlpatterns = [
         arquivos.foto_intervencao,
         name="foto-intervencao",
     ),
+    path("gestao/bairros/", bairros.listar, name="listar-bairros"),
+    path("gestao/bairros/cadastrar/", bairros.cadastrar, name="cadastrar-bairro"),
     path("gestao/", portal.painel, name="painel-equipe"),
     path("transparencia/", portal.transparencia, name="transparencia"),
     path("denuncias/nova/", denunciar, name="denunciar"),

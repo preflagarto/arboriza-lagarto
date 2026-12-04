@@ -1,0 +1,38 @@
+{% extends 'portal/base_gestao.html' %}
+{% block titulo %}Espécies botânicas{% endblock %}
+{% block conteudo %}
+<h1>Espécies botânicas</h1>
+{% if aviso %}<p role="status">{{ aviso }}</p>{% endif %}
+{% if user.is_superuser %}
+<details class="registros form-arvore" {% if cadastro.errors %}open{% endif %}>
+  <summary>Adicionar espécie</summary>
+  <form method="post">
+    {% csrf_token %}
+    {{ cadastro.as_p }}
+    <button class="btn btn--primary">Cadastrar espécie</button>
+  </form>
+</details>
+{% endif %}
+<section class="registros">
+  <h2>Espécies cadastradas ({{ pagina.paginator.count }})</h2>
+  {% if pagina %}
+    <div class="rolagem" role="region" aria-label="Lista de espécies" tabindex="0">
+      <table>
+        <thead><tr><th>Nome popular</th><th>Nome científico</th><th>Família botânica</th><th>Nativa</th><th>Situação</th></tr></thead>
+        <tbody>{% for especie in pagina %}
+          <tr><td>{{ especie.nome_popular }}</td><td><i>{{ especie.nome_cientifico }}</i></td>
+            <td>{{ especie.familia_botanica|default:"—" }}</td><td>{{ especie.nativa|yesno:"Sim,Não,Não informada" }}</td>
+            <td>{{ especie.ativo|yesno:"Ativa,Inativa" }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% if pagina.has_other_pages %}
+      <nav aria-label="Páginas de espécies">
+        {% if pagina.has_previous %}<a href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+        Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+        {% if pagina.has_next %}<a href="?page={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}<p>Nenhuma espécie cadastrada.</p>{% endif %}
+</section>
+{% endblock %}

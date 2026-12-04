@@ -1,0 +1,40 @@
+{% extends 'portal/base_gestao.html' %}
+{% block titulo %}Listagem de árvores{% endblock %}
+{% block conteudo %}
+<h1>Listagem de árvores</h1>
+<form class="registros form-arvore" method="get">
+  {{ filtros.as_p }}
+  <button class="btn btn--primary">Filtrar</button>
+  <a href="{% url 'listar-arvores' %}">Limpar filtros</a>
+</form>
+<section class="registros">
+  <h2>Resultados ({{ pagina.paginator.count }})</h2>
+  {% if pagina %}
+    <p>Exportar seleção
+      <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}">CSV</a> ·
+      <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}">PDF</a>
+    </p>
+    <div class="rolagem" tabindex="0" role="region" aria-label="Árvores encontradas">
+      <table>
+        <thead><tr><th>Código</th><th>Espécie</th><th>Bairro e endereço</th><th>Porte</th><th>Estado fitossanitário</th><th>Ações</th></tr></thead>
+        <tbody>{% for arvore in pagina %}
+          <tr>
+            <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
+            <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
+            <td>{{ arvore.bairro.nome }}<small>{{ arvore.endereco_referencia }}</small></td>
+            <td>{{ arvore.get_porte_estimado_display }}</td><td>{{ arvore.get_estado_fitossanitario_display }}</td>
+            <td><a href="{% url 'editar-arvore' arvore.uuid %}">Editar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% if pagina.has_other_pages %}
+      <nav aria-label="Páginas da listagem">
+        {% if pagina.has_previous %}<a href="{% querystring page=pagina.previous_page_number %}">Anterior</a>{% endif %}
+        Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+        {% if pagina.has_next %}<a href="{% querystring page=pagina.next_page_number %}">Próxima</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}<p>Nenhuma árvore encontrada.</p>{% endif %}
+</section>
+{% endblock %}
