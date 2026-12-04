@@ -11,11 +11,16 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from comum.filtros import filtros_validados
 from comum.http import Paginacao, exportar_relatorio
 from identidade.permissoes import EquipeTecnica
-from participacao.selectors import indicadores_denuncias
+from participacao.selectors import indicadores_denuncias, resolucao_publica
 
 from .forms import FiltrosCatalogo, filtros_visuais
 from .models import Acao, Arvore, Estado, FotoArvore, Porte
-from .selectors import arvores_publicas, indicadores_arvores
+from .selectors import (
+    arvores_publicas,
+    destaques_mapa,
+    indicadores_arvores,
+    resumo_portal,
+)
 from .services import gravar_arvore, registrar_intervencao
 
 
@@ -34,7 +39,16 @@ class CatalogoPublico(ListView):
         return arvores_publicas(**self.filtros.cleaned_data)
 
     def render_to_response(self, context, **kwargs):
+        destaques = destaques_mapa(context["object_list"])
         context["filtros"] = self.filtros
+        context["filtros_ativos"] = any(
+            self.request.GET.get(campo)
+            for campo in ("busca", "bairro", "especie", "estado")
+        )
+        context["resumo"] = resumo_portal()
+        context["resolucao"] = resolucao_publica()
+        context["mapa_destaques"] = destaques
+        context["arvore_destaque"] = destaques[0] if destaques else None
         return super().render_to_response(
             context, status=400 if self.filtros.errors else 200, **kwargs
         )

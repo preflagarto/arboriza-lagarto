@@ -1,25 +1,440 @@
-{% extends 'portal/base.html' %}{% block titulo %}Catálogo de árvores · Arboriza Lagarto{% endblock %}{% block conteudo %}
-        <h1>Catálogo de árvores de Lagarto</h1>
-<form class="filtros">{{ filtros.as_p }}<button>Buscar</button></form>
-{% if user.is_staff %}<p>Exportar seleção · <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}">CSV</a> · <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}">PDF</a></p>{% endif %}
-        {% if filtros.errors %}
-            {{ filtros.errors }}
-        {% elif arvores %}
-            <ul>
-                {% for arvore in arvores %}
-                    <li>{{ arvore.especie.nome_popular }} · {{ arvore.bairro.nome }} · {{ arvore.get_estado_fitossanitario_display }} · <a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a>
-                        {% for foto in arvore.fotos_publicas|slice:":1" %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% endfor %}
-                    </li>
-                {% endfor %}
-            </ul>
-            {% if is_paginated %}
-                <nav aria-label="Páginas do catálogo">
-                    {% if page_obj.has_previous %}<a href="{% querystring view.request.GET page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
-                    Página {{ page_obj.number }} de {{ paginator.num_pages }}
-                    {% if page_obj.has_next %}<a href="{% querystring view.request.GET page=page_obj.next_page_number %}">Próxima</a>{% endif %}
-                </nav>
-            {% endif %}
-        {% else %}
-            <p>Nenhuma árvore cadastrada.</p>
+{% extends 'portal/base.html' %}
+{% load l10n static %}
+
+{% block titulo %}Arboriza — Catálogo Público de Árvores de Lagarto{% endblock %}
+{% block main_class %}portal-main portal-main--full{% endblock %}
+{% block recursos %}<script defer src="{% static 'portal/home.js' %}"></script>{% endblock %}
+
+{% block conteudo %}
+  <!-- Hero & Indicadores Principais -->
+  <section class="hero-section">
+    <div class="portal-container">
+      <div class="hero-layout">
+        <div>
+          <div class="eyebrow">Inventário Municipal • SEMDU Lagarto</div>
+          <h1 class="hero-title">Catálogo público das árvores de Lagarto</h1>
+          <p class="hero-lead">
+            Acompanhe o mapeamento georreferenciado, a saúde fitossanitária e a preservação das espécies nativas em praças, avenidas e bairros do município.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="#mapa-interativo" class="btn btn--primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-6"/><path d="M9 16h6l-3-5 2.5-1L12 5 9.5 10 12 11z"/><circle cx="12" cy="12" r="10"/></svg>
+            <span>Explorar mapa</span>
+          </a>
+          <a href="{% url 'transparencia' %}" class="btn btn--secondary">Ver indicadores</a>
+          {% if user.is_staff %}
+            <a href="{% url 'nova-arvore' %}" class="btn btn--secondary">+ Nova árvore</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="metrics-grid" aria-label="Resumo dos registros públicos">
+        <article class="metric-card">
+          <div class="metric-card__header">
+            <p class="metric-card__label">Árvores catalogadas</p>
+            <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
+          </div>
+          <div class="metric-card__value-row">
+            <p class="metric-card__value">{{ resumo.total }}</p>
+            <span class="metric-card__note metric-card__note--accent">{{ resumo.com_foto }} com foto principal</span>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-card__header">
+            <p class="metric-card__label">Espécies nativas</p>
+            <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          </div>
+          <div class="metric-card__value-row">
+            <p class="metric-card__value">{{ resumo.percentual_nativas }}%</p>
+            <span class="metric-card__note">{{ resumo.total_especies }} espécie{{ resumo.total_especies|pluralize }}</span>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-card__header">
+            <p class="metric-card__label">Índice fitossanitário</p>
+            <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div class="metric-card__value-row">
+            <p class="metric-card__value">{{ resumo.percentual_saudaveis }}%</p>
+            <span class="metric-card__note metric-card__note--accent">{{ resumo.saudaveis }} em estado saudável</span>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-card__header">
+            <p class="metric-card__label">Setores mapeados</p>
+            <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          </div>
+          <div class="metric-card__value-row">
+            <p class="metric-card__value">{{ resumo.total_bairros }}</p>
+            <span class="metric-card__note">Bairros e povoados</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mapa Interativo & Inspetor da Árvore -->
+  <section id="mapa-interativo" class="section-block">
+    <div class="portal-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-header__title">Mapa interativo de árvores</h2>
+          <p class="section-header__subtitle">
+            Selecione um marcador no mapa urbano de Lagarto para consultar o código de tombamento e a ficha técnica da árvore.
+          </p>
+        </div>
+      </div>
+
+      <form class="filter-form" method="get" action="{% url 'catalogo-publico' %}" role="search" aria-label="Filtrar catálogo de árvores">
+        <div class="filter-field">
+          <label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>
+          {{ filtros.busca }}
+        </div>
+        <div class="filter-field">
+          <label for="{{ filtros.bairro.id_for_label }}">Bairro</label>
+          {{ filtros.bairro }}
+        </div>
+        <div class="filter-field">
+          <label for="{{ filtros.especie.id_for_label }}">Espécie</label>
+          {{ filtros.especie }}
+        </div>
+        <div class="filter-field">
+          <label for="{{ filtros.estado.id_for_label }}">Estado fitossanitário</label>
+          {{ filtros.estado }}
+        </div>
+        <div class="filter-form__actions">
+          <button type="submit" class="btn btn--primary">Filtrar</button>
+          {% if filtros_ativos %}
+            <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if filtros.errors %}
+        <div class="errorlist" role="alert">{{ filtros.errors }}</div>
+      {% endif %}
+
+      <div class="map-toolbar">
+        <div class="chips-row" role="group" aria-label="Filtrar destaques no mapa por estado">
+          <button type="button" class="chip map-filter-chip is-active" data-filter="todas" aria-pressed="true">Todas as árvores</button>
+          <button type="button" class="chip map-filter-chip" data-filter="SAUDAVEL" aria-pressed="false">Saudáveis</button>
+          <button type="button" class="chip map-filter-chip" data-filter="EM_TRATAMENTO" aria-pressed="false">Em tratamento</button>
+          <button type="button" class="chip map-filter-chip" data-filter="RISCO_DE_QUEDA" aria-pressed="false">Risco de queda</button>
+        </div>
+
+        <div class="status-legend" aria-label="Legenda dos marcadores">
+          <span class="legend-item"><span class="legend-dot legend-dot--SAUDAVEL" aria-hidden="true"></span>Saudável</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--EM_TRATAMENTO" aria-hidden="true"></span>Em tratamento</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--RISCO_DE_QUEDA" aria-hidden="true"></span>Risco de queda</span>
+          <span class="legend-item"><span class="legend-dot legend-dot--SUPRIMIDA" aria-hidden="true"></span>Suprimida</span>
+        </div>
+      </div>
+
+      <div class="map-inspector-grid">
+        <div class="map-canvas">
+          <div class="map-canvas__top">
+            <div class="map-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Centro e Setores Urbanos • Lagarto/SE</span>
+            </div>
+            <div class="map-canvas__controls">
+              <button id="reset-map-btn" type="button" class="btn btn--secondary btn--sm" aria-label="Centralizar destaques do mapa">Centralizar</button>
+              <a href="{% url 'mapa' %}" class="btn btn--primary btn--sm">Mapa completo ↗</a>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 800 420" class="map-svg" aria-hidden="true">
+            <rect width="800" height="420" fill="#F1F5ED"></rect>
+            <rect x="330" y="155" width="120" height="82" rx="12" fill="#CAEBCD"></rect>
+            <rect x="135" y="90" width="90" height="65" rx="10" fill="#DBE5D9"></rect>
+            <rect x="560" y="245" width="110" height="75" rx="12" fill="#CAEBCD"></rect>
+            <path d="M0 130 L800 130 M0 265 L800 265 M190 0 L190 420 M390 0 L390 420 M590 0 L590 420" stroke="#FFFFFF" stroke-width="8"></path>
+            <path d="M0 198 L800 198 M290 0 L290 420 M490 0 L490 420" stroke="#FFFFFF" stroke-width="4"></path>
+            <path d="M90 360 Q 340 290 740 70" stroke="#DBE5D9" stroke-width="6" fill="none" stroke-dasharray="10 6"></path>
+            <text x="342" y="202" fill="#1B3622" font-size="11" font-family="sans-serif" font-weight="600">Praça Filomeno Hora</text>
+            <text x="142" y="126" fill="#404940" font-size="10" font-family="sans-serif" font-weight="600">Praça da Piedade</text>
+            <text x="572" y="286" fill="#1B3622" font-size="11" font-family="sans-serif" font-weight="600">Parque das Palmeiras</text>
+            <text x="498" y="118" fill="#404940" font-size="10" font-family="sans-serif" font-weight="600">Av. Contorno</text>
+            <text x="72" y="252" fill="#404940" font-size="10" font-family="sans-serif" font-weight="600">Jardim Campo Novo</text>
+          </svg>
+
+          <div class="map-pins-layer">
+            {% for ponto in mapa_destaques %}
+              <button
+                type="button"
+                class="tree-pin tree-pin--{{ ponto.estado }}{% if forloop.first %} is-selected{% endif %}"
+                style="left: {{ ponto.x|unlocalize }}%; top: {{ ponto.y|unlocalize }}%;"
+                data-tree-uuid="{{ ponto.uuid }}"
+                data-tree-code="{{ ponto.codigo }}"
+                data-tree-name="{{ ponto.nome }}"
+                data-tree-scientific="{{ ponto.cientifico }}"
+                data-tree-familia="{{ ponto.familia }}"
+                data-tree-status="{{ ponto.rotulo }}"
+                data-tree-estado="{{ ponto.estado }}"
+                data-tree-location="{{ ponto.bairro }} — {{ ponto.endereco }}"
+                data-tree-origin="{{ ponto.origem }}"
+                data-tree-porte="{{ ponto.porte }}"
+                data-tree-coords="{{ ponto.coords }}"
+                data-tree-notes="{{ ponto.notas }}"
+                data-tree-url="{{ ponto.url }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-label="Árvore {{ ponto.codigo }} {{ ponto.nome }}"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/></svg>
+              </button>
+            {% endfor %}
+          </div>
+
+          <div class="map-canvas__footer">
+            <span id="map-visible-count" class="mono-text" data-total="{{ resumo.total }}">
+              {{ mapa_destaques|length }} ponto{{ mapa_destaques|length|pluralize }} em destaque • {{ resumo.total }} registro{{ resumo.total|pluralize }} totais
+            </span>
+            <span>Atualização georreferenciada: SEMDU Lagarto</span>
+          </div>
+        </div>
+
+        <aside class="inspector-card" aria-label="Detalhes da árvore selecionada">
+          {% if arvore_destaque %}
+            <div>
+              <div class="inspector-card__head">
+                <div>
+                  <span id="tree-code" class="inspector-card__code">{{ arvore_destaque.codigo }}</span>
+                  <h3 id="tree-name" class="inspector-card__title">{{ arvore_destaque.nome }}</h3>
+                  <p id="tree-scientific" class="inspector-card__scientific">{{ arvore_destaque.cientifico }}</p>
+                </div>
+                <span id="tree-status-badge" class="badge {% if arvore_destaque.estado == 'SAUDAVEL' %}badge--success{% elif arvore_destaque.estado == 'EM_TRATAMENTO' %}badge--warning{% elif arvore_destaque.estado == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">
+                  {{ arvore_destaque.rotulo }}
+                </span>
+              </div>
+
+              <dl class="inspector-specs">
+                <div class="inspector-spec">
+                  <dt>Localização</dt>
+                  <dd id="tree-location">{{ arvore_destaque.bairro }} — {{ arvore_destaque.endereco }}</dd>
+                </div>
+                <div class="inspector-spec">
+                  <dt>Origem</dt>
+                  <dd id="tree-origin">{{ arvore_destaque.origem }}</dd>
+                </div>
+                <div class="inspector-spec">
+                  <dt>Porte estimado</dt>
+                  <dd id="tree-porte" class="mono-text">{{ arvore_destaque.porte }}</dd>
+                </div>
+                <div class="inspector-spec">
+                  <dt>Família</dt>
+                  <dd id="tree-familia">{{ arvore_destaque.familia }}</dd>
+                </div>
+                <div class="inspector-spec" style="grid-column: span 2;">
+                  <dt>Coordenadas (WGS 84)</dt>
+                  <dd id="tree-coords" class="mono-text">{{ arvore_destaque.coords }}</dd>
+                </div>
+              </dl>
+
+              <p id="tree-notes" class="inspector-notes">{{ arvore_destaque.notas }}</p>
+            </div>
+
+            <div class="inspector-footer">
+              <span class="badge badge--neutral">Responsável: SEMDU</span>
+              <a id="tree-url" href="{{ arvore_destaque.url }}" class="card-link">Ver ficha completa ↗</a>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <h3>Nenhuma árvore selecionada</h3>
+              <p>Os detalhes técnicos de cada exemplar aparecem aqui quando houver registros no filtro atual.</p>
+              <a href="{% url 'mapa' %}" class="btn btn--secondary btn--sm">Abrir mapa completo</a>
+            </div>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo de Árvores Cadastradas -->
+  <section id="catalogo-arvores" class="surface-section">
+    <div class="portal-container">
+      <div class="collection-header">
+        <div>
+          <div class="eyebrow">Coleção Botânica</div>
+          <h2 class="section-header__title">
+            Árvores cadastradas
+            <span class="count-chip">{{ page_obj.paginator.count }}</span>
+          </h2>
+          <p class="section-header__subtitle">
+            Exemplares georreferenciados nas vias públicas, praças e áreas verdes de Lagarto.
+          </p>
+        </div>
+
+        {% if user.is_staff %}
+          <div class="staff-exports">
+            <span>Exportar seleção:</span>
+            <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}" class="btn btn--secondary btn--sm">CSV</a>
+            <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}" class="btn btn--secondary btn--sm">PDF</a>
+          </div>
         {% endif %}
+      </div>
+
+      {% if filtros.errors %}
+        <div class="empty-state">
+          <h3>Parâmetros de filtro inválidos</h3>
+          <p>Revise os critérios selecionados ou limpe a busca para visualizar todo o catálogo.</p>
+          <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
+        </div>
+      {% elif arvores %}
+        <div class="tree-grid">
+          {% for arvore in arvores %}
+            <article class="tree-card">
+              <div class="tree-card__media">
+                {% if arvore.fotos_publicas %}
+                  {% for foto in arvore.fotos_publicas|slice:":1" %}
+                    <img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">
+                  {% endfor %}
+                {% else %}
+                  <div class="tree-card__placeholder" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
+                    <span>FOTO DA ÁRVORE</span>
+                  </div>
+                {% endif %}
+                <span class="tree-card__code">{{ arvore.codigo_identificador }}</span>
+              </div>
+
+              <div class="tree-card__body">
+                <div class="tree-card__meta">
+                  <span class="tree-card__bairro">{{ arvore.bairro.nome }}</span>
+                  <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">
+                    {{ arvore.get_estado_fitossanitario_display }}
+                  </span>
+                </div>
+                <h3 class="tree-card__title">{{ arvore.especie.nome_popular }}</h3>
+                <p class="tree-card__scientific">{{ arvore.especie.nome_cientifico }}</p>
+                <p class="tree-card__address">{{ arvore.endereco_referencia }}</p>
+              </div>
+
+              <footer class="tree-card__footer">
+                <a href="{% url 'arvore-publica' arvore.uuid %}" class="card-link">Ver ficha ↗</a>
+                <button type="button" class="card-map-btn" data-select-tree="{{ arvore.uuid }}">Ver no mapa</button>
+                {% if user.is_staff %}
+                  <a href="{% url 'editar-arvore' arvore.uuid %}" class="card-link">Editar</a>
+                {% endif %}
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+          <nav aria-label="Páginas do catálogo" class="pagination">
+            {% if page_obj.has_previous %}
+              <a href="{% querystring view.request.GET page=page_obj.previous_page_number %}" class="btn btn--secondary btn--sm">← Anterior</a>
+            {% endif %}
+            <span class="mono-text">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+              <a href="{% querystring view.request.GET page=page_obj.next_page_number %}" class="btn btn--secondary btn--sm">Próxima →</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% elif filtros_ativos %}
+        <div class="empty-state">
+          <h3>Nenhuma árvore encontrada</h3>
+          <p>Tente outro código identificador, nome popular, científico, bairro ou estado fitossanitário.</p>
+          <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>Nenhuma árvore cadastrada.</h3>
+          <p>Seu inventário começa aqui. Os exemplares cadastrados pela equipe técnica ficarão disponíveis no catálogo público e no mapa.</p>
+          {% if user.is_staff %}
+            <a href="{% url 'nova-arvore' %}" class="btn btn--primary">+ Cadastrar primeira árvore</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Espécies Predominantes e Transparência por Bairro -->
+  <section id="transparencia" class="section-block">
+    <div class="portal-container">
+      {% if resumo.especies_destaque %}
+        <div class="species-strip">
+          <div class="collection-header">
+            <div>
+              <h2 class="section-header__title">Espécies predominantes em Lagarto</h2>
+              <p class="section-header__subtitle">Espécies com maior presença registrada no inventário municipal.</p>
+            </div>
+            <span class="mono-text">Top {{ resumo.especies_destaque|length }} espécies</span>
+          </div>
+
+          <div class="species-grid">
+            {% for sp in resumo.especies_destaque %}
+              <article class="species-mini-card">
+                <div>
+                  <div class="tree-card__meta">
+                    <h3 class="tree-card__title">{{ sp.especie__nome_popular }}</h3>
+                    {% if sp.especie__nativa is True %}
+                      <span class="badge badge--success">Nativa</span>
+                    {% elif sp.especie__nativa is False %}
+                      <span class="badge badge--neutral">Exótica</span>
+                    {% endif %}
+                  </div>
+                  <p class="tree-card__scientific">{{ sp.especie__nome_cientifico }}</p>
+                </div>
+                <div class="inspector-footer" style="border-top: 0; padding-top: 0;">
+                  <span class="mono-text">{{ sp.total }} exemplar{{ sp.total|pluralize:"es" }}</span>
+                  <a href="{% url 'catalogo-publico' %}?especie={{ sp.especie__uuid }}#catalogo-arvores" class="card-link">Filtrar ↗</a>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="transparency-grid">
+        <div>
+          <h2 class="section-header__title">Transparência e cobertura arbórea por bairro</h2>
+          <p class="section-header__subtitle">
+            O inventário aberto permite que qualquer cidadão, pesquisador ou gestor acompanhe onde há maior densidade arbórea e como avançam os atendimentos realizados pela Secretaria Municipal de Desenvolvimento Urbano.
+          </p>
+
+          <div class="goal-card">
+            <strong style="font-size: 0.95rem;">Atendimento às solicitações cidadãs</strong>
+            <p class="section-header__subtitle">
+              {{ resolucao.concluidas }} concluída{{ resolucao.concluidas|pluralize }} de {{ resolucao.total }} recebida{{ resolucao.total|pluralize }} pela equipe técnica.
+            </p>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" style="width: {{ resolucao.percentual|unlocalize }}%;"></div>
+            </div>
+            <div class="inspector-footer" style="border-top: 0; padding-top: 0.25rem;">
+              <span class="mono-text">{{ resolucao.percentual }}% concluído</span>
+              <a href="{% url 'transparencia' %}" class="card-link">Ver indicadores completos ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sectors-card">
+          <div class="sectors-card__head">
+            <h3 class="sectors-card__title">Distribuição nos principais setores</h3>
+            <span class="badge badge--neutral">Inventário municipal</span>
+          </div>
+
+          {% if resumo.bairros %}
+            {% for setor in resumo.bairros %}
+              <div class="sector-row">
+                <div class="sector-row__labels">
+                  <span>{{ setor.nome }}</span>
+                  <span class="mono-text">{{ setor.total }} árvore{{ setor.total|pluralize }}</span>
+                </div>
+                <div class="sector-track" aria-hidden="true">
+                  <div class="sector-fill" style="width: {{ setor.percentual|unlocalize }}%;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="section-header__subtitle">Nenhum setor com exemplares cadastrados até o momento.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
 {% endblock %}

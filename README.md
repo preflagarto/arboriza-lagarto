@@ -104,18 +104,17 @@ Abra o [catálogo local](http://127.0.0.1:8000/). O perfil de desenvolvimento us
 
 ## Primeiro acesso da equipe
 
-O primeiro administrador precisa de um registro funcional. Em uma instalação nova, abra `docker compose exec web python manage.py shell` (Docker) ou `uv run python manage.py shell` (host) e execute o trecho abaixo com a matrícula e o cargo reais.
+Em uma instalação nova, emita um código temporário no terminal do servidor.
 
-```python
-from identidade.models import Servidor
-
-servidor = Servidor.objects.create(
-    matricula=input("Matrícula: "), cargo=input("Cargo: ")
-)
-print(servidor.pk)
+```bash
+docker compose exec web python manage.py preparar_administrador
 ```
 
-Saia do shell e execute `docker compose exec web python manage.py createsuperuser` (Docker) ou `uv run python manage.py createsuperuser` (host). Informe o e-mail, o nome completo, a chave numérica do servidor e a senha. Se o registro funcional já existir, use a chave existente. Entre em `/revisao/legado/` com o e-mail e a senha. A partir daí, o administrador pode cadastrar outros técnicos e administradores pela API.
+Abra o endereço exibido, cole o código e informe nome, e-mail, matrícula, cargo e senha. O formulário cria o registro funcional e a conta juntos. Se a matrícula já estiver cadastrada e livre, informe o cargo correspondente. Após confirmar, entre no portal com o e-mail e a senha escolhidos.
+
+O código vale 15 minutos. Executar o comando novamente substitui o anterior. Após criar a primeira conta administrativa, o formulário é desativado. Os próximos administradores são cadastrados pela API de servidores por um administrador autenticado.
+
+Para executar no host, use `uv run python manage.py preparar_administrador` com o mesmo banco, cache Redis e perfil de configuração do portal.
 
 ## Migrar, revisar e publicar o acervo
 

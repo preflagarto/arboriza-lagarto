@@ -4,6 +4,7 @@ from django.urls import path, register_converter
 from auditoria.views import Auditoria
 from catalogos.views import EditarParametro, Parametros
 from identidade import conta
+from identidade.primeiro_admin import primeiro_administrador
 from identidade.views import ServidorAdministrado
 from inventario import arquivos, portal
 from participacao.painel import consulta_denuncia, fila
@@ -11,6 +12,11 @@ from participacao.portal import denunciar, escrever_comentario
 from participacao.views import ComentariosArvore, FilaModeracao, MeuComentario, Moderar
 
 urlpatterns = [
+    path(
+        "instalacao/administrador/",
+        primeiro_administrador,
+        name="primeiro-administrador",
+    ),
     path(
         "gestao/arvores/<uuid:uuid>/intervencoes/",
         portal.intervencao,
