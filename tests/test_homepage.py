@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 
 from inventario.models import Estado
-from inventario.selectors import destaques_mapa, resumo_portal
+from inventario.selectors import resumo_portal
 from tests.factories import (
     ArvoreFactory,
     BairroFactory,
@@ -101,6 +101,8 @@ def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
     assert resposta.status_code == 200
     html = resposta.content.decode()
     assert arvore.codigo_identificador in html
+    assert 'id="mapa-interativo"' not in html
+    assert f'href="{reverse("mapa")}?busca={arvore.codigo_identificador}"' in html
     assert "Craibeira" in html
     assert "Tabebuia aurea" in html
     assert "Praça Filomeno Hora" in html
@@ -116,12 +118,3 @@ def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
     equipe_html = client.get(reverse("catalogo-publico")).content.decode()
     assert reverse("nova-arvore") in equipe_html
     assert reverse("exportar-arvores") in equipe_html
-
-
-def test_destaques_mapa_normaliza_coordenadas():
-    arvore = ArvoreFactory.create(latitude="-10.917000", longitude="-37.650000")
-    pontos = destaques_mapa([arvore])
-    assert len(pontos) == 1
-    assert pontos[0]["codigo"] == arvore.codigo_identificador
-    assert pontos[0]["x"] == 50.0
-    assert pontos[0]["y"] == 50.0
