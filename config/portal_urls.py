@@ -26,6 +26,11 @@ urlpatterns = [
     path("gestao/denuncias/", fila, name="fila-equipe"),
     path("gestao/arvores/", portal.listar_arvores, name="listar-arvores"),
     path("gestao/arvores/especies/", especies.gerir, name="gestao-especies"),
+    path(
+        "gestao/arvores/especies/<uuid:uuid>/editar/",
+        especies.gerir,
+        name="editar-especie",
+    ),
     path("gestao/arvores/nova/", portal.editar_arvore, name="nova-arvore"),
     path("gestao/arvores/<uuid:uuid>/", portal.editar_arvore, name="editar-arvore"),
     path(

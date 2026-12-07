@@ -29,7 +29,7 @@
         {% if rota == 'painel-equipe' %}<details open><summary>Gestão de árvores</summary>{% else %}<strong>Gestão de árvores</strong>{% endif %}
         <a href="{% url 'listar-arvores' %}" {% if rota == 'listar-arvores' %}aria-current="page"{% endif %}>Listagem de árvores</a>
         <a href="{% url 'nova-arvore' %}" {% if rota == 'nova-arvore' %}aria-current="page"{% endif %}>Cadastrar árvore</a>
-        <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' %}aria-current="page"{% endif %}>Espécies botânicas</a>
+        <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' or rota == 'editar-especie' %}aria-current="page"{% endif %}>Espécies botânicas</a>
         {% if rota == 'painel-equipe' %}</details>{% endif %}
       {% endif %}
       {% endwith %}
