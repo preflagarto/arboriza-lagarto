@@ -520,3 +520,30 @@ def test_fluxos_de_campo_pelos_formularios(tecnico, cidadao, client):
         "Recebido" in client.get(url).content.decode()
         and client.post(url, {}).status_code == 403
     )
+
+
+def test_listagem_de_gestao_filtra_e_autoriza(client, tecnico, cidadao):
+    arvore = ArvoreFactory.create()
+    outra = ArvoreFactory.create()
+    url = reverse("listar-arvores")
+    assert client.get(url).status_code == 302
+    client.force_login(cidadao)
+    assert client.get(url).status_code == 403
+    client.force_login(tecnico)
+    resposta = client.get(url, {"busca": arvore.codigo_identificador, "bairro": arvore.bairro.uuid})
+    assert list(resposta.context["pagina"]) == [arvore]
+    html = resposta.content.decode()
+    assert reverse("nova-intervencao", args=[arvore.uuid]) in html
+    assert reverse("editar-arvore", args=[outra.uuid]) not in html
+
+
+def test_painel_exibe_pendencias_da_equipe(client, tecnico):
+    aberta = DenunciaFactory.create(status="ABERTA")
+    encerrada = DenunciaFactory.create(status="CONCLUIDA")
+    client.force_login(tecnico)
+    resposta = client.get(reverse("painel-equipe"))
+    assert resposta.context["total_pendencias"] == 1
+    html = resposta.content.decode()
+    assert reverse("consulta-denuncia", args=[aberta.uuid]) in html
+    assert encerrada.protocolo not in html
+    assert reverse("listar-arvores") in html

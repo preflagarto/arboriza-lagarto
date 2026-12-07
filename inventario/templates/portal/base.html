@@ -1,10 +1,67 @@
 {% load static %}<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
-<link rel="stylesheet" href="{% static 'portal/portal.css' %}">{% block recursos %}{% endblock %}
-</head><body><header><a href="{% url 'catalogo-publico' %}"><strong>Arboriza Lagarto</strong></a>
-<nav aria-label="Principal"><a href="{% url 'mapa' %}">Mapa</a><a href="{% url 'transparencia' %}">Transparência</a>
-{% if user.is_authenticated %}<a href="{% url 'minha-conta' %}">{% if user.is_staff %}Gestão{% else %}Minha conta{% endif %}</a>
-<form action="{% url 'conta-logout' %}" method="post">{% csrf_token %}<button>Sair</button></form>
-{% else %}<a href="{% url 'conta-login' %}">Entrar</a>{% endif %}</nav></header>
-<main>{% block conteudo %}{% endblock %}</main></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+  {% block recursos %}{% endblock %}
+</head>
+<body>
+  <a class="pular" href="#conteudo" accesskey="1">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="portal-container site-header__inner">
+      <a href="{% url 'catalogo-publico' %}" class="brand-link">
+        <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="Brasão do Município de Lagarto" class="brand-crest" width="44" height="44">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">Arboriza</span>
+            <span class="badge badge--success">Lagarto • SE</span>
+          </div>
+          <span class="brand-subtitle">Portal Público de Arborização Urbana</span>
+        </div>
+      </a>
+
+      <div class="site-header__actions">
+        {% with rota=request.resolver_match.url_name %}
+        <nav aria-label="Navegação principal" class="site-nav">
+          <a href="{% url 'catalogo-publico' %}" class="site-nav__link{% if rota == 'catalogo-publico' %} is-active{% endif %}">Catálogo</a>
+          <a href="{% url 'mapa' %}" class="site-nav__link{% if rota == 'mapa' %} is-active{% endif %}">Mapa arbóreo</a>
+          <a href="{% url 'transparencia' %}" class="site-nav__link{% if rota == 'transparencia' %} is-active{% endif %}">Transparência</a>
+        </nav>
+        {% endwith %}
+
+        <div class="auth-actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'minha-conta' %}" class="btn btn--secondary">{% if user.is_staff %}Gestão{% else %}Minha conta{% endif %}</a>
+            <form action="{% url 'conta-logout' %}" method="post" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--ghost">Sair</button>
+            </form>
+          {% else %}
+            <a href="{% url 'conta-login' %}" class="btn btn--secondary">Entrar</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1" class="{% block main_class %}portal-main{% endblock %}">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="portal-container site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="" class="footer-crest" width="40" height="40" loading="lazy">
+        <div>
+          <p class="footer-title">Projeto Arboriza — Prefeitura Municipal de Lagarto</p>
+          <p class="footer-subtitle">Secretaria Municipal de Desenvolvimento Urbano (SEMDU) • Transparência Ambiental</p>
+        </div>
+      </div>
+      <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="Secretaria Municipal de Desenvolvimento Urbano — Prefeitura de Lagarto" class="footer-semdu" width="220" height="40" loading="lazy">
+    </div>
+  </footer>
+</body>
+</html>

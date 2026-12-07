@@ -1,0 +1,29 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Listagem de árvores{% endblock %}
+{% block nome_lista %}Listagem de árvores{% endblock %}
+{% block descricao %}Consulte os exemplares do inventário e registre intervenções.{% endblock %}
+{% block adicionar %}<a class="btn btn--primary" href="{% url 'nova-arvore' %}">＋ Cadastrar árvore</a>{% endblock %}
+{% block atalhos %}
+  {% for valor, rotulo in filtros.estado.field.widget.choices %}
+    <a href="{% querystring estado=valor page=None %}" {% if filtros.estado.value|default:'' == valor %}aria-current="true"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+{% endblock %}
+{% block exportacao %}
+  <div class="exportar-listagem">Exportar seleção
+    <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}">CSV</a>
+    <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}">PDF</a>
+  </div>
+{% endblock %}
+{% block tabela %}
+        <thead><tr><th>Código</th><th>Espécie</th><th>Bairro e endereço</th><th>Porte</th><th>Estado fitossanitário</th><th>Ações</th></tr></thead>
+        <tbody>{% for arvore in pagina %}
+          <tr>
+            <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
+            <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
+            <td>{{ arvore.bairro.nome }}<small>{{ arvore.endereco_referencia }}</small></td>
+            <td>{{ arvore.get_porte_estimado_display }}</td><td><span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.get_estado_fitossanitario_display }}</span></td>
+            <td><a href="{% url 'editar-arvore' arvore.uuid %}">Editar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a></td>
+          </tr>
+        {% endfor %}</tbody>
+{% endblock %}
+{% block vazio %}Nenhuma árvore encontrada.{% endblock %}

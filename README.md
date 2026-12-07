@@ -104,18 +104,17 @@ Abra o [catálogo local](http://127.0.0.1:8000/). O perfil de desenvolvimento us
 
 ## Primeiro acesso da equipe
 
-O primeiro administrador precisa de um registro funcional. Em uma instalação nova, abra `docker compose exec web python manage.py shell` (Docker) ou `uv run python manage.py shell` (host) e execute o trecho abaixo com a matrícula e o cargo reais.
+Em uma instalação nova, emita um código temporário no terminal do servidor.
 
-```python
-from identidade.models import Servidor
-
-servidor = Servidor.objects.create(
-    matricula=input("Matrícula: "), cargo=input("Cargo: ")
-)
-print(servidor.pk)
+```bash
+docker compose exec web python manage.py preparar_administrador
 ```
 
-Saia do shell e execute `docker compose exec web python manage.py createsuperuser` (Docker) ou `uv run python manage.py createsuperuser` (host). Informe o e-mail, o nome completo, a chave numérica do servidor e a senha. Se o registro funcional já existir, use a chave existente. Entre em `/revisao/legado/` com o e-mail e a senha. A partir daí, o administrador pode cadastrar outros técnicos e administradores pela API.
+Abra o endereço exibido, cole o código e informe nome, e-mail, matrícula, cargo e senha. O formulário cria o registro funcional e a conta juntos. Se a matrícula já estiver cadastrada e livre, informe o cargo correspondente. Após confirmar, entre no portal com o e-mail e a senha escolhidos.
+
+O código vale 15 minutos. Executar o comando novamente substitui o anterior. Após criar a primeira conta administrativa, o formulário é desativado. Os próximos administradores são cadastrados pela API de servidores por um administrador autenticado.
+
+Para executar no host, use `uv run python manage.py preparar_administrador` com o mesmo banco, cache Redis e perfil de configuração do portal.
 
 ## Migrar, revisar e publicar o acervo
 
@@ -237,6 +236,8 @@ uv run python app.py --host 127.0.0.1 --porta 5000
 O [painel Flask local](http://127.0.0.1:5000/) permite cadastrar e editar fichas e exportar o catálogo. Ele funciona sem login e deve ser usado em ambiente confiável. Preserve `instance/arvores.db` e `instance/uploads/` ao atualizar a instalação. Para usar outra pasta de dados, defina `ARBORIZA_DATA_DIR`. A identidade visual e os créditos das exportações são compartilhados com o Django. [Formato do catálogo e equipe técnica](legado/formato.py)
 
 ## Testes e documentação do projeto
+
+A etapa 5 inclui os ensaios de navegador, o monitoramento mensal, os backups e a recuperação em um banco novo. [Resultados e roteiro de homologação](operacao/README.md)
 
 Com PostgreSQL disponível, use uma conta de testes com permissão `CREATEDB`. O pytest cria bancos isolados, usa cache e e-mail em memória e executa as tarefas Celery de forma síncrona. A suíte cobre os fluxos de campo, a privacidade das denúncias, a recuperação de senha, a concorrência nas restrições de unicidade, a moderação, os relatórios, a auditoria e as exportações legadas. Quando disponíveis, `zbarimg` decodifica o QR gerado e `pdftotext` confere os dados filtrados nos PDFs.
 

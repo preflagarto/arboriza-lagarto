@@ -1,9 +1,11 @@
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.urls import path, register_converter
 
 from auditoria.views import Auditoria
+from catalogos import bairros, especies
 from catalogos.views import EditarParametro, Parametros
 from identidade import conta
+from identidade.primeiro_admin import primeiro_administrador
 from identidade.views import ServidorAdministrado
 from inventario import arquivos, portal
 from participacao.painel import consulta_denuncia, fila
@@ -12,11 +14,23 @@ from participacao.views import ComentariosArvore, FilaModeracao, MeuComentario, 
 
 urlpatterns = [
     path(
+        "instalacao/administrador/",
+        primeiro_administrador,
+        name="primeiro-administrador",
+    ),
+    path(
         "gestao/arvores/<uuid:uuid>/intervencoes/",
         portal.intervencao,
         name="nova-intervencao",
     ),
     path("gestao/denuncias/", fila, name="fila-equipe"),
+    path("gestao/arvores/", portal.listar_arvores, name="listar-arvores"),
+    path("gestao/arvores/especies/", especies.gerir, name="gestao-especies"),
+    path(
+        "gestao/arvores/especies/<uuid:uuid>/editar/",
+        especies.gerir,
+        name="editar-especie",
+    ),
     path("gestao/arvores/nova/", portal.editar_arvore, name="nova-arvore"),
     path("gestao/arvores/<uuid:uuid>/", portal.editar_arvore, name="editar-arvore"),
     path(
@@ -26,7 +40,7 @@ urlpatterns = [
     ),
     path(
         "conta/entrar/",
-        LoginView.as_view(template_name="portal/login.html"),
+        conta.Entrar.as_view(),
         name="conta-login",
     ),
     path("conta/sair/", LogoutView.as_view(), name="conta-logout"),
@@ -42,6 +56,8 @@ urlpatterns = [
         arquivos.foto_intervencao,
         name="foto-intervencao",
     ),
+    path("gestao/bairros/", bairros.listar, name="listar-bairros"),
+    path("gestao/bairros/cadastrar/", bairros.cadastrar, name="cadastrar-bairro"),
     path("gestao/", portal.painel, name="painel-equipe"),
     path("transparencia/", portal.transparencia, name="transparencia"),
     path("denuncias/nova/", denunciar, name="denunciar"),

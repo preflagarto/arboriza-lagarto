@@ -1,0 +1,38 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Espécies botânicas{% endblock %}
+{% block nome_lista %}Espécies botânicas{% endblock %}
+{% block descricao %}Consulte o catálogo de espécies do inventário municipal.{% endblock %}
+{% block adicionar %}
+  {% if user.is_superuser %}<a class="btn btn--primary" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}#formulario-especie">＋ Adicionar espécie</a>{% endif %}
+{% endblock %}
+{% block formulario_registro %}
+  {% if user.is_superuser and exibir_formulario %}
+    <section class="registros" id="formulario-especie" aria-labelledby="titulo-formulario">
+      <form class="cadastro-especie" method="post">
+        <h2 id="titulo-formulario">{% if editando %}Editar espécie{% else %}Adicionar espécie{% endif %}</h2>
+        {% csrf_token %}
+        {{ cadastro.as_p }}
+        <button class="btn btn--primary">{% if editando %}Salvar alterações{% else %}Cadastrar espécie{% endif %}</button>
+        <a href="{% url 'gestao-especies' %}{% querystring cadastro=None %}">Cancelar</a>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}
+{% block atalhos %}
+  {% for valor, rotulo in filtros.situacao.field.choices %}
+    <a href="{% querystring situacao=valor page=None %}" {% if filtros.situacao.value|default:'' == valor %}aria-current="true"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+{% endblock %}
+{% block tabela %}
+  <thead><tr><th>Nome popular</th><th>Nome científico</th><th>Família botânica</th><th>Nativa</th><th>Situação</th></tr></thead>
+  <tbody>{% for especie in pagina %}
+    <tr>
+      <td>{% if user.is_superuser %}<a href="{% url 'editar-especie' especie.uuid %}">{{ especie.nome_popular }}</a>{% else %}{{ especie.nome_popular }}{% endif %}</td>
+      <td><i>{{ especie.nome_cientifico }}</i></td>
+      <td>{{ especie.familia_botanica|default:"—" }}</td>
+      <td>{{ especie.nativa|yesno:"Sim,Não,Não informada" }}</td>
+      <td><span class="badge {% if especie.ativo %}badge--success{% else %}badge--neutral{% endif %}">{{ especie.ativo|yesno:"Ativa,Inativa" }}</span></td>
+    </tr>
+  {% endfor %}</tbody>
+{% endblock %}
+{% block vazio %}Nenhuma espécie encontrada.{% endblock %}

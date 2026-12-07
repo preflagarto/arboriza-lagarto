@@ -1,0 +1,45 @@
+:root {
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #191d19;
+    background: #f7faf3;
+    --verde: #005127;
+    --borda: #bfc9bd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+a { color: var(--verde); }
+header, footer, main { background: white; }
+header { border-bottom: 1px solid var(--borda); }
+footer { border-top: 1px solid var(--borda); font-size: .85rem; }
+.barra, .linha, .marca { display: flex; align-items: center; gap: 1rem; }
+.barra, .linha { justify-content: space-between; flex-wrap: wrap; }
+.barra { max-width: 1280px; margin: auto; padding: 1rem max(1rem, 3vw); }
+.barra img { width: min(36vw, 170px); height: auto; }
+main {
+    width: min(440px, calc(100% - 2rem));
+    margin: auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--borda);
+    border-radius: .75rem;
+    box-shadow: 0 2px 6px #19372112;
+}
+header { margin-bottom: 2rem; }
+footer { margin-top: 2rem; }
+.marca { padding-bottom: 1rem; border-bottom: 1px solid var(--borda); font-size: .9rem; }
+.marca img { width: 52px; }
+.marca strong { font-size: 1.5rem; color: var(--verde); }
+.marca span { background: #caebcd; border-radius: 1rem; padding: .2rem .55rem; font-size: .75rem; }
+h1 { margin: 1rem 0 .25rem; font-size: 2rem; font-weight: 500; }
+p { margin: 0 0 1.5rem; }
+form { display: grid; gap: .5rem; }
+.linha, .lembrar { margin-top: .5rem; }
+input:not([type=checkbox]), .entrar { width: 100%; padding: .65rem .8rem; border-radius: .3rem; font: inherit; }
+input { border: 1px solid var(--borda); accent-color: var(--verde); }
+.senha { position: relative; }
+.senha input { padding-right: 7rem; }
+.senha button { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); padding: .45rem; background: white; color: var(--verde); border: 0; }
+button { cursor: pointer; }
+.entrar { margin-top: .5rem; border: 0; color: white; background: var(--verde); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.ajuda { border-top: 1px solid var(--borda); margin-top: 1.25rem; padding-top: 1rem; text-align: center; font-size: .9rem; }
+.errorlist { margin: 0; padding-left: 1.25rem; color: #a32020; }

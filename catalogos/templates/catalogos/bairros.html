@@ -1,0 +1,19 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Listagem de bairros{% endblock %}
+{% block nome_lista %}Listagem de bairros{% endblock %}
+{% block descricao %}Consulte as localidades disponíveis para o inventário municipal.{% endblock %}
+{% block adicionar %}<a class="btn btn--primary" href="{% url 'cadastrar-bairro' %}">＋ Cadastrar bairro</a>{% endblock %}
+{% block atalhos %}
+  {% for valor, rotulo in filtros.situacao.field.choices %}
+    <a href="{% querystring situacao=valor page=None %}" {% if filtros.situacao.value|default:'' == valor %}aria-current="true"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+{% endblock %}
+{% block tabela %}
+  <thead><tr><th>Nome</th><th>Tipo de localidade</th><th>Situação</th><th>Atualização</th></tr></thead>
+  <tbody>{% for bairro in pagina %}
+    <tr><td><strong>{{ bairro.nome }}</strong></td><td>{{ bairro.get_tipo_localidade_display }}</td>
+      <td><span class="badge {% if bairro.ativo %}badge--success{% else %}badge--neutral{% endif %}">{{ bairro.ativo|yesno:"Ativo,Inativo" }}</span></td>
+      <td>{{ bairro.atualizado_em|date:"d/m/Y" }}</td></tr>
+  {% endfor %}</tbody>
+{% endblock %}
+{% block vazio %}Nenhum bairro encontrado.{% endblock %}

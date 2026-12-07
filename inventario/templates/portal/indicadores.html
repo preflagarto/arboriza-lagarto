@@ -1,4 +1,4 @@
-{% extends 'portal/base.html' %}{% block conteudo %}
+{% extends 'portal/base.html' %}{% block titulo %}{% if equipe %}Painel da equipe{% else %}Transparência ambiental{% endif %} · Arboriza Lagarto{% endblock %}{% block conteudo %}
 <h1>{% if equipe %}Painel da equipe{% else %}Transparência ambiental{% endif %}</h1>
 <p>{{ arvores.total }} árvore{{ arvores.total|pluralize }} no inventário municipal.</p>
 <h2>Árvores por bairro</h2><ul>{% for linha in arvores.por_bairro %}<li>{{ linha.bairro__nome }} · {{ linha.total }}</li>{% empty %}<li>Nenhuma árvore cadastrada.</li>{% endfor %}</ul>

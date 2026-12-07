@@ -71,6 +71,8 @@ Além das verificações de código, homologar as metas de operação e de uso e
 | RNF13–RNF16 | Monitorar mensalmente a disponibilidade de 99,5% da área pública e dos destinos de QR Codes. Automatizar backups incrementais diários e completos semanais de banco e mídias, com réplica externa e retenção mínima de 30 dias. Ensaiar restauração com RPO de até 24 horas e RTO de até quatro horas. Testar imutabilidade dos logs e configurar retenção mínima de cinco anos. |
 | RNF17–RNF20 | Homologar as duas últimas versões estáveis de Chrome, Firefox, Safari e Edge nas plataformas aplicáveis. Verificar intercâmbio GeoJSON em WGS 84 com pontos conhecidos, CSV UTF-8, PDF e leitura dos QR Codes SVG e PNG após impressão. Documentar configuração, migrações e operação. Automatizar regressões de CPF, coordenadas, permissões, ciclo de denúncias e exportações legadas. |
 
+O [registro da homologação](operacao/README.md) reúne as medições por requisito, os comandos para repetir os ensaios e os itens que dependem de dispositivos físicos ou de histórico de produção.
+
 ## 6. Fazer a virada para produção
 
 1. Ensaiar a migração em homologação e reconciliar o total de fichas de origem com as importadas e as pendentes. Conferir vínculos das fotos, nomes dos arquivos exportados e endereços antigos.

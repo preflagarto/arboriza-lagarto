@@ -135,7 +135,7 @@ def test_intervencao_por_http_tecnico_e_rollback(tecnico, cidadao, client):
 
 
 def test_tramitacao_commit_e_reenvio(
-    tecnico, cidadao, client, django_capture_on_commit_callbacks, monkeypatch
+    tecnico, cidadao, client, django_capture_on_commit_callbacks, mocker
 ):
     denuncia = DenunciaFactory.create(cidadao=cidadao.cidadao)
     url = reverse("tramitar-denuncia", args=[denuncia.uuid])
@@ -161,19 +161,16 @@ def test_tramitacao_commit_e_reenvio(
     )
     enviar_notificacao(aviso.pk)
     assert len(mail.outbox) == 1
-    with monkeypatch.context() as contexto:
-        contexto.setattr("participacao.services.send_mail", lambda *a, **kw: 0)
-        with django_capture_on_commit_callbacks(execute=True):
-            assert (
-                client.post(
-                    url, {**dados, "status_novo": StatusDenuncia.CONCLUIDA}
-                ).status_code
-                == 201
-            )
+    envio = mocker.patch("participacao.services.send_mail", return_value=0)
+    with django_capture_on_commit_callbacks(execute=True):
         assert (
-            Notificacao.objects.filter(status_envio_email=StatusEmail.FALHA).count()
-            == 1
+            client.post(
+                url, {**dados, "status_novo": StatusDenuncia.CONCLUIDA}
+            ).status_code
+            == 201
         )
+    assert Notificacao.objects.filter(status_envio_email=StatusEmail.FALHA).count() == 1
+    mocker.stop(envio)
     call_command("reenviar_notificacoes")
     assert len(mail.outbox) == 2 and TramitacaoDenuncia.objects.count() == 2
     assert client.post(url, dados).status_code == 400
@@ -329,16 +326,11 @@ def test_privilegios_efetivos_do_papel_postgres(admin):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_broker_indisponivel_apos_commit(tecnico, cidadao, monkeypatch):
+def test_broker_indisponivel_apos_commit(tecnico, cidadao, mocker):
     denuncia = DenunciaFactory.create(cidadao=cidadao.cidadao)
-    tentativas = []
-
-    def broker_indisponivel(pk):
-        tentativas.append(pk)
-        raise OSError("Broker indisponível")
-
-    monkeypatch.setattr(
-        "participacao.tasks.enviar_email_notificacao.delay", broker_indisponivel
+    enfileirar = mocker.patch(
+        "participacao.tasks.enviar_email_notificacao.delay",
+        side_effect=OSError("Broker indisponível"),
     )
     with transaction.atomic():
         evento = tramitar_denuncia(
@@ -347,8 +339,51 @@ def test_broker_indisponivel_apos_commit(tecnico, cidadao, monkeypatch):
             status_novo=StatusDenuncia.EM_ANALISE,
             parecer_tecnico="Triagem",
         )
-        assert not tentativas
+        enfileirar.assert_not_called()
     aviso = Notificacao.objects.get(tramitacao=evento)
-    assert tentativas == [aviso.pk] and aviso.status_envio_email == StatusEmail.PENDENTE
+    enfileirar.assert_called_once_with(aviso.pk)
+    assert aviso.status_envio_email == StatusEmail.PENDENTE
     denuncia.refresh_from_db()
     assert denuncia.status == StatusDenuncia.EM_ANALISE
+
+
+def test_parametro_reverte_quando_auditoria_falha(admin):
+    from catalogos.services import gravar_parametro
+    from tests.factories import BairroFactory
+
+    bairro = BairroFactory.create()
+    nome = bairro.nome
+    impedir_log(AcaoAuditoria.GESTAO_PARAMETRO)
+    with pytest.raises(IntegrityError):
+        gravar_parametro(
+            autor=admin, tipo="bairros", uuid=bairro.uuid, dados={"nome": "Novo nome"}
+        )
+    bairro.refresh_from_db()
+    assert bairro.nome == nome
+
+
+def test_moderacao_reverte_quando_auditoria_falha(admin, cidadao):
+    from participacao.services import comentar, moderar_comentario
+
+    arvore = ArvoreFactory.create()
+    comentario = comentar(autor=cidadao, arvore_uuid=arvore.uuid, texto="Observação")
+    impedir_log(AcaoAuditoria.MODERACAO_COMENTARIO)
+    with pytest.raises(IntegrityError):
+        moderar_comentario(autor=admin, uuid=comentario.uuid, motivo="Revisão")
+    comentario.refresh_from_db()
+    assert not comentario.oculto and comentario.moderado_em is None
+
+
+def test_edicao_funcional_reverte_conta_e_servidor(admin, tecnico):
+    from identidade.services import editar_servidor
+
+    cargo = tecnico.servidor.cargo
+    impedir_log(AcaoAuditoria.GESTAO_USUARIO)
+    with pytest.raises(IntegrityError):
+        editar_servidor(
+            autor=admin,
+            uuid=tecnico.uuid,
+            alteracoes={"cargo": "Novo cargo", "is_active": False},
+        )
+    tecnico.refresh_from_db()
+    assert tecnico.is_active and tecnico.servidor.cargo == cargo

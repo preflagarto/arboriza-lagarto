@@ -23,6 +23,7 @@ dev = [
     "djangorestframework-stubs>=3.16,<4",
     "factory-boy>=3.3,<4",
     "pytest-django>=4.11,<5",
+    "pytest-mock>=3.14,<4",
     "pytest-xdist>=3.8,<4",
     "ruff>=0.12",
     # Dependências dos testes de regressão do catálogo Flask.

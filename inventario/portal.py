@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,9 +12,10 @@ from django.views.decorators.http import (
 )
 
 from legado.formato import FIELDS
+from participacao.models import StatusDenuncia
 from participacao.selectors import (
     comentarios_publicos,
-    indicadores_denuncias,
+    denuncias_visiveis,
     resolucao_publica,
 )
 
@@ -114,20 +117,65 @@ def transparencia(request):
 def painel(request):
     if not request.user.is_staff:
         raise PermissionDenied
+    contexto = Arvore.objects.aggregate(
+        total=Count("pk"),
+        bairros=Count("bairro", distinct=True),
+        especies=Count("especie", distinct=True),
+    )
+    denuncias = denuncias_visiveis(request.user)
+    pendentes = denuncias.exclude(
+        status__in=[StatusDenuncia.CONCLUIDA, StatusDenuncia.IMPROCEDENTE]
+    )
+    contexto["pendencias"] = pendentes[:3]
+    contexto["total_pendencias"] = pendentes.count()
+    contexto["vistorias"] = denuncias.filter(
+        status=StatusDenuncia.VISTORIA_AGENDADA
+    ).count()
+    contexto["recentes"] = Arvore.objects.select_related("bairro", "especie").order_by(
+        "-criado_em", "-pk"
+    )[:4]
+    return render(request, "portal/gestao.html", contexto)
+
+
+@login_required
+@require_safe
+def listar_arvores(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    filtros = filtros_visuais(request.GET)
+    filtros.fields["busca"].label = "Código, espécie ou endereço"
+    filtros.fields["estado"].label = "Estado fitossanitário"
+    arvores = Arvore.objects.none()
+    if filtros.is_valid():
+        arvores = arvores_publicas(**filtros.cleaned_data).prefetch_related(None)
+    pagina = Paginator(arvores, 50).get_page(request.GET.get("page"))
     return render(
         request,
-        "portal/indicadores.html",
-        {
-            "equipe": True,
-            "arvores": indicadores_arvores(),
-            "denuncias": indicadores_denuncias(request.user),
-        },
+        "portal/listar_arvores.html",
+        {"filtros": filtros, "pagina": pagina},
+        status=400 if filtros.errors else 200,
     )
+
+
+class EscolhaEspecie(forms.ModelChoiceField):
+    def label_from_instance(self, especie):
+        return f"{especie.nome_popular} — {especie.nome_cientifico}"
 
 
 class DadosArvore(forms.ModelForm):
     class Meta:
         model = Arvore
+        field_classes = {"especie": EscolhaEspecie}
+        labels = {
+            "especie": "Espécie",
+            "porte_estimado": "Porte estimado",
+            "estado_fitossanitario": "Estado fitossanitário",
+            "endereco_referencia": "Endereço de referência",
+            "observacoes": "Observações",
+        }
+        widgets = {
+            "observacoes": forms.Textarea(attrs={"rows": 3}),
+        }
         fields = (
             "especie",
             "bairro",

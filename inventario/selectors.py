@@ -1,8 +1,9 @@
+from typing import Any
 from uuid import UUID
 
 from django.db.models import Count, OuterRef, Prefetch, Q, QuerySet, Subquery
 
-from .models import Arvore, FotoArvore, FotoIntervencao, Intervencao
+from .models import Arvore, Estado, FotoArvore, FotoIntervencao, Intervencao
 
 
 def arvores_publicas(
@@ -94,3 +95,58 @@ def historico_arvore(arvore: Arvore) -> QuerySet[Intervencao]:
             Prefetch("fotos", queryset=FotoIntervencao.objects.defer("conteudo"))
         )
     )
+
+
+def resumo_portal() -> dict[str, Any]:
+    """Agrega indicadores públicos de cobertura e saúde para a página inicial."""
+    totais = Arvore.objects.aggregate(
+        total=Count("pk"),
+        saudaveis=Count("pk", filter=Q(estado_fitossanitario=Estado.SAUDAVEL)),
+        nativas=Count("pk", filter=Q(especie__nativa=True)),
+        especies_com_nativa=Count("pk", filter=Q(especie__nativa__isnull=False)),
+        total_especies=Count("especie_id", distinct=True),
+        total_bairros=Count("bairro_id", distinct=True),
+    )
+    com_foto = (
+        FotoArvore.objects.filter(ativa=True).values("arvore_id").distinct().count()
+    )
+    total = totais["total"]
+    base_nativas = totais["especies_com_nativa"]
+    bairros_raw = list(
+        Arvore.objects.values("bairro__uuid", "bairro__nome")
+        .annotate(total=Count("pk"))
+        .order_by("-total", "bairro__nome")[:5]
+    )
+    max_bairro = bairros_raw[0]["total"] if bairros_raw else 0
+    bairros = [
+        {
+            "uuid": item["bairro__uuid"],
+            "nome": item["bairro__nome"],
+            "total": item["total"],
+            "percentual": round(100 * item["total"] / max_bairro) if max_bairro else 0,
+        }
+        for item in bairros_raw
+    ]
+    especies_destaque = list(
+        Arvore.objects.values(
+            "especie__uuid",
+            "especie__nome_popular",
+            "especie__nome_cientifico",
+            "especie__nativa",
+            "especie__familia_botanica",
+        )
+        .annotate(total=Count("pk"))
+        .order_by("-total", "especie__nome_cientifico")[:4]
+    )
+    return {
+        **totais,
+        "com_foto": com_foto,
+        "percentual_saudaveis": round(100 * totais["saudaveis"] / total, 1)
+        if total
+        else 0,
+        "percentual_nativas": round(100 * totais["nativas"] / base_nativas, 1)
+        if base_nativas
+        else 0,
+        "bairros": bairros,
+        "especies_destaque": especies_destaque,
+    }

@@ -1,4 +1,4 @@
-{% extends 'portal/base.html' %}{% load l10n %}{% block conteudo %}
+{% extends 'portal/base.html' %}{% block titulo %}Denúncia {{ denuncia.protocolo }} · Arboriza Lagarto{% endblock %}{% load l10n %}{% block conteudo %}
 <h1>Denúncia {{ denuncia.protocolo }}</h1><p>{{ denuncia.get_status_display }} · {{ denuncia.categoria }} · {{ denuncia.bairro }}</p>
 {% if denuncia.arvore %}<p>Exemplar <a href="{% url 'arvore-publica' denuncia.arvore.uuid %}">{{ denuncia.arvore.codigo_identificador }}</a></p>
 {% else %}<p>Ponto informado · {{ denuncia.latitude|unlocalize }}, {{ denuncia.longitude|unlocalize }}</p>{% endif %}

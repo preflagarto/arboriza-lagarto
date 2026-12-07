@@ -1,0 +1,9 @@
+[Unit]
+Description=Backup do Arboriza a cada 12 horas
+
+[Timer]
+OnCalendar=*-*-* 02,14:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

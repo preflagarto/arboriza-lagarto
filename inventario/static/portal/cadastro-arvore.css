@@ -1,0 +1,33 @@
+#cadastro-arvore {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.coluna-cadastro, .bloco-cadastro, .campo, .ficha-previa { display: grid; min-width: 0; }
+.coluna-cadastro { gap: 1.25rem; }
+.bloco-cadastro {
+  padding: 1.25rem;
+  gap: .9rem;
+  background: white;
+  border: 1px solid var(--outline-variant);
+  border-radius: .65rem;
+  box-shadow: 0 2px 5px #1b362209;
+}
+.bloco-cadastro h2 { font-size: 1.1rem; border-bottom: 1px solid #dbe5d9; padding-bottom: .75rem; }
+.campo { gap: .3rem; align-content: start; }
+.campo label, .envio-fotos label { font-weight: 600; font-size: .9rem; }
+.campo :is(select,input,textarea) { width: 100%; padding: .6rem; border: 1px solid #aebaae; border-radius: .35rem; background: white; color: inherit; }
+.campo textarea { resize: vertical; }
+.campos-pareados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.envio-fotos { display: grid; gap: .5rem; background: #f7faf3; border: 1px dashed #92aa96; border-radius: .45rem; padding: 1rem; }
+#miniaturas { display: flex; gap: .5rem; flex-wrap: wrap; }
+#miniaturas:empty, #cadastro-arvore #situacao:empty { display: none; }
+#miniaturas img { width: 5rem; height: 5rem; object-fit: cover; border-radius: .35rem; }
+#cadastro-arvore #mapa { height: clamp(15rem, 33vh, 23rem); isolation: isolate; }
+#cadastro-arvore #gps { justify-self: start; border: 1px solid #bfc9bd; background: white; color: var(--primary); border-radius: .35rem; padding: .45rem .75rem; }
+.ficha-previa { margin-top: .75rem; padding: 1rem; gap: .35rem; background: #f1f5ed; border-radius: .4rem; overflow-wrap: anywhere; }
+.ficha-previa .badge { justify-self: start; }
+.aviso-cadastro { grid-column: 1 / -1; color: #82281b; }
+@media (max-width: 68rem) { #cadastro-arvore { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { .campos-pareados { grid-template-columns: minmax(0, 1fr); } }

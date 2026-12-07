@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Visão geral{% endblock %} · Gestão SEMDU · Arboriza</title>
+  <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/gestao.css' %}">
+  {% block recursos %}{% endblock %}
+</head>
+<body class="gestao {% block classe_pagina %}{% endblock %}">
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <aside class="lateral">
+    <div class="marca"><img src="{% static 'portal/brasao_lagarto.webp' %}" width="44" alt="">
+      <div><strong>Arboriza</strong><small>Gestão SEMDU</small></div>
+      {% block controle_menu %}{% endblock %}
+    </div>
+    <nav id="navegacao-gestao" aria-label="Gestão">
+      {% with rota=request.resolver_match.url_name %}
+      <a href="{% url 'painel-equipe' %}" {% if rota == 'painel-equipe' %}aria-current="page"{% endif %}>Visão geral</a>
+      {% if user.is_superuser %}
+        {% if rota == 'painel-equipe' %}<details open><summary>Gestão de bairros</summary>{% else %}<strong>Gestão de bairros</strong>{% endif %}
+        <a href="{% url 'listar-bairros' %}" {% if rota == 'listar-bairros' %}aria-current="page"{% endif %}>Listagem de bairros</a>
+        <a href="{% url 'cadastrar-bairro' %}" {% if rota == 'cadastrar-bairro' %}aria-current="page"{% endif %}>Cadastro de bairros</a>
+        {% if rota == 'painel-equipe' %}</details>{% endif %}
+      {% endif %}
+      {% if user.is_staff %}
+        {% if rota == 'painel-equipe' %}<details open><summary>Gestão de árvores</summary>{% else %}<strong>Gestão de árvores</strong>{% endif %}
+        <a href="{% url 'listar-arvores' %}" {% if rota == 'listar-arvores' %}aria-current="page"{% endif %}>Listagem de árvores</a>
+        <a href="{% url 'nova-arvore' %}" {% if rota == 'nova-arvore' %}aria-current="page"{% endif %}>Cadastrar árvore</a>
+        <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' or rota == 'editar-especie' %}aria-current="page"{% endif %}>Espécies botânicas</a>
+        {% if rota == 'painel-equipe' %}</details>{% endif %}
+      {% endif %}
+      {% endwith %}
+    </nav>
+    <div class="sessao" id="sessao-gestao">
+      <a href="{% url 'catalogo-publico' %}">Ver portal público</a>
+      <form action="{% url 'conta-logout' %}" method="post">{% csrf_token %}<button class="btn btn--secondary">Sair da sessão</button></form>
+    </div>
+  </aside>
+  <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
+</body>
+</html>

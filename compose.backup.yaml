@@ -1,0 +1,22 @@
+# Carregar junto com compose.yaml e compose.production.yaml para a rotina de cópia.
+services:
+  backup:
+    profiles: ["backup"]
+    build: ./docker/backup
+    hostname: arboriza-backup
+    environment:
+      PGPASSWORD: ${ARBORIZA_OWNER_DB_PASSWORD:?}
+      PASSPHRASE: ${ARBORIZA_BACKUP_PASSPHRASE:?informe a chave de backup}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - anexos:/origem/anexos:ro
+      - copias:/copias
+      - type: bind
+        source: ${ARBORIZA_REPLICA_DIR:?informe o diretório da réplica externa montada}
+        target: /replica
+        bind:
+          create_host_path: false
+volumes:
+  copias:

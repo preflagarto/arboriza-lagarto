@@ -1,21 +1,104 @@
-{% extends 'portal/base.html' %}{% load l10n %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
-{% block titulo %}{{ arvore.codigo_identificador }} · {{ arvore.especie }}{% endblock %}
-{% block conteudo %}<h1>{{ arvore.especie.nome_popular }}</h1><p><i>{{ arvore.especie.nome_cientifico }}</i> · {{ arvore.codigo_identificador }}</p>
-<p>{{ arvore.especie.familia_botanica }} {{ arvore.especie.descricao_botanica }}</p>
-<dl>{% for campo,valor in botanica %}<dt>{{ campo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
-{% if ficha %}<p><a href="/arvores/{{ ficha.id_origem }}/exportar">Baixar ficha histórica</a></p>{% endif %}
-<p>{{ arvore.get_porte_estimado_display }} · {{ arvore.get_estado_fitossanitario_display }}</p>
-<p>{{ arvore.endereco_referencia }} · {{ arvore.bairro }} · {{ arvore.latitude|unlocalize }}, {{ arvore.longitude|unlocalize }}</p>
-<div id="mapa" data-lat="{{ arvore.latitude|unlocalize }}" data-lon="{{ arvore.longitude|unlocalize }}" aria-label="Localização da árvore"></div>
-<h2>Galeria</h2>{% for foto in arvore.fotos_publicas %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% empty %}<p>Sem fotografia disponível.</p>{% endfor %}
-<h2>Intervenções</h2>{% for i in intervencoes %}<article><h3>{{ i.get_tipo_acao_display }} · {{ i.data_intervencao }}</h3><p>{{ i.parecer_tecnico }} · {{ i.get_estado_anterior_display }} → {{ i.get_estado_resultante_display }}</p>
-{% for foto in i.fotos.all %}<img class="foto" src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">{% endfor %}</article>{% empty %}<p>Nenhuma intervenção registrada.</p>{% endfor %}
-<p>{{ arvore.contador_acessos }} acesso{{ arvore.contador_acessos|pluralize }} · Placa da árvore <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG</a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG</a></p>
-<p><a href="{% url 'denunciar' %}?arvore={{ arvore.uuid }}">Registrar denúncia sobre esta árvore</a></p>
-{% if user.is_staff %}<p><a href="{% url 'editar-arvore' arvore.uuid %}">Editar exemplar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a></p>{% endif %}
-<details><summary>Visualizar QR Code da placa</summary><img width="200" height="200" loading="lazy" alt="QR Code da ficha {{ arvore.codigo_identificador }}" src="{% url 'qr-arvore' arvore.uuid 'svg' %}"></details>
-<h2>Comentários</h2>{% for c in comentarios %}<article><p><strong>{{ c.cidadao.usuario.nome_completo }}</strong> · {{ c.criado_em }}</p><p>{{ c.texto }}</p>
-{% if user.cidadao_id == c.cidadao_id %}<form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}<input type="hidden" name="comentario" value="{{ c.uuid }}"><label>Editar comentário <textarea name="texto" required>{{ c.texto }}</textarea></label><button>Salvar</button><button name="excluir" formnovalidate>Excluir</button></form>{% endif %}</article>
-{% empty %}<p>Nenhum comentário publicado.</p>{% endfor %}
-{% if user.cidadao_id %}<form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}<label>Seu comentário <textarea name="texto" required></textarea></label><button>Publicar</button></form>
-{% elif not user.is_authenticated %}<a href="{% url 'conta-login' %}?next={{ request.path }}">Entre para comentar</a>{% endif %}{% endblock %}
+{% extends 'portal/base.html' %}
+{% load l10n static %}
+{% block recursos %}
+  {% include 'portal/recursos_mapa.html' %}
+  <link rel="stylesheet" href="{% static 'portal/ficha-arvore.css' %}">
+{% endblock %}
+{% block titulo %}{{ arvore.codigo_identificador }} · {{ arvore.especie.nome_popular }} · Arboriza Lagarto{% endblock %}
+{% block main_class %}portal-main ficha-arvore{% endblock %}
+{% block conteudo %}
+<a class="voltar-catalogo" href="{% url 'catalogo-publico' %}#catalogo-arvores">← Voltar ao catálogo</a>
+<header class="identidade-arvore">
+  <figure class="retrato-arvore">
+    {% with foto=arvore.fotos_publicas.0 %}
+      {% if foto %}<img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}">
+      {% else %}<span>Sem fotografia disponível.</span>{% endif %}
+    {% endwith %}
+    <figcaption>{{ arvore.codigo_identificador }}</figcaption>
+  </figure>
+  <div class="resumo-exemplar">
+    <div class="selos-arvore">
+      <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.get_estado_fitossanitario_display }}</span>
+      {% if arvore.especie.nativa != None %}<span class="badge badge--neutral">{{ arvore.especie.nativa|yesno:"Espécie nativa,Espécie exótica" }}</span>{% endif %}
+    </div>
+    <h1>{{ arvore.especie.nome_popular }}</h1>
+    <p class="taxonomia"><i>{{ arvore.especie.nome_cientifico }}</i>{% if arvore.especie.familia_botanica %} · Família {{ arvore.especie.familia_botanica }}{% endif %}</p>
+    {% if arvore.especie.descricao_botanica %}<p>{{ arvore.especie.descricao_botanica }}</p>{% endif %}
+    <dl class="dados-exemplar">
+      <div><dt>Porte estimado</dt><dd>{{ arvore.get_porte_estimado_display }}</dd></div>
+      <div><dt>Bairro</dt><dd>{{ arvore.bairro }}</dd></div>
+      <div><dt>Cadastro</dt><dd>{{ arvore.criado_em|date:"d/m/Y" }}</dd></div>
+      <div><dt>Acessos à ficha</dt><dd>{{ arvore.contador_acessos }}</dd></div>
+    </dl>
+  </div>
+</header>
+<div class="colunas-ficha">
+  <div class="coluna-ficha">
+    <section class="cartao-ficha">
+      <h2>Localização da árvore</h2>
+      <p>{{ arvore.endereco_referencia }} · {{ arvore.bairro }}</p>
+      <p class="coordenadas">Latitude {{ arvore.latitude|unlocalize }} · Longitude {{ arvore.longitude|unlocalize }}</p>
+      <div id="mapa" data-lat="{{ arvore.latitude|unlocalize }}" data-lon="{{ arvore.longitude|unlocalize }}" aria-label="Localização da árvore"></div>
+    </section>
+    <section class="cartao-ficha">
+      <h2>Histórico de intervenções</h2>
+      {% if intervencoes %}<ol class="historico-arvore">
+        {% for i in intervencoes %}<li>
+          <time datetime="{{ i.data_intervencao|date:'Y-m-d' }}">{{ i.data_intervencao|date:"d/m/Y" }}</time>
+          <h3>{{ i.get_tipo_acao_display }}</h3><p>{{ i.parecer_tecnico }}</p>
+          <p>{{ i.get_estado_anterior_display }} → {{ i.get_estado_resultante_display }}</p>
+          <div class="galeria-arvore">{% for foto in i.fotos.all %}
+            <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy"></a>
+          {% endfor %}</div>
+        </li>{% endfor %}
+      </ol>{% else %}<p>Nenhuma intervenção registrada.</p>{% endif %}
+    </section>
+    {% if arvore.fotos_publicas %}<section class="cartao-ficha">
+      <h2>Galeria</h2><div class="galeria-arvore">{% for foto in arvore.fotos_publicas %}
+        <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy"></a>
+      {% endfor %}</div>
+    </section>{% endif %}
+  </div>
+  <div class="coluna-ficha">
+    {% if ficha %}<section class="cartao-ficha">
+      <h2>Ficha botânica histórica</h2>
+      <dl class="botanica-legada">{% for campo,valor in botanica %}<dt>{{ campo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
+      <a href="/arvores/{{ ficha.id_origem }}/exportar">Baixar ficha histórica</a>
+    </section>{% endif %}
+    <section class="cartao-ficha participacao-arvore">
+      <h2>Participação cidadã</h2>
+      <p>Identificou um problema com esta árvore? Envie um relato para a equipe da SEMDU.</p>
+      <a class="btn btn--primary" href="{% url 'denunciar' %}?arvore={{ arvore.uuid }}">Registrar denúncia sobre esta árvore</a>
+    </section>
+    <section class="cartao-ficha">
+      <h2>Placa da árvore</h2>
+      <details><summary>Visualizar QR Code da placa</summary><img width="200" height="200" loading="lazy" alt="QR Code da ficha {{ arvore.codigo_identificador }}" src="{% url 'qr-arvore' arvore.uuid 'svg' %}"></details>
+      <p>Baixar QR Code · <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG</a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG</a></p>
+    </section>
+    {% if user.is_staff %}<section class="cartao-ficha">
+      <h2>Gestão do exemplar</h2>
+      <a href="{% url 'editar-arvore' arvore.uuid %}">Editar exemplar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a>
+    </section>{% endif %}
+  </div>
+</div>
+<section class="cartao-ficha comentarios-arvore">
+  <h2>Comentários</h2>
+  {% for c in comentarios %}<article>
+    <strong>{{ c.cidadao.usuario.nome_completo }}</strong> · <time datetime="{{ c.criado_em|date:'c' }}">{{ c.criado_em }}</time>
+    <p>{{ c.texto }}</p>
+    {% if user.cidadao_id == c.cidadao_id %}
+      <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">
+        {% csrf_token %}<input type="hidden" name="comentario" value="{{ c.uuid }}">
+        <label>Editar comentário <textarea name="texto" required>{{ c.texto }}</textarea></label>
+        <button class="btn btn--primary">Salvar</button> <button class="btn btn--secondary" name="excluir" formnovalidate>Excluir</button>
+      </form>
+    {% endif %}
+  </article>{% empty %}<p>Nenhum comentário publicado.</p>{% endfor %}
+  {% if user.cidadao_id %}
+    <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}
+      <label>Seu comentário <textarea name="texto" required></textarea></label>
+      <button class="btn btn--primary">Publicar</button>
+    </form>
+  {% elif not user.is_authenticated %}<a href="{% url 'conta-login' %}?next={{ request.path }}">Entre para comentar</a>{% endif %}
+</section>
+{% endblock %}

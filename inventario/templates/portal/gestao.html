@@ -1,0 +1,79 @@
+{% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block conteudo %}
+<header class="cabecalho-painel">
+  <div>
+  <h1>Painel de gestão arbórea</h1>
+  <p>Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano</p>
+  </div>
+  <div class="acoes-painel">
+    <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="SEMDU e Prefeitura de Lagarto" width="150">
+    <a class="btn btn--primary" href="{% url 'nova-arvore' %}"><span aria-hidden="true">＋</span> Cadastrar árvore</a>
+  </div>
+</header>
+<div class="corpo-painel">
+<dl class="resumo">
+  <div>
+    <dt>Total catalogado <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5 M5 17h14l-4-6h2l-5-8-5 8h2z"/></svg></dt>
+    <dd>{{ total }}</dd>
+  </div>
+  <div>
+    <dt>Bairros com registros <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15"/></svg></dt>
+    <dd>{{ bairros }}</dd>
+  </div>
+  <div>
+    <dt>Espécies catalogadas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-7 7-10 13-14 M6 15C3 7 14 4 21 3c0 10-5 17-15 12z"/></svg></dt>
+    <dd>{{ especies }}</dd>
+  </div>
+  <div>
+    <dt>Vistorias agendadas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3 M9 2h6v4H9z M8 13l3 3 5-6"/></svg></dt>
+    <dd>{{ vistorias }}</dd>
+  </div>
+</dl>
+<div class="colunas-painel">
+<section class="registros">
+  <header class="cabecalho-secao"><div>
+  <h2>Registros recentes no catálogo</h2>
+  <p>Últimas árvores cadastradas pela equipe técnica</p>
+  </div><a href="{% url 'listar-arvores' %}">Ver catálogo completo</a></header>
+  {% if recentes %}
+  <div class="rolagem" role="region" aria-label="Registros recentes" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Espécie</th>
+          <th>Setor</th>
+          <th>Estado</th>
+          <th>Cadastro</th>
+        </tr>
+      </thead>
+      <tbody>{% for arvore in recentes %}
+        <tr>
+          <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
+          <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
+          <td>{{ arvore.bairro.nome }}</td>
+          <td><span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.get_estado_fitossanitario_display }}</span></td>
+          <td>{{ arvore.criado_em|date:"d/m/Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="vazio">Nenhuma árvore cadastrada.</p>{% endif %}
+</section>
+<section class="registros pendencias">
+  <header class="cabecalho-secao"><h2>Pendências de atendimento</h2><span class="badge badge--warning">{{ total_pendencias }}</span></header>
+  {% if pendencias %}
+    <ul>{% for denuncia in pendencias %}
+      <li><a href="{% url 'consulta-denuncia' denuncia.uuid %}">{{ denuncia.protocolo }}</a>
+        <strong>{{ denuncia.categoria.nome }}</strong>
+        <small>{{ denuncia.bairro.nome }} · {{ denuncia.get_status_display }}</small>
+      </li>
+    {% endfor %}</ul>
+  {% else %}<p class="vazio">Nenhuma denúncia pendente.</p>{% endif %}
+  <a class="link-fila" href="{% url 'fila-equipe' %}">Ver fila de denúncias</a>
+</section>
+</div>
+</div>
+{% endblock %}

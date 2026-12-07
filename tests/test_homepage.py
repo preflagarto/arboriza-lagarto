@@ -1,0 +1,132 @@
+import pytest
+from django.urls import reverse
+
+from inventario.models import Estado
+from inventario.selectors import resumo_portal
+from tests.factories import (
+    ArvoreFactory,
+    BairroFactory,
+    DenunciaFactory,
+    EspecieFactory,
+    FotoArvoreFactory,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_resumo_portal_agrega_metricas_reais():
+    assert resumo_portal() == {
+        "total": 0,
+        "saudaveis": 0,
+        "nativas": 0,
+        "especies_com_nativa": 0,
+        "total_especies": 0,
+        "total_bairros": 0,
+        "com_foto": 0,
+        "percentual_saudaveis": 0,
+        "percentual_nativas": 0,
+        "bairros": [],
+        "especies_destaque": [],
+    }
+
+    centro = BairroFactory.create(nome="Centro")
+    novo = BairroFactory.create(nome="Jardim Campo Novo")
+    nativa = EspecieFactory.create(
+        nome_popular="Ipê-roxo",
+        nome_cientifico="Handroanthus impetiginosus",
+        nativa=True,
+    )
+    exotica = EspecieFactory.create(
+        nome_popular="Mangueira",
+        nome_cientifico="Mangifera indica",
+        nativa=False,
+    )
+    a1 = ArvoreFactory.create(
+        bairro=centro, especie=nativa, estado_fitossanitario=Estado.SAUDAVEL
+    )
+    a2 = ArvoreFactory.create(
+        bairro=centro, especie=nativa, estado_fitossanitario=Estado.EM_TRATAMENTO
+    )
+    ArvoreFactory.create(
+        bairro=novo, especie=exotica, estado_fitossanitario=Estado.RISCO_DE_QUEDA
+    )
+    FotoArvoreFactory.create(arvore=a1, principal=True, ativa=True)
+    FotoArvoreFactory.create(arvore=a1, principal=False, ativa=True)
+    FotoArvoreFactory.create(arvore=a2, principal=True, ativa=False)
+
+    resumo = resumo_portal()
+    assert resumo["total"] == 3
+    assert resumo["com_foto"] == 1
+    assert resumo["saudaveis"] == 1
+    assert resumo["percentual_saudaveis"] == 33.3
+    assert resumo["nativas"] == 2
+    assert resumo["percentual_nativas"] == 66.7
+    assert resumo["total_especies"] == 2
+    assert resumo["total_bairros"] == 2
+    assert resumo["bairros"] == [
+        {"uuid": centro.uuid, "nome": "Centro", "total": 2, "percentual": 100},
+        {"uuid": novo.uuid, "nome": "Jardim Campo Novo", "total": 1, "percentual": 50},
+    ]
+    assert [e["especie__nome_popular"] for e in resumo["especies_destaque"]] == [
+        "Ipê-roxo",
+        "Mangueira",
+    ]
+
+
+def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
+    vazia = client.get(reverse("catalogo-publico"))
+    assert vazia.status_code == 200
+    html_vazio = vazia.content.decode()
+    assert "Catálogo público das árvores de Lagarto" in html_vazio
+    assert "Nenhuma árvore cadastrada" in html_vazio
+    assert "portal/brasao_lagarto.webp" in html_vazio
+    assert "portal/semdu_prefeitura.png" in html_vazio
+
+    bairro = BairroFactory.create(nome="Centro")
+    especie = EspecieFactory.create(
+        nome_popular="Craibeira",
+        nome_cientifico="Tabebuia aurea",
+        nativa=True,
+    )
+    arvore = ArvoreFactory.create(
+        bairro=bairro,
+        especie=especie,
+        estado_fitossanitario=Estado.SAUDAVEL,
+        endereco_referencia="Praça Filomeno Hora",
+    )
+    FotoArvoreFactory.create(arvore=arvore, principal=True, ativa=True)
+    DenunciaFactory.create(status="CONCLUIDA")
+
+    resposta = client.get(reverse("catalogo-publico"))
+    assert resposta.status_code == 200
+    html = resposta.content.decode()
+    assert arvore.codigo_identificador in html
+    assert 'id="mapa-interativo"' not in html
+    assert f'href="{reverse("mapa")}?busca={arvore.codigo_identificador}"' in html
+    assert "Craibeira" in html
+    assert "Tabebuia aurea" in html
+    assert "Praça Filomeno Hora" in html
+    assert "Centro" in html
+    assert "100,0%" in html or "100%" in html
+    assert reverse("arvore-publica", args=[arvore.uuid]) in html
+
+    sem_match = client.get(reverse("catalogo-publico"), {"busca": "inexistente-xyz"})
+    assert sem_match.status_code == 200
+    assert "Nenhuma árvore encontrada" in sem_match.content.decode()
+
+    client.force_login(tecnico)
+    equipe_html = client.get(reverse("catalogo-publico")).content.decode()
+    assert reverse("nova-arvore") in equipe_html
+    assert reverse("exportar-arvores") in equipe_html
+
+
+def test_ficha_publica_identifica_apenas_o_exemplar_solicitado(client):
+    arvores = ArvoreFactory.create_batch(2)
+    for arvore in arvores:
+        resposta = client.get(reverse("arvore-publica", args=[arvore.uuid]))
+        assert resposta.status_code == 200
+        html = resposta.content.decode()
+        assert f"<figcaption>{arvore.codigo_identificador}</figcaption>" in html
+        assert reverse("qr-arvore", args=[arvore.uuid, "svg"]) in html
+        assert reverse("editar-arvore", args=[arvore.uuid]) not in html
+        assert sum(item.codigo_identificador in html for item in arvores) == 1
