@@ -4,7 +4,8 @@ const mapa = L.map(area, {maxZoom: 19, zoomControl: false}).setView([-10.917, -3
 L.control.zoom({zoomInTitle: "Aproximar mapa", zoomOutTitle: "Afastar mapa"}).addTo(mapa);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    referrerPolicy: "strict-origin-when-cross-origin",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>',
 }).addTo(mapa);
 
 function cartao(dados) {
