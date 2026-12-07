@@ -118,3 +118,15 @@ def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
     equipe_html = client.get(reverse("catalogo-publico")).content.decode()
     assert reverse("nova-arvore") in equipe_html
     assert reverse("exportar-arvores") in equipe_html
+
+
+def test_ficha_publica_identifica_apenas_o_exemplar_solicitado(client):
+    arvores = ArvoreFactory.create_batch(2)
+    for arvore in arvores:
+        resposta = client.get(reverse("arvore-publica", args=[arvore.uuid]))
+        assert resposta.status_code == 200
+        html = resposta.content.decode()
+        assert f"<figcaption>{arvore.codigo_identificador}</figcaption>" in html
+        assert reverse("qr-arvore", args=[arvore.uuid, "svg"]) in html
+        assert reverse("editar-arvore", args=[arvore.uuid]) not in html
+        assert sum(item.codigo_identificador in html for item in arvores) == 1

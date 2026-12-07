@@ -1,0 +1,42 @@
+.ficha-arvore { overflow-wrap: anywhere; }
+.voltar-catalogo { display: inline-block; margin-bottom: 1rem; }
+.identidade-arvore, .cartao-ficha {
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: .75rem;
+  box-shadow: 0 2px 6px #1937210c;
+}
+.identidade-arvore { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr); gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1rem, 3vw, 2rem); }
+.retrato-arvore { position: relative; display: grid; place-items: center; min-height: 14rem; margin: 0; overflow: hidden; background: #e7efe5; border-radius: .5rem; }
+.retrato-arvore img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.retrato-arvore figcaption { position: absolute; left: .75rem; bottom: .75rem; padding: .3rem .6rem; background: white; color: #005127; font: 600 .875rem var(--font-mono); border-radius: .35rem; }
+.resumo-exemplar { align-self: center; }
+.resumo-exemplar h1 { margin: .7rem 0 .25rem; font-size: clamp(2rem, 4vw, 3rem); }
+.taxonomia { margin-top: 0; color: var(--on-surface-variant); }
+.selos-arvore { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dados-exemplar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; padding-top: 1rem; border-top: 1px solid var(--outline-variant); margin-bottom: 0; }
+.dados-exemplar dt, .historico-arvore time, .coordenadas { font-size: .85rem; color: var(--on-surface-variant); }
+.dados-exemplar dd { margin: .2rem 0 0; font-weight: 600; }
+.colunas-ficha { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem; margin: 1.25rem 0; }
+.coluna-ficha { display: grid; align-content: start; gap: 1.25rem; }
+.cartao-ficha { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); }
+.cartao-ficha h2 { margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--outline-variant); font-size: 1.25rem; }
+.cartao-ficha p:last-child { margin-bottom: 0; }
+.ficha-arvore #mapa { height: clamp(15rem, 32vh, 22rem); isolation: isolate; }
+.historico-arvore { list-style: none; margin: 0; padding-left: .6rem; }
+.historico-arvore li { position: relative; padding: 0 0 1rem 1.2rem; border-left: 2px solid #c3d6c5; }
+.historico-arvore li::before { content: ""; position: absolute; left: -.36rem; top: .4rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--primary); }
+.historico-arvore h3, .historico-arvore p { margin: .25rem 0; }
+.galeria-arvore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: .65rem; }
+.galeria-arvore img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: .4rem; }
+.botanica-legada dt { margin-top: .65rem; font-weight: 600; }
+.botanica-legada dd { margin: .2rem 0 0; }
+.participacao-arvore { background: #eff6ed; }
+.participacao-arvore .btn { max-width: 100%; white-space: normal; text-align: center; }
+.comentarios-arvore article { margin-bottom: 1rem; border-bottom: 1px solid var(--outline-variant); padding-bottom: .75rem; }
+.comentarios-arvore textarea { margin: .5rem 0; }
+@media (max-width: 48rem) {
+  .identidade-arvore, .colunas-ficha { grid-template-columns: minmax(0, 1fr); }
+  .retrato-arvore { aspect-ratio: 16/9; }
+  .dados-exemplar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
