@@ -122,7 +122,13 @@ def painel(request):
         bairros=Count("bairro", distinct=True),
         especies=Count("especie", distinct=True),
     )
-    contexto["vistorias"] = denuncias_visiveis(request.user).filter(
+    denuncias = denuncias_visiveis(request.user)
+    pendentes = denuncias.exclude(
+        status__in=[StatusDenuncia.CONCLUIDA, StatusDenuncia.IMPROCEDENTE]
+    )
+    contexto["pendencias"] = pendentes[:3]
+    contexto["total_pendencias"] = pendentes.count()
+    contexto["vistorias"] = denuncias.filter(
         status=StatusDenuncia.VISTORIA_AGENDADA
     ).count()
     contexto["recentes"] = Arvore.objects.select_related("bairro", "especie").order_by(

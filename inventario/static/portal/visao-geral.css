@@ -1,0 +1,51 @@
+.visao-geral { grid-template-columns: 16rem minmax(0, 1fr); background: #f7faf3; }
+.visao-geral .lateral { position: sticky; top: 0; align-self: start; height: 100dvh; overflow: auto; border-width: 0 1px 0 0; }
+.visao-geral .marca { padding-bottom: 1rem; border-bottom: 1px solid #dbe5d9; }
+#alternar-menu { margin-left: auto; padding: .45rem; border: 1px solid #bfc9bd; border-radius: .35rem; background: white; color: #005127; line-height: 0; }
+.visao-geral .lateral nav a { text-decoration: none; }
+.visao-geral .lateral nav a:hover { text-decoration: underline; }
+.visao-geral .sessao { padding-top: 1rem; border-top: 1px solid #dbe5d9; }
+.visao-geral.menu-recolhido { grid-template-columns: 4rem minmax(0, 1fr); }
+.menu-recolhido .lateral { padding: 1rem .75rem; }
+.menu-recolhido .marca { border: 0; }
+.menu-recolhido .marca > :not(button), .menu-recolhido .lateral nav, .menu-recolhido .sessao { display: none; }
+.visao-geral main { padding: 0; min-width: 0; }
+.cabecalho-painel, .cabecalho-secao, .acoes-painel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.cabecalho-painel { position: sticky; top: 0; z-index: 2; background: white; padding: 1rem 1.5rem; border-bottom: 1px solid #dbe5d9; }
+.cabecalho-painel h1 { font: 600 1.5rem/1.25 var(--font-display); }
+.cabecalho-painel p, .cabecalho-secao p { font-size: .875rem; }
+.corpo-painel { max-width: 80rem; margin: auto; padding: 1.5rem; }
+.visao-geral .resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1.5rem; }
+.visao-geral .resumo div, .visao-geral .registros { box-shadow: 0 2px 5px #1b362209; border-radius: .55rem; }
+.visao-geral .resumo dt { display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-size: .875rem; font-weight: 600; }
+.resumo dt svg { width: 1.25rem; flex: none; fill: none; stroke: #005127; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.visao-geral .resumo dd { color: #191d19; font-variant-numeric: tabular-nums; }
+.colunas-painel { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem; align-items: start; }
+.visao-geral .registros { min-width: 0; padding: 0; overflow: hidden; }
+.cabecalho-secao { padding: 1rem 1.25rem; border-bottom: 1px solid #dbe5d9; }
+.cabecalho-secao h2 { font-size: 1.12rem; }
+.cabecalho-secao a, .link-fila { font-size: .875rem; font-weight: 600; }
+.visao-geral .rolagem { margin: 0; }
+.visao-geral table { font-size: .875rem; }
+.visao-geral th { background: #f1f5ed; }
+.visao-geral .vazio, .link-fila { display: block; margin: 0; padding: 1rem 1.25rem; }
+.pendencias ul { list-style: none; margin: 0; padding: 0 1.25rem; }
+.pendencias li { padding: .85rem 0; border-bottom: 1px solid #dbe5d9; }
+.pendencias li strong { display: block; font-size: .95rem; }
+.pendencias li a { font: 600 .8rem var(--font-mono); }
+@media (max-width: 72rem) {
+  .colunas-painel { grid-template-columns: minmax(0, 1fr); }
+  .visao-geral .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .visao-geral .lateral { position: static; height: auto; display: grid; }
+  .visao-geral .marca { width: 100%; }
+  .visao-geral.menu-recolhido .marca > :not(button) { display: block; }
+  .cabecalho-painel { position: static; }
+  .corpo-painel, .cabecalho-painel { padding: 1rem; }
+}
+@media (max-width: 26rem) {
+  .visao-geral .resumo { grid-template-columns: minmax(0, 1fr); }
+}
+.visao-geral .lateral summary { padding: .65rem; font-weight: 600; cursor: pointer; }
+.visao-geral .lateral details a { display: block; padding-left: 1.65rem; font-size: .9rem; }
