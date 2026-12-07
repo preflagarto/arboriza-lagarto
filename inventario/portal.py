@@ -157,9 +157,25 @@ def listar_arvores(request):
     )
 
 
+class EscolhaEspecie(forms.ModelChoiceField):
+    def label_from_instance(self, especie):
+        return f"{especie.nome_popular} — {especie.nome_cientifico}"
+
+
 class DadosArvore(forms.ModelForm):
     class Meta:
         model = Arvore
+        field_classes = {"especie": EscolhaEspecie}
+        labels = {
+            "especie": "Espécie",
+            "porte_estimado": "Porte estimado",
+            "estado_fitossanitario": "Estado fitossanitário",
+            "endereco_referencia": "Endereço de referência",
+            "observacoes": "Observações",
+        }
+        widgets = {
+            "observacoes": forms.Textarea(attrs={"rows": 3}),
+        }
         fields = (
             "especie",
             "bairro",

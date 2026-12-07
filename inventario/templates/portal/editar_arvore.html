@@ -1,5 +1,79 @@
-{% extends 'portal/base_gestao.html' %}{% block titulo %}{% if arvore %}Editar {{ arvore.codigo_identificador }}{% else %}Cadastrar árvore{% endif %}{% endblock %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
-{% block conteudo %}<h1>{% if arvore %}Editar {{ arvore.codigo_identificador }}{% else %}Cadastrar árvore{% endif %}</h1>
-{% include 'portal/escolher_ponto.html' %}<form class="registros form-arvore" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
-{% if fotos %}<label>Substituir fotografia <select name="substituir_foto"><option value="">Apenas adicionar</option>{% for foto in fotos %}<option value="{{ foto.uuid }}">{{ foto.texto_alternativo }} · {{ forloop.counter }}</option>{% endfor %}</select></label>{% endif %}
-<p><label>Fotografias <input type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple {% if not fotos %}required{% endif %}></label></p><button class="btn btn--primary">Salvar exemplar</button></form>{% endblock %}
+{% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block titulo %}{% if arvore %}Editar {{ arvore.codigo_identificador }}{% else %}Cadastrar nova árvore{% endif %}{% endblock %}
+{% block recursos %}
+  {{ block.super }}
+  {% include 'portal/recursos_mapa.html' %}
+  <link rel="stylesheet" href="{% static 'portal/cadastro-arvore.css' %}">
+  <script defer src="{% static 'portal/cadastro-arvore.js' %}"></script>
+{% endblock %}
+{% block conteudo %}
+<header class="cabecalho-painel">
+  <div>
+    <h1>{% if arvore %}Editar {{ arvore.codigo_identificador }}{% else %}Cadastrar nova árvore{% endif %}</h1>
+    <p>Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano</p>
+  </div>
+  <div class="acoes-painel">
+    <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="SEMDU e Prefeitura de Lagarto" width="150">
+    <a class="btn btn--secondary" href="{% url 'painel-equipe' %}">← Voltar ao painel</a>
+  </div>
+</header>
+<form id="cadastro-arvore" class="corpo-painel" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% if form.errors %}<div class="aviso-cadastro" role="alert"><strong>Revise o cadastro antes de salvar.</strong>{{ form.non_field_errors }}</div>{% endif %}
+  <div class="coluna-cadastro">
+    <section class="bloco-cadastro">
+      <h2>Identificação botânica</h2>
+      <div class="campo">{{ form.especie.as_field_group }}</div>
+      <div class="campo">{{ form.bairro.as_field_group }}</div>
+      <div class="campo">{{ form.endereco_referencia.as_field_group }}</div>
+    </section>
+    <section class="bloco-cadastro">
+      <h2>Porte e saúde da árvore</h2>
+      <div class="campos-pareados">
+        <div class="campo">{{ form.porte_estimado.as_field_group }}</div>
+        <div class="campo">{{ form.estado_fitossanitario.as_field_group }}</div>
+      </div>
+      <div class="campo">{{ form.observacoes.as_field_group }}</div>
+    </section>
+    <section class="bloco-cadastro">
+      <h2>Fotografias do exemplar</h2>
+      {% if fotos %}
+        <div class="campo"><label for="foto-atual">Substituir fotografia</label>
+          <select id="foto-atual" name="substituir_foto"><option value="">Apenas adicionar</option>
+            {% for foto in fotos %}<option value="{{ foto.uuid }}">{{ foto.texto_alternativo }} · {{ forloop.counter }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div class="envio-fotos">
+        <label for="fotos-arvore">{% if fotos %}Adicionar fotografias{% else %}Selecione ao menos uma fotografia{% endif %}</label>
+        <small id="formatos-foto">JPEG, PNG ou WebP, até 5 MB por imagem.</small>
+        <input id="fotos-arvore" type="file" name="fotos" aria-describedby="formatos-foto" accept="image/jpeg,image/png,image/webp" multiple {% if not fotos %}required{% endif %}>
+      </div>
+      <div id="miniaturas"></div>
+    </section>
+  </div>
+  <div class="coluna-cadastro">
+    <section class="bloco-cadastro">
+      <h2>Localização no mapa</h2>
+      {% include 'portal/escolher_ponto.html' %}
+      <div class="campos-pareados">
+        <div class="campo">{{ form.latitude.as_field_group }}</div>
+        <div class="campo">{{ form.longitude.as_field_group }}</div>
+      </div>
+    </section>
+    <section class="bloco-cadastro">
+      <div id="previa-arvore" hidden>
+        <h2>Prévia no catálogo público</h2>
+        <div class="ficha-previa">
+          {% if arvore %}<small>{{ arvore.codigo_identificador }}</small>{% endif %}
+          <strong id="previa-especie"></strong>
+          <span id="previa-local"></span>
+          <span id="previa-estado" class="badge badge--neutral"></span>
+        </div>
+      </div>
+      <button class="btn btn--primary salvar-arvore">{% if arvore %}Salvar alterações{% else %}Adicionar árvore ao catálogo{% endif %}</button>
+    </section>
+  </div>
+</form>
+{% endblock %}
