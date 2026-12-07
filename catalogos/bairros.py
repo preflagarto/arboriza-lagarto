@@ -33,6 +33,12 @@ class Filtros(forms.Form):
         empty_label="Todos os bairros",
     )
 
+    situacao = forms.ChoiceField(
+        required=False,
+        label="Situação",
+        choices=[("", "Todos"), ("ativo", "Ativos"), ("inativo", "Inativos")],
+    )
+
 
 @login_required
 @require_safe
@@ -46,6 +52,8 @@ def listar(request):
             bairros = bairros.filter(nome__icontains=nome)
         if bairro := filtros.cleaned_data["bairro"]:
             bairros = bairros.filter(pk=bairro.pk)
+        if situacao := filtros.cleaned_data["situacao"]:
+            bairros = bairros.filter(ativo=situacao == "ativo")
     else:
         bairros = bairros.none()
     return render(

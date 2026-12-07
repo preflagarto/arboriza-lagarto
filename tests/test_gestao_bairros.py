@@ -52,3 +52,15 @@ def test_cadastro_individual_e_acesso(client, tecnico, admin):
     )
     assert resposta.url == reverse("listar-bairros")
     assert Bairro.objects.get(nome="Novo bairro").ativo
+
+
+def test_filtrar_localidades_por_situacao(client, admin):
+    ativo = Bairro.objects.create(nome="Vila Nova")
+    inativo = Bairro.objects.create(nome="Vila Antiga", ativo=False)
+    client.force_login(admin)
+    for situacao, esperado in (("ativo", ativo), ("inativo", inativo)):
+        resposta = client.get(
+            reverse("listar-bairros"), {"nome": "Vila", "situacao": situacao}
+        )
+        assert list(resposta.context["pagina"]) == [esperado]
+        assert 'aria-current="true"' in resposta.content.decode()
