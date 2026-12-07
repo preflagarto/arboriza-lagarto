@@ -1,0 +1,48 @@
+{% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block recursos %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'portal/listagem.css' %}">
+{% endblock %}
+{% block conteudo %}
+<header class="cabecalho-painel">
+  <div><h1>{% block nome_lista %}{% endblock %}</h1><p>{% block descricao %}{% endblock %}</p></div>
+  <div class="acoes-painel">
+    <img src="{% static 'portal/semdu_prefeitura.png' %}" width="150" alt="SEMDU e Prefeitura de Lagarto">
+    {% block adicionar %}{% endblock %}
+  </div>
+</header>
+<div class="corpo-painel listagem">
+  {% if aviso %}<p class="aviso-listagem" role="status">{{ aviso }}</p>{% endif %}
+  {% block formulario_registro %}{% endblock %}
+  <section class="registros" aria-label="Filtros da listagem">
+    <form method="get" class="filtros-listagem">
+      {% for campo in filtros %}<div>{{ campo.as_field_group }}</div>{% endfor %}
+      <div class="acoes-filtro">
+        <button class="btn btn--primary">Filtrar</button>
+        <a href="{{ request.path }}">Limpar filtros</a>
+      </div>
+    </form>
+    <div class="resumo-listagem">
+      <nav class="atalhos-listagem" aria-label="Filtros rápidos">{% block atalhos %}{% endblock %}</nav>
+      <span>Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
+    </div>
+  </section>
+  <section class="registros" aria-label="Resultados">
+    {% if pagina %}
+      {% block exportacao %}{% endblock %}
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de resultados">
+        <table>{% block tabela %}{% endblock %}</table>
+      </div>
+    {% else %}
+      <div class="sem-resultados"><h2>{% block vazio %}{% endblock %}</h2><a href="{{ request.path }}">Limpar filtros</a></div>
+    {% endif %}
+    <nav class="rodape-listagem" aria-label="Paginação">
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      <div>
+        {% if pagina.has_previous %}<a href="{% querystring page=pagina.previous_page_number %}">Anterior</a>{% endif %}
+        {% if pagina.has_next %}<a href="{% querystring page=pagina.next_page_number %}">Próxima</a>{% endif %}
+      </div>
+    </nav>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+.listagem { display: grid; gap: 1.25rem; }
+.filtros-listagem, .resumo-listagem, .rodape-listagem, .exportar-listagem { padding: 1rem 1.25rem; }
+.filtros-listagem { display: flex; gap: .85rem; flex-wrap: wrap; align-items: end; }
+.filtros-listagem > div { flex: 1 1 9rem; min-width: 0; }
+.filtros-listagem > div:first-child { flex-grow: 2; }
+.filtros-listagem label { display: block; font-weight: 600; font-size: .875rem; margin-bottom: .3rem; }
+.filtros-listagem :is(select,input) { width: 100%; min-height: 2.6rem; padding: .45rem .65rem; border: 1px solid #bfc9bd; border-radius: .4rem; background: white; }
+.filtros-listagem .acoes-filtro { display: flex; align-items: center; gap: .75rem; flex: 0 0 auto; }
+.resumo-listagem, .rodape-listagem { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; border-top: 1px solid #dbe5d9; font-size: .875rem; }
+.atalhos-listagem, .rodape-listagem div, .exportar-listagem { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.atalhos-listagem a { border: 1px solid #bfc9bd; border-radius: 2rem; padding: .35rem .85rem; color: #314535; text-decoration: none; }
+.atalhos-listagem a[aria-current] { background: #caebcd; border-color: #74a37d; color: #12391f; font-weight: 600; }
+.atalhos-listagem a:hover { text-decoration: underline; }
+.exportar-listagem { justify-content: flex-end; font-size: .875rem; }
+.listagem td, .listagem th { padding: .85rem 1rem; }
+.listagem th { white-space: nowrap; color: #404940; }
+.listagem tbody tr:hover { background: #f7faf3; }
+.sem-resultados { text-align: center; padding: 2.5rem 1rem; }
+.sem-resultados h2 { font-size: 1.125rem; margin-bottom: .5rem; }
+.aviso-listagem { padding: .75rem 1rem; background: #caebcd; border-radius: .5rem; }
+@media (max-width: 38rem) {
+  .filtros-listagem > div { flex-basis: 100%; }
+  .resumo-listagem { align-items: start; flex-direction: column; }
+}
+
+.cadastro-especie { padding: 1.25rem; }
+.cadastro-especie h2 { font-size: 1.2rem; }
+.cadastro-especie p { margin: .75rem 0; }
+.cadastro-especie label { display: block; font-weight: 600; }
+.cadastro-especie :is(textarea, select, input:not([type="checkbox"])) {
+  width: min(100%, 38rem);
+  padding: .5rem .65rem;
+  border: 1px solid #bfc9bd;
+  border-radius: .4rem;
+}
+#formulario-especie { scroll-margin-top: 6rem; }
