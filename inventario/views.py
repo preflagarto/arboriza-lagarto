@@ -41,7 +41,7 @@ class CatalogoPublico(ListView):
         context["filtros"] = self.filtros
         context["filtros_ativos"] = any(
             self.request.GET.get(campo)
-            for campo in ("busca", "bairro", "especie", "estado")
+            for campo in ("busca", "bairro", "especie", "estado", "nativas")
         )
         context["resumo"] = resumo_portal()
         context["resolucao"] = resolucao_publica()

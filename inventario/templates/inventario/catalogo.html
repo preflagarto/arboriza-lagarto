@@ -101,6 +101,7 @@
       </div>
 
       <form class="filter-form" method="get" action="{% url 'catalogo-publico' %}" role="search" aria-label="Filtrar catálogo de árvores">
+        {% if filtros.nativas.value %}<label>{{ filtros.nativas }} Somente espécies nativas</label>{% endif %}
         <div class="filter-field">
           <label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>
           {{ filtros.busca }}

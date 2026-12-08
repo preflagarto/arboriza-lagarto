@@ -12,6 +12,7 @@ def arvores_publicas(
     bairro: UUID | None = None,
     especie: UUID | None = None,
     estado: str = "",
+    nativas: bool = False,
 ) -> QuerySet[Arvore]:
     arvores = Arvore.objects.select_related("especie", "bairro").prefetch_related(
         Prefetch(
@@ -22,6 +23,8 @@ def arvores_publicas(
             to_attr="fotos_publicas",
         )
     )
+    if nativas:
+        arvores = arvores.filter(especie__nativa=True)
     if busca:
         arvores = arvores.filter(
             Q(codigo_identificador__icontains=busca)
@@ -82,6 +85,9 @@ def pontos_do_mapa(**filtros) -> QuerySet:
             "codigo_identificador",
             "especie__nome_popular",
             "estado_fitossanitario",
+            "especie__nome_cientifico",
+            "bairro__nome",
+            "endereco_referencia",
             "foto",
         )
     )

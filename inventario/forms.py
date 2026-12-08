@@ -4,6 +4,7 @@ from .models import Estado
 
 
 class FiltrosCatalogo(forms.Form):
+    nativas = forms.BooleanField(required=False, label="Somente espécies nativas")
     busca = forms.CharField(required=False, max_length=255)
     bairro = forms.UUIDField(required=False)
     especie = forms.UUIDField(required=False)
