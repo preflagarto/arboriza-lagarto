@@ -130,3 +130,22 @@ def test_ficha_publica_identifica_apenas_o_exemplar_solicitado(client):
         assert reverse("qr-arvore", args=[arvore.uuid, "svg"]) in html
         assert reverse("editar-arvore", args=[arvore.uuid]) not in html
         assert sum(item.codigo_identificador in html for item in arvores) == 1
+
+
+def test_mapa_publico_filtra_nativas_e_identifica_o_exemplar(client):
+    nativa = ArvoreFactory.create(especie=EspecieFactory.create(nativa=True))
+    ArvoreFactory.create(especie=EspecieFactory.create(nativa=False))
+    filtros = {"nativas": "1"}
+    mapa = client.get(reverse("mapa"), filtros)
+    assert mapa.status_code == 200
+    assert 'id="resumo-marcador"' in mapa.content.decode()
+    pontos = client.get(reverse("pontos-mapa"), filtros).json()["features"]
+    assert len(pontos) == 1
+    dados = pontos[0]["properties"]
+    assert dados["url"] == reverse("arvore-publica", args=[nativa.uuid])
+    assert dados["cientifico"] == nativa.especie.nome_cientifico
+    assert dados["bairro"] == nativa.bairro.nome
+    assert dados["endereco"] == nativa.endereco_referencia
+    assert list(
+        client.get(reverse("catalogo-publico"), filtros).context["arvores"]
+    ) == [nativa]

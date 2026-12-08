@@ -1,6 +1,54 @@
-{% extends 'portal/base.html' %}{% block titulo %}Mapa das árvores · Arboriza Lagarto{% endblock %}{% block recursos %}{% include 'portal/recursos_mapa.html' %}{% endblock %}
-{% block conteudo %}<h1>Mapa das árvores de Lagarto</h1>
-<form class="filtros">{{ filtros.as_p }}<button>Filtrar</button></form>
-<div id="mapa" data-pontos="{% url 'pontos-mapa' %}" aria-label="Mapa das árvores"></div><p id="situacao" role="status"></p>
-<ul class="legenda">{% for valor,rotulo in estados %}<li><span class="ponto {{ valor }}"></span>{{ rotulo }}</li>{% endfor %}</ul>
-<a href="{% url 'catalogo-publico' %}{{ request.get_full_path|cut:request.path }}">Ver em lista</a>{% endblock %}
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block titulo %}Mapa arbóreo · Arboriza Lagarto{% endblock %}
+{% block recursos %}
+  {% include 'portal/recursos_mapa.html' %}
+  <link rel="stylesheet" href="{% static 'portal/mapa-arboreo.css' %}">
+{% endblock %}
+{% block main_class %}portal-main portal-main--full mapa-arboreo{% endblock %}
+{% block conteudo %}
+<section class="barra-mapa" aria-labelledby="titulo-mapa">
+  <div class="portal-container">
+    <header><h1 id="titulo-mapa">Mapa arbóreo de Lagarto</h1>
+      <a href="{% url 'catalogo-publico' %}{% querystring page=None %}#catalogo-arvores">Ver em lista</a>
+    </header>
+    <form method="get" class="consulta-mapa">
+      <div><label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>{{ filtros.busca }}{{ filtros.busca.errors }}</div>
+      <div><label for="{{ filtros.bairro.id_for_label }}">Bairro</label>{{ filtros.bairro }}{{ filtros.bairro.errors }}</div>
+      <div><label for="{{ filtros.especie.id_for_label }}">Espécie</label>{{ filtros.especie }}{{ filtros.especie.errors }}</div>
+      <div><label for="{{ filtros.estado.id_for_label }}">Estado fitossanitário</label>{{ filtros.estado }}{{ filtros.estado.errors }}</div>
+      {% if filtros.nativas.value %}<input type="hidden" name="nativas" value="1">{% endif %}
+      <button class="btn btn--primary">Filtrar</button>
+    </form>
+    <nav class="atalhos-mapa" aria-label="Origem das espécies">
+      <a href="{% url 'mapa' %}{% querystring nativas=None page=None %}" {% if not filtros.nativas.value %}aria-current="true"{% endif %}>Todas as origens</a>
+      <a href="{% querystring nativas='1' page=None %}" {% if filtros.nativas.value %}aria-current="true"{% endif %}>Nativas</a>
+      <a href="{% url 'mapa' %}">Limpar filtros</a>
+    </nav>
+  </div>
+</section>
+<div class="area-cartografica">
+  <div id="mapa" data-pontos="{% url 'pontos-mapa' %}" aria-label="Mapa das árvores de Lagarto"></div>
+  <button class="btn btn--secondary localizar-mapa" type="button" id="localizar">Minha localização</button>
+  <p id="aviso-localizacao" role="status"></p>
+  <template id="modelo-resumo">
+    <section class="resumo-marcador" id="resumo-marcador" aria-labelledby="nome-marcador">
+      <div class="cabecalho-marcador">
+        <img id="foto-marcador" width="48" height="48" alt="" hidden>
+        <div class="identidade-marcador">
+          <div class="linha-codigo"><small id="codigo-marcador"></small><span class="indicador-estado" aria-hidden="true"></span></div>
+          <h2 id="nome-marcador" tabindex="-1"></h2>
+          <i id="cientifico-marcador"></i>
+          <span id="estado-marcador"></span>
+        </div>
+        <button type="button" aria-label="Fechar resumo" id="fechar-resumo">×</button>
+      </div>
+      <p id="local-marcador"></p>
+      <a id="ficha-marcador">Abrir ficha <span aria-hidden="true">↗</span></a>
+    </section>
+  </template>
+  <div class="legenda-mapa"><strong id="situacao" role="status">Carregando árvores…</strong>
+    <ul class="legenda">{% for valor,rotulo in estados %}<li><span class="ponto {{ valor }}" aria-hidden="true"></span>{{ rotulo }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}
