@@ -251,9 +251,7 @@
             <p class="section-header__subtitle">
               {{ resolucao.concluidas }} concluída{{ resolucao.concluidas|pluralize }} de {{ resolucao.total }} recebida{{ resolucao.total|pluralize }} pela equipe técnica.
             </p>
-            <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill" style="width: {{ resolucao.percentual|unlocalize }}%;"></div>
-            </div>
+            <progress class="progress-bar" value="{{ resolucao.percentual|unlocalize }}" max="100" aria-hidden="true"></progress>
             <div class="inspector-footer" style="border-top: 0; padding-top: 0.25rem;">
               <span class="mono-text">{{ resolucao.percentual }}% concluído</span>
               <a href="{% url 'transparencia' %}" class="card-link">Ver indicadores completos ↗</a>
@@ -274,9 +272,7 @@
                   <span>{{ setor.nome }}</span>
                   <span class="mono-text">{{ setor.total }} árvore{{ setor.total|pluralize }}</span>
                 </div>
-                <div class="sector-track" aria-hidden="true">
-                  <div class="sector-fill" style="width: {{ setor.percentual|unlocalize }}%;"></div>
-                </div>
+                <progress class="progress-bar progress-bar--sector" value="{{ setor.percentual|unlocalize }}" max="100" aria-hidden="true"></progress>
               </div>
             {% endfor %}
           {% else %}

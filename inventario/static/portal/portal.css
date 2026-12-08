@@ -768,18 +768,48 @@ a:focus-visible {
   margin-top: 1rem;
 }
 
-.progress-track {
+.progress-bar {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
   width: 100%;
   height: 10px;
+  border: 0;
   border-radius: 9999px;
   background: var(--surface-highest);
   overflow: hidden;
 }
 
-.progress-fill {
-  height: 100%;
+.progress-bar::-webkit-progress-bar {
+  background: var(--surface-highest);
   border-radius: 9999px;
+}
+
+.progress-bar::-webkit-progress-value {
   background: var(--primary);
+  border-radius: 9999px;
+}
+
+.progress-bar::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 9999px;
+}
+
+.progress-bar--sector {
+  height: 8px;
+  background: var(--surface-container);
+}
+
+.progress-bar--sector::-webkit-progress-bar {
+  background: var(--surface-container);
+}
+
+.progress-bar--sector::-webkit-progress-value {
+  background: var(--primary-container);
+}
+
+.progress-bar--sector::-moz-progress-bar {
+  background: var(--primary-container);
 }
 
 .sectors-card {
@@ -822,19 +852,7 @@ a:focus-visible {
   font-size: 0.9375rem;
 }
 
-.sector-track {
-  width: 100%;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--surface-container);
-  overflow: hidden;
-}
 
-.sector-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background: var(--primary-container);
-}
 
 /* Empty State & Pagination */
 .empty-state {
