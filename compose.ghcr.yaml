@@ -1,0 +1,12 @@
+# Aplicar após compose.yaml e compose.production.yaml.
+x-imagem: &imagem
+  image: ${ARBORIZA_IMAGE:?informe a referência da imagem do Arboriza}
+  pull_policy: missing
+
+services:
+  web:
+    <<: *imagem
+    build: !reset null
+  worker: *imagem
+  migrate: *imagem
+  importador: *imagem

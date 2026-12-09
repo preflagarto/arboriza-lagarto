@@ -89,6 +89,21 @@ producao=(docker compose --env-file .env.production -p arboriza-producao -f comp
 
 O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchido por `collectstatic` e encaminha as requisições do portal ao Gunicorn. O Django e o worker usam `config.settings.production` e o papel `arboriza_app`. O proprietário `arboriza_owner` executa as migrações. Para parar a instalação preservando banco, anexos e certificados, execute `"${producao[@]}" down`.
 
+### Usar a imagem hospedada no GitHub
+
+O workflow **Imagem do Arboriza** testa o alvo `production` do Dockerfile em pull requests para `main`. Após a integração em `main`, publica a imagem Linux amd64 em `ghcr.io/preflagarto/arboriza-lagarto:sha-<commit>`. Uma tag Git no formato `v1.2.3` promove a imagem daquele commit, já publicada em `main`, ao mesmo número de versão no registro. O resumo do job **publicar** fornece a referência por digest para a implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
+
+No host de produção, com as variáveis da seção anterior configuradas, defina `ARBORIZA_IMAGE` com a referência completa copiada do resumo. Para pacote privado, autentique o Docker em `ghcr.io` com uma credencial de leitura do pacote. Execute na raiz do checkout correspondente à imagem.
+
+```bash
+export ARBORIZA_IMAGE='ghcr.io/preflagarto/arboriza-lagarto@sha256:<digest>'
+producao=(docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml -f compose.ghcr.yaml)
+"${producao[@]}" config --quiet
+"${producao[@]}" pull
+"${producao[@]}" up -d --no-build
+"${producao[@]}" logs migrate
+```
+
 ## Iniciar o Django diretamente no host
 
 Use Python 3.12 ou superior, `uv` e PostgreSQL 16 ou superior. Redis e o worker Celery atendem à contagem de acessos e às notificações. Na raiz do repositório, com o PostgreSQL em execução, instale as dependências e prepare o banco. Execute `createdb` apenas na primeira instalação, com um usuário autorizado a criar bancos.
