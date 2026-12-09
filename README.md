@@ -91,7 +91,17 @@ O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchid
 
 ### Usar a imagem hospedada no GitHub
 
-O workflow **ci/build** constrói o alvo `production` do Dockerfile em pull requests para `main` e chama **ci/integridade** para testar a imagem com PostgreSQL e Redis. A publicação depende da aprovação da suíte de código e do teste de integridade. Após a integração em `main`, publica a imagem Linux amd64 em `ghcr.io/preflagarto/arboriza-lagarto:sha-<commit>`. Uma tag Git no formato `v1.2.3` promove a imagem daquele commit, já publicada em `main`, ao mesmo número de versão no registro. O resumo do job **publicar** fornece a referência por digest para a implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
+O workflow **ci/build** constrói e testa a imagem em pull requests para `main` e em pushes nessa branch. Somente a criação de uma tag Git no formato `vMAJOR.MINOR.PATCH`, como `v1.2.3`, habilita a publicação. O commit deve pertencer ao histórico de `main`. O release constrói a imagem Linux amd64 e publica exatamente o artefato aprovado pela suíte de código e pelo workflow **ci/integridade**.
+
+Por exemplo, para lançar o commit atual de `origin/main` como `v1.2.3`, após integrar este workflow e escolher um número de versão disponível, execute:
+
+```bash
+git fetch origin main
+git tag v1.2.3 origin/main
+git push origin refs/tags/v1.2.3
+```
+
+A referência publicada será `ghcr.io/preflagarto/arboriza-lagarto:v1.2.3`. O resumo do job **publicar** fornece também o digest para implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
 
 No host de produção, com as variáveis da seção anterior configuradas, defina `ARBORIZA_IMAGE` com a referência completa copiada do resumo. Para pacote privado, autentique o Docker em `ghcr.io` com uma credencial de leitura do pacote. Execute na raiz do checkout correspondente à imagem.
 

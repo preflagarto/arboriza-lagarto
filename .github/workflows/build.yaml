@@ -5,7 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ defaults:
     shell: bash
 
 concurrency:
-  group: imagem-${{ github.sha }}
+  group: imagem-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -61,7 +61,6 @@ jobs:
     outputs:
       pacote: ${{ steps.ref.outputs.pacote }}
       digest: ${{ steps.origem.outputs.digest }}
-      destino: ${{ steps.origem.outputs.destino }}
       artefato: ${{ steps.artefato.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -72,18 +71,14 @@ jobs:
         name: Identificar o pacote da aplicação
         run: echo "pacote=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
       - id: origem
-        name: Localizar a imagem do commit no GHCR
-        if: github.event_name == 'push'
+        name: Validar a tag e consultar a versão no GHCR
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
         env:
           GH_TOKEN: ${{ github.token }}
           PACOTE: ${{ steps.ref.outputs.pacote }}
         run: |
-          tag="sha-$GITHUB_SHA"
-          if [[ $GITHUB_REF_TYPE == tag ]]; then
-            [[ $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-            tag="$GITHUB_REF_NAME"
-          fi
+          [[ $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
           tipo=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq .type)
           dono=users
           if [[ $tipo == Organization ]]; then dono=orgs; fi
@@ -92,22 +87,9 @@ jobs:
             if ! grep -Fq '(HTTP 404)' api.err; then cat api.err >&2; exit 1; fi
             : > versions.jsonl
           fi
-          digest_da_tag() {
-            jq -sr --arg tag "$1" '[.[][] | select(.metadata.container.tags | index($tag)) | .name] | first // empty' versions.jsonl
-          }
-          digest=$(digest_da_tag "sha-$GITHUB_SHA")
-          destino=$(digest_da_tag "$tag")
+          digest=$(jq -sr --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.metadata.container.tags | index($tag)) | .name] | first // empty' versions.jsonl)
           if [[ -n $digest ]]; then [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]; fi
-          if [[ $GITHUB_REF_TYPE == tag && -z $digest ]]; then
-            echo "::error::Aguarde a publicação deste commit em main antes do release."
-            exit 1
-          fi
-          if [[ -n $destino && $destino != "$digest" ]]; then
-            echo "::error::A tag de destino já aponta para outra imagem."
-            exit 1
-          fi
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
-          echo "destino=$destino" >> "$GITHUB_OUTPUT"
       - name: Construir o alvo de produção
         if: steps.origem.outputs.digest == ''
         run: |
@@ -138,7 +120,7 @@ jobs:
       artefato: ${{ needs.imagem.outputs.artefato }}
 
   publicar:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
     needs: [verificar, imagem, integridade]
     runs-on: ubuntu-24.04
     permissions:
@@ -146,7 +128,6 @@ jobs:
     env:
       PACOTE: ${{ needs.imagem.outputs.pacote }}
       DIGEST: ${{ needs.imagem.outputs.digest }}
-      DESTINO: ${{ needs.imagem.outputs.destino }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: needs.imagem.outputs.digest == ''
@@ -158,14 +139,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          tag="sha-$GITHUB_SHA"
-          if [[ $GITHUB_REF_TYPE == tag ]]; then tag="$GITHUB_REF_NAME"; fi
+          tag="$GITHUB_REF_NAME"
           if [[ -z $DIGEST ]]; then
             docker load -i arboriza.tar
             docker tag arboriza:ci "$PACOTE:$tag"
             docker push "$PACOTE:$tag"
-          elif [[ -z $DESTINO ]]; then
-            docker buildx imagetools create --prefer-index=false --tag "$PACOTE:$tag" "$PACOTE@$DIGEST"
           fi
           publicado=$(docker buildx imagetools inspect "$PACOTE:$tag" --format '{{json .Manifest}}' | jq -er .digest)
           if [[ -n $DIGEST ]]; then test "$publicado" = "$DIGEST"; fi
