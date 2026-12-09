@@ -63,3 +63,5 @@ Adote separação estrita de responsabilidades inspirada no *HackSoftware Django
 - **NUNCA** leia, modifique ou exponha arquivos `.env` ou segredos de infraestrutura.
 - **NUNCA** inicie servidores de desenvolvimento bloqueantes (`python manage.py runserver` ou `celery worker`) em sessões de terminal do agente.
 - **NUNCA** adicione novas dependências externas no `pyproject.toml` sem verificar se o próprio Django ou a biblioteca padrão já resolvem o problema.
+- **NUNCA** realize um commit sem utilizar a padronização do gitmoji.
+- **NUNCA** faça commit ou merge sem autorização explícita do usuário para a operação.
