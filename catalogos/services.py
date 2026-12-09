@@ -1,3 +1,4 @@
+from typing import Literal, overload
 from uuid import UUID
 
 from django.core.exceptions import ValidationError
@@ -15,6 +16,18 @@ CATALOGOS: dict[str, type[Bairro] | type[Especie] | type[CategoriaDenuncia]] = {
     "especies": Especie,
     "categorias": CategoriaDenuncia,
 }
+
+
+@overload
+def gravar_parametro(
+    *, autor: Usuario, tipo: Literal["especies"], dados: dict, uuid: UUID | None = None
+) -> Especie: ...
+
+
+@overload
+def gravar_parametro(
+    *, autor: Usuario, tipo: str, dados: dict, uuid: UUID | None = None
+) -> models.Model: ...
 
 
 @transaction.atomic

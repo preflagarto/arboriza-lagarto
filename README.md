@@ -89,6 +89,31 @@ producao=(docker compose --env-file .env.production -p arboriza-producao -f comp
 
 O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchido por `collectstatic` e encaminha as requisições do portal ao Gunicorn. O Django e o worker usam `config.settings.production` e o papel `arboriza_app`. O proprietário `arboriza_owner` executa as migrações. Para parar a instalação preservando banco, anexos e certificados, execute `"${producao[@]}" down`.
 
+### Usar a imagem hospedada no GitHub
+
+O workflow **ci/build** constrói e testa a imagem em pull requests para `main` e em pushes nessa branch. Somente a criação de uma tag Git no formato `vMAJOR.MINOR.PATCH`, como `v1.2.3`, habilita a publicação. O commit deve pertencer ao histórico de `main`. O release constrói a imagem Linux amd64 e publica exatamente o artefato aprovado pela suíte de código e pelo workflow **ci/integridade**.
+
+Por exemplo, para lançar o commit atual de `origin/main` como `v1.2.3`, após integrar este workflow e escolher um número de versão disponível, execute:
+
+```bash
+git fetch origin main
+git tag v1.2.3 origin/main
+git push origin refs/tags/v1.2.3
+```
+
+A referência publicada será `ghcr.io/preflagarto/arboriza-lagarto:v1.2.3`. O resumo do job **publicar** fornece também o digest para implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
+
+No host de produção, com as variáveis da seção anterior configuradas, defina `ARBORIZA_IMAGE` com a referência completa copiada do resumo. Para pacote privado, autentique o Docker em `ghcr.io` com uma credencial de leitura do pacote. Execute na raiz do checkout correspondente à imagem.
+
+```bash
+export ARBORIZA_IMAGE='ghcr.io/preflagarto/arboriza-lagarto@sha256:<digest>'
+producao=(docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml -f compose.ghcr.yaml)
+"${producao[@]}" config --quiet
+"${producao[@]}" pull
+"${producao[@]}" up -d --no-build
+"${producao[@]}" logs migrate
+```
+
 ## Iniciar o Django diretamente no host
 
 Use Python 3.12 ou superior, `uv` e PostgreSQL 16 ou superior. Redis e o worker Celery atendem à contagem de acessos e às notificações. Na raiz do repositório, com o PostgreSQL em execução, instale as dependências e prepare o banco. Execute `createdb` apenas na primeira instalação, com um usuário autorizado a criar bancos.

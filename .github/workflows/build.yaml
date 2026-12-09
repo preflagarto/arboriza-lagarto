@@ -1,0 +1,150 @@
+name: ci/build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: imagem-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: arboriza
+          POSTGRES_PASSWORD: testes
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d arboriza"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:testes@localhost:5432/arboriza
+      TEST_DATABASE_URL: postgresql://postgres:testes@localhost:5432/arboriza
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Preparar ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y zbar-tools poppler-utils
+          python3 -m venv "$RUNNER_TEMP/uv"
+          "$RUNNER_TEMP/uv/bin/pip" install uv==0.13.10
+          "$RUNNER_TEMP/uv/bin/uv" sync --locked --python 3.13
+      - name: Validar código, migrações e testes
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+          .venv/bin/mypy .
+          .venv/bin/python manage.py makemigrations --check --dry-run
+          .venv/bin/pytest -n auto --maxprocesses=4
+
+  imagem:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      pacote: ${{ steps.ref.outputs.pacote }}
+      digest: ${{ steps.origem.outputs.digest }}
+      artefato: ${{ steps.artefato.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: ref
+        name: Identificar o pacote da aplicação
+        run: echo "pacote=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - id: origem
+        name: Validar a tag e consultar a versão no GHCR
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACOTE: ${{ steps.ref.outputs.pacote }}
+        run: |
+          [[ $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          tipo=$(gh api "users/$GITHUB_REPOSITORY_OWNER" --jq .type)
+          dono=users
+          if [[ $tipo == Organization ]]; then dono=orgs; fi
+          api="/$dono/$GITHUB_REPOSITORY_OWNER/packages/container/${PACOTE##*/}/versions"
+          if ! gh api --paginate "$api?per_page=100" > versions.jsonl 2> api.err; then
+            if ! grep -Fq '(HTTP 404)' api.err; then cat api.err >&2; exit 1; fi
+            : > versions.jsonl
+          fi
+          digest=$(jq -sr --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.metadata.container.tags | index($tag)) | .name] | first // empty' versions.jsonl)
+          if [[ -n $digest ]]; then [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]; fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Construir o alvo de produção
+        if: steps.origem.outputs.digest == ''
+        run: |
+          docker buildx build --load --platform linux/amd64 --target production \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" -t arboriza:ci .
+      - name: Exportar imagem para o teste de integridade
+        if: steps.origem.outputs.digest == ''
+        run: docker save -o "$RUNNER_TEMP/arboriza.tar" arboriza:ci
+      - id: artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.origem.outputs.digest == ''
+        with:
+          name: arboriza-production-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arboriza.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  integridade:
+    needs: imagem
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/integridade.yaml
+    with:
+      pacote: ${{ needs.imagem.outputs.pacote }}
+      digest: ${{ needs.imagem.outputs.digest }}
+      artefato: ${{ needs.imagem.outputs.artefato }}
+
+  publicar:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    needs: [verificar, imagem, integridade]
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    env:
+      PACOTE: ${{ needs.imagem.outputs.pacote }}
+      DIGEST: ${{ needs.imagem.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.imagem.outputs.digest == ''
+        with:
+          artifact-ids: ${{ needs.imagem.outputs.artefato }}
+          merge-multiple: true
+      - name: Publicar o manifesto no GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$GITHUB_REF_NAME"
+          if [[ -z $DIGEST ]]; then
+            docker load -i arboriza.tar
+            docker tag arboriza:ci "$PACOTE:$tag"
+            docker push "$PACOTE:$tag"
+          fi
+          publicado=$(docker buildx imagetools inspect "$PACOTE:$tag" --format '{{json .Manifest}}' | jq -er .digest)
+          if [[ -n $DIGEST ]]; then test "$publicado" = "$DIGEST"; fi
+          printf '`%s:%s` → `%s@%s`\n' "$PACOTE" "$tag" "$PACOTE" "$publicado" >> "$GITHUB_STEP_SUMMARY"
