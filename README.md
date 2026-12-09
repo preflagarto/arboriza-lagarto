@@ -91,7 +91,7 @@ O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchid
 
 ### Usar a imagem hospedada no GitHub
 
-O workflow **Imagem do Arboriza** testa o alvo `production` do Dockerfile em pull requests para `main`. Após a integração em `main`, publica a imagem Linux amd64 em `ghcr.io/preflagarto/arboriza-lagarto:sha-<commit>`. Uma tag Git no formato `v1.2.3` promove a imagem daquele commit, já publicada em `main`, ao mesmo número de versão no registro. O resumo do job **publicar** fornece a referência por digest para a implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
+O workflow **ci/build** constrói o alvo `production` do Dockerfile em pull requests para `main` e chama **ci/integridade** para testar a imagem com PostgreSQL e Redis. A publicação depende da aprovação da suíte de código e do teste de integridade. Após a integração em `main`, publica a imagem Linux amd64 em `ghcr.io/preflagarto/arboriza-lagarto:sha-<commit>`. Uma tag Git no formato `v1.2.3` promove a imagem daquele commit, já publicada em `main`, ao mesmo número de versão no registro. O resumo do job **publicar** fornece a referência por digest para a implantação. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
 
 No host de produção, com as variáveis da seção anterior configuradas, defina `ARBORIZA_IMAGE` com a referência completa copiada do resumo. Para pacote privado, autentique o Docker em `ghcr.io` com uma credencial de leitura do pacote. Execute na raiz do checkout correspondente à imagem.
 
