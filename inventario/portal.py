@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -6,10 +8,12 @@ from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import (
     require_http_methods,
     require_safe,
 )
+from django.views.decorators.vary import vary_on_headers
 
 from legado.formato import FIELDS
 from participacao.models import StatusDenuncia
@@ -23,9 +27,8 @@ from .forms import FiltrosCatalogo, filtros_visuais
 from .models import Arvore, Estado, Intervencao
 from .selectors import (
     arvores_publicas,
-    especies_predominantes,
     historico_arvore,
-    indicadores_arvores,
+    painel_transparencia,
     pontos_do_mapa,
 )
 from .services import contar_visita
@@ -102,15 +105,34 @@ def arvore_publica(request, uuid):
     )
 
 
+@vary_on_headers("HX-Target", "HX-History-Restore-Request")
 @require_safe
 def transparencia(request):
+    hoje = timezone.localdate()
+    periodos = {
+        "ano": hoje.replace(month=1, day=1),
+        "90d": hoje - timedelta(days=89),
+        "historico": None,
+    }
+    periodo = request.GET.get("periodo", "historico")
+    if periodo not in periodos:
+        periodo = "historico"
+    inicio = periodos[periodo]
+    parcial = (
+        request.headers.get("HX-Target") == "painel-transparencia"
+        and request.headers.get("HX-History-Restore-Request") != "true"
+    )
     return render(
         request,
-        "portal/indicadores.html",
+        "portal/transparencia/painel.html"
+        if parcial
+        else "portal/transparencia/index.html",
         {
-            "arvores": indicadores_arvores(),
-            "especies": especies_predominantes(),
-            "resolucao": resolucao_publica(),
+            **painel_transparencia(inicio, hoje),
+            "periodo": periodo,
+            "hoje": hoje,
+            "inicio": inicio,
+            "resolucao": resolucao_publica(inicio),
         },
     )
 

@@ -1,0 +1,67 @@
+{% load l10n %}
+<div id="painel-transparencia">
+  <section class="tp-abertura">
+    <div class="portal-container">
+      <h1 class="hero-title">Transparência ambiental de Lagarto</h1>
+      <p>Consulte as árvores cadastradas, a condição fitossanitária e as intervenções registradas pela SEMDU.</p>
+      <div class="tp-linha">
+        <nav aria-label="Período dos indicadores" class="tp-periodos" hx-boost="true" hx-target="#painel-transparencia" hx-swap="outerHTML show:none" hx-sync="this:replace">
+          <a id="periodo-ano" href="?periodo=ano"{% if periodo == 'ano' %} aria-current="true"{% endif %}>Ano {{ hoje|date:"Y" }}</a>
+          <a id="periodo-90d" href="?periodo=90d"{% if periodo == '90d' %} aria-current="true"{% endif %}>Últimos 90 dias</a>
+          <a id="periodo-historico" href="?periodo=historico"{% if periodo == 'historico' %} aria-current="true"{% endif %}>Série histórica</a>
+        </nav>
+        <span class="mono-text" role="status">{% if inicio %}{{ inicio|date:"d/m/Y" }} – {% else %}Registros até {% endif %}{{ hoje|date:"d/m/Y" }}</span>
+      </div>
+      <div class="metrics-grid">
+        {% include 'portal/transparencia/metrica.html' with titulo='Árvores catalogadas' valor=total nota='Exemplares cadastrados' %}
+        {% widthratio nativas classificadas 100 as pct_nativas %}
+        {% include 'portal/transparencia/metrica.html' with titulo='Exemplares nativos' valor=pct_nativas unidade='%' nota='Entre exemplares com origem conhecida' sem_base=classificadas|yesno:"nao,sim" %}
+        {% widthratio saudaveis total 100 as pct_saude %}
+        {% include 'portal/transparencia/metrica.html' with titulo='Índice fitossanitário' valor=pct_saude unidade='%' nota='Exemplares em estado saudável' sem_base=total|yesno:"nao,sim" %}
+        {% include 'portal/transparencia/metrica.html' with titulo='Espécies inventariadas' valor=total_especies nota='Espécies distintas no período' %}
+      </div>
+    </div>
+  </section>
+  <div class="portal-container tp-conteudo">
+    <div class="tp-grade">
+      <section class="tp-card">
+        <h2>Cobertura arbórea por bairro</h2>
+        <p>{{ bairros|length }} bairro{{ bairros|length|pluralize }} com árvores cadastradas. A proporção de nativas considera os exemplares com origem conhecida.</p>
+        {% for bairro in bairros|slice:":5" %}{% include 'portal/transparencia/bairro.html' %}{% empty %}<p>Nenhuma árvore cadastrada no período.</p>{% endfor %}
+        {% if bairros|length > 5 %}
+          <details x-data="{ aberto: false }" @toggle="aberto = $el.open">
+            <summary><span x-text="aberto ? 'Recolher bairros' : 'Ver todos os bairros'">Ver todos os bairros</span></summary>
+            {% for bairro in bairros|slice:"5:" %}{% include 'portal/transparencia/bairro.html' %}{% endfor %}
+          </details>
+        {% endif %}
+      </section>
+      <div class="grid gap-4">
+        <section class="tp-card">
+          <h2>Condição fitossanitária</h2>
+          <div class="tp-saude">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="tp-trilho" cx="60" cy="60" r="46"/>
+              {% for e in estados %}{% if e.total %}<circle class="tp-{{ e.valor }}" cx="60" cy="60" r="46" pathLength="100" stroke-dasharray="{{ e.percentual|unlocalize }} 100" stroke-dashoffset="{{ e.deslocamento|unlocalize }}" transform="rotate(-90 60 60)"/>{% endif %}{% endfor %}
+              <text x="60" y="65" text-anchor="middle">{% if total %}{{ pct_saude }}%{% else %}—{% endif %}</text>
+            </svg>
+            <ul>{% for e in estados %}<li><span><i class="tp-{{ e.valor }}"></i>{{ e.nome }}</span><strong>{{ e.total }}</strong></li>{% endfor %}</ul>
+          </div>
+        </section>
+        <section class="tp-card tp-atendimento">
+          <h2>Taxa de resolução de denúncias</h2>
+          <strong>{{ resolucao.percentual }}%</strong>
+          <progress max="100" value="{{ resolucao.percentual|unlocalize }}" aria-label="Percentual de denúncias concluídas"></progress>
+          <p>{{ resolucao.concluidas }} concluídas de {{ resolucao.total }} recebidas no período.</p>
+        </section>
+      </div>
+    </div>
+    <section class="tp-card">
+      <div class="tp-linha"><div><h2>Ações públicas de manejo</h2><p>Até dez intervenções mais recentes no período.</p></div><a class="btn btn--secondary" href="{% url 'mapa' %}">Ver pontos no mapa</a></div>
+      {% if acoes %}<div class="tp-tabela" tabindex="0" role="region" aria-label="Intervenções registradas"><table>
+        <thead><tr><th>Data</th><th>Ação executada</th><th>Bairro</th><th>Árvore</th><th>Estado após a ação</th></tr></thead>
+        <tbody>{% for acao in acoes %}<tr><td>{{ acao.data_intervencao|date:"d/m/Y" }}</td><td>{{ acao.get_tipo_acao_display }}</td><td>{{ acao.arvore.bairro.nome }}</td><td><a href="{% url 'arvore-publica' acao.arvore.uuid %}">{{ acao.arvore.codigo_identificador }}</a></td><td>{{ acao.get_estado_resultante_display }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p>Nenhuma intervenção registrada no período.</p>{% endif %}
+    </section>
+    <details class="tp-card"><summary>Espécies predominantes</summary><ol>{% for e in especies %}<li>{{ e.especie__nome_popular }} · <em>{{ e.especie__nome_cientifico }}</em> · {{ e.total }}</li>{% empty %}<li>Nenhuma espécie inventariada no período.</li>{% endfor %}</ol></details>
+  </div>
+</div>

@@ -61,12 +61,15 @@ def comentarios_publicos(arvore_uuid: UUID) -> QuerySet[Comentario]:
     )
 
 
-def resolucao_publica() -> dict:
+def resolucao_publica(inicio: date | None = None) -> dict:
     from django.db.models import Q
 
     from .models import StatusDenuncia
 
-    dados = Denuncia.objects.aggregate(
+    denuncias = Denuncia.objects.all()
+    if inicio:
+        denuncias = denuncias.filter(criado_em__date__gte=inicio)
+    dados = denuncias.aggregate(
         total=Count("pk"),
         concluidas=Count("pk", filter=Q(status=StatusDenuncia.CONCLUIDA)),
     )

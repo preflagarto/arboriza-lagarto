@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404
 from django.utils.decorators import method_decorator
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import ListView
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
@@ -24,6 +25,9 @@ from .services import gravar_arvore, registrar_intervencao
 
 
 @method_decorator(login_not_required, name="dispatch")
+@method_decorator(
+    vary_on_headers("HX-Target", "HX-History-Restore-Request"), name="dispatch"
+)
 class CatalogoPublico(ListView):
     """A consulta ao inventário municipal é pública (RN01)."""
 
@@ -43,8 +47,14 @@ class CatalogoPublico(ListView):
             self.request.GET.get(campo)
             for campo in ("busca", "bairro", "especie", "estado", "nativas")
         )
-        context["resumo"] = resumo_portal()
-        context["resolucao"] = resolucao_publica()
+        if (
+            self.request.headers.get("HX-Target") == "resultados"
+            and self.request.headers.get("HX-History-Restore-Request") != "true"
+        ):
+            self.template_name = "inventario/catalogo_resultados.html"
+        else:
+            context["resumo"] = resumo_portal()
+            context["resolucao"] = resolucao_publica()
         return super().render_to_response(
             context, status=400 if self.filtros.errors else 200, **kwargs
         )

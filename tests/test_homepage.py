@@ -149,3 +149,47 @@ def test_mapa_publico_filtra_nativas_e_identifica_o_exemplar(client):
     assert list(
         client.get(reverse("catalogo-publico"), filtros).context["arvores"]
     ) == [nativa]
+
+
+def test_busca_parcial_pagina_e_restauracao_do_catalogo(client):
+    ArvoreFactory.create_batch(51)
+    url = reverse("catalogo-publico")
+    headers = {"HX-Target": "resultados"}
+    parcial = client.get(url, {"page": 2}, headers=headers)
+    assert parcial.status_code == 200
+    assert len(parcial.context["arvores"]) == 1
+    assert "Página 2 de 2" in parcial.content.decode()
+    assert "resumo" not in parcial.context
+    assert b"<html" not in parcial.content
+
+    invalida = client.get(url, {"bairro": "x"}, headers=headers)
+    assert invalida.status_code == 400
+    assert "Parâmetros de filtro inválidos" in invalida.content.decode()
+
+    headers["HX-History-Restore-Request"] = "true"
+    pagina = client.get(url, headers=headers).content.decode()
+    assert pagina.index('role="search"') < pagina.index('id="resultados"')
+    assert pagina.index('id="resultados"') < pagina.index("Panorama municipal")
+
+
+def test_transparencia_recorte_parcial_e_historico(client):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from inventario.models import Arvore
+
+    antiga, recente = ArvoreFactory.create_batch(2)
+    Arvore.objects.filter(pk=antiga.pk).update(
+        criado_em=timezone.now() - timedelta(days=100)
+    )
+    url = reverse("transparencia")
+    headers = {"HX-Target": "painel-transparencia"}
+    parcial = client.get(url, {"periodo": "90d"}, headers=headers)
+    assert parcial.status_code == 200
+    assert b"<html" not in parcial.content
+    assert parcial.context["total"] == 1
+    assert parcial.context["bairros"][0]["bairro__nome"] == recente.bairro.nome
+    pagina = client.get(url, headers={**headers, "HX-History-Restore-Request": "true"})
+    assert b"<html" in pagina.content
+    assert pagina.context["total"] == 2

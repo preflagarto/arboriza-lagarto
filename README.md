@@ -279,3 +279,5 @@ uv run pytest -n auto
 Para validar a configuração de implantação, disponibilize as variáveis obrigatórias de produção e execute `uv run python manage.py check --deploy --settings=config.settings.production`.
 
 O escopo funcional, a modelagem e as próximas entregas estão nos documentos do projeto. [Requisitos](requisitos.md) · [Modelagem de dados](modelagem.md) · [Plano de migração](plan.md) · [Diretrizes de desenvolvimento](AGENT.md)
+
+O catálogo público usa HTMX e Alpine.js locais e utilitários do Tailwind com as cores do portal. Os arquivos compilados acompanham o repositório e são distribuídos pelo `collectstatic`. Após alterar as classes nos templates do catálogo, as dependências de interface ou a folha `inventario/ui/catalogo.css`, execute `npm ci` e `npm run build` e inclua os estáticos atualizados na alteração.

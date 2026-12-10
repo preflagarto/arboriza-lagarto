@@ -1,0 +1,4 @@
+<div class="tp-bairro">
+  <div class="tp-linha"><strong>{{ bairro.bairro__nome }}</strong><span>{{ bairro.total }} árvore{{ bairro.total|pluralize }} · {% if bairro.classificadas %}{% widthratio bairro.nativas bairro.classificadas 100 %}% nativas{% else %}Origem desconhecida{% endif %}</span></div>
+  <progress max="{{ bairros.0.total }}" value="{{ bairro.total }}" aria-label="Árvores cadastradas em {{ bairro.bairro__nome }}"></progress>
+</div>

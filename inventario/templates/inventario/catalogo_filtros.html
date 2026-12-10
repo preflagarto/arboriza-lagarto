@@ -1,0 +1,30 @@
+<form method="get" action="{% url 'catalogo-publico' %}" role="search" aria-label="Filtrar catálogo de árvores"
+      hx-get="{% url 'catalogo-publico' %}" hx-target="#resultados" hx-swap="outerHTML" hx-push-url="true"
+      class="catalogo-busca grid gap-3">
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="filter-field grow">
+      <label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>
+      {{ filtros.busca }}
+    </div>
+    <button type="submit" class="btn btn--primary">Buscar</button>
+  </div>
+  <details x-data x-init="if (window.matchMedia('(min-width: 48rem)').matches) $el.open = true"
+           {% if filtros.bairro.value or filtros.especie.value or filtros.estado.value or filtros.nativas.value %}open{% endif %}>
+    <summary class="cursor-pointer text-folha">Filtros</summary>
+    <div class="grid gap-3 pt-3 md:grid-cols-3">
+      <div class="filter-field">
+        <label for="{{ filtros.bairro.id_for_label }}">Bairro</label>
+        {{ filtros.bairro }}
+      </div>
+      <div class="filter-field">
+        <label for="{{ filtros.especie.id_for_label }}">Espécie</label>
+        {{ filtros.especie }}
+      </div>
+      <div class="filter-field">
+        <label for="{{ filtros.estado.id_for_label }}">Estado fitossanitário</label>
+        {{ filtros.estado }}
+      </div>
+      {% if filtros.nativas.value %}<label>{{ filtros.nativas }} Somente espécies nativas</label>{% endif %}
+    </div>
+  </details>
+</form>

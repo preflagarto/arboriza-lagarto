@@ -1,0 +1,90 @@
+<section id="resultados" aria-labelledby="titulo-resultados">
+  <div class="collection-header">
+    <h2 id="titulo-resultados" class="section-header__title">Árvores cadastradas <span class="count-chip">{{ page_obj.paginator.count }}</span></h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <a class="btn btn--secondary" href="{% url 'mapa' %}{% querystring page=None %}">Ver no mapa</a>
+      {% if filtros_ativos %}<a href="{% url 'catalogo-publico' %}" class="card-link">Limpar pesquisa</a>{% endif %}
+      {% if user.is_staff %}
+        <div class="staff-exports">
+          <span>Exportar seleção:</span>
+          <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}" class="btn btn--secondary btn--sm">CSV</a>
+          <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}" class="btn btn--secondary btn--sm">PDF</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% if filtros.errors %}
+    <div class="empty-state">
+      <h3>Parâmetros de filtro inválidos</h3>
+      {{ filtros.errors }}
+      <p>Revise os critérios selecionados ou limpe a busca para visualizar todo o catálogo.</p>
+      <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
+    </div>
+  {% elif arvores %}
+    <div class="tree-grid">
+      {% for arvore in arvores %}
+        <article class="tree-card">
+          <div class="tree-card__media{% if not arvore.fotos_publicas %} tree-card__media--sem-foto{% endif %}">
+            {% if arvore.fotos_publicas %}
+              {% for foto in arvore.fotos_publicas|slice:":1" %}
+                <img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">
+              {% endfor %}
+            {% else %}
+              <div class="tree-card__placeholder" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
+                <span>Sem foto</span>
+              </div>
+            {% endif %}
+            <span class="tree-card__code">{{ arvore.codigo_identificador }}</span>
+          </div>
+
+          <div class="tree-card__body">
+            <h3 class="tree-card__title">{{ arvore.especie.nome_popular }}</h3>
+            <p class="tree-card__scientific">{{ arvore.especie.nome_cientifico }}</p>
+            <p class="tree-card__address">{{ arvore.endereco_referencia }}</p>
+            <div class="tree-card__meta">
+              <span class="tree-card__bairro">{{ arvore.bairro.nome }}</span>
+              <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">
+                {{ arvore.get_estado_fitossanitario_display }}
+              </span>
+            </div>
+          </div>
+
+          <footer class="tree-card__footer">
+            <a href="{% url 'arvore-publica' arvore.uuid %}" class="card-link">Ver ficha ↗</a>
+            <a href="{% url 'mapa' %}?busca={{ arvore.codigo_identificador|urlencode }}" class="card-link">Ver no mapa</a>
+            {% if user.is_staff %}
+              <a href="{% url 'editar-arvore' arvore.uuid %}" class="card-link">Editar</a>
+            {% endif %}
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav aria-label="Páginas do catálogo" class="pagination" hx-boost="true" hx-target="#resultados" hx-swap="outerHTML show:top">
+        {% if page_obj.has_previous %}
+          <a href="{% querystring view.request.GET page=page_obj.previous_page_number %}" class="btn btn--secondary btn--sm">← Anterior</a>
+        {% endif %}
+        <span class="mono-text">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="{% querystring view.request.GET page=page_obj.next_page_number %}" class="btn btn--secondary btn--sm">Próxima →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif filtros_ativos %}
+    <div class="empty-state">
+      <h3>Nenhuma árvore encontrada</h3>
+      <p>Tente outro código identificador, nome popular, científico, bairro ou estado fitossanitário.</p>
+      <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>Nenhuma árvore cadastrada.</h3>
+      <p>As árvores cadastradas pela equipe da SEMDU aparecerão aqui e no mapa.</p>
+      {% if user.is_staff %}
+        <a href="{% url 'nova-arvore' %}" class="btn btn--primary">+ Cadastrar primeira árvore</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>

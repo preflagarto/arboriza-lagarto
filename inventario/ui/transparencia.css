@@ -1,0 +1,51 @@
+@layer utilities;
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../templates/portal/transparencia";
+@theme { --spacing: .25rem; }
+
+.tp-abertura {
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+#painel-transparencia p { color: var(--on-surface-variant); }
+.tp-abertura .metric-card { display: grid; gap: .7rem; align-content: start; }
+.tp-abertura .metric-card__label { font-size: .95rem; margin: 0; }
+.tp-abertura .metric-card__value { color: var(--primary); }
+.tp-linha { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.tp-periodos { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border-radius: var(--radius-lg); background: var(--surface-highest); }
+.tp-periodos a { padding: .65rem .85rem; color: var(--on-surface); border-radius: var(--radius-md); font-weight: 600; text-decoration: none; }
+.tp-periodos a[aria-current] { background: var(--primary); color: var(--on-primary); }
+.tp-periodos a:hover { text-decoration: underline; }
+
+.tp-conteudo { display: grid; gap: 1.25rem; padding-block: 2rem; }
+.tp-grade { display: grid; gap: 1rem; }
+.tp-card { min-width: 0; padding: clamp(1rem, 2.3vw, 1.75rem); border: 1px solid var(--outline-variant); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.tp-card h2 { margin: 0; font-size: 1.3rem; }
+.tp-card p { margin: .6rem 0; }
+.tp-card summary { cursor: pointer; color: var(--primary); font-weight: 650; }
+.tp-bairro { border-top: 1px solid var(--surface-highest); padding-block: .9rem; }
+.tp-bairro span { color: var(--on-surface-variant); font-size: .875rem; }
+.tp-card progress { width: 100%; accent-color: var(--primary); height: .7rem; }
+
+.tp-saude { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .8rem; }
+.tp-saude svg { width: 7rem; }
+.tp-saude circle { fill: none; stroke-width: 13; stroke: var(--segmento, var(--surface-highest)); }
+.tp-saude text { font: bold 1rem var(--font-display); fill: var(--on-surface); }
+.tp-saude ul { list-style: none; padding: 0; margin: 0; flex: 1 1 10rem; }
+.tp-saude li { display: flex; justify-content: space-between; gap: .5rem; padding-block: .2rem; }
+.tp-saude i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .55rem; background: var(--segmento); }
+.tp-SAUDAVEL { --segmento: var(--primary); }
+.tp-EM_TRATAMENTO { --segmento: var(--warning-pin); }
+.tp-RISCO_DE_QUEDA { --segmento: var(--error); }
+.tp-SUPRIMIDA { --segmento: var(--muted-text); }
+.tp-atendimento { background: var(--surface-low); }
+.tp-atendimento strong { display: block; margin-top: .75rem; font-size: 1.75rem; color: var(--primary); }
+.tp-tabela { overflow-x: auto; margin-top: 1rem; }
+.tp-tabela table { width: 100%; border-collapse: collapse; text-align: left; }
+.tp-tabela th, .tp-tabela td { padding: .75rem; border-bottom: 1px solid var(--outline-variant); }
+.tp-tabela th { background: var(--surface-low); }
+@media (min-width: 60rem) {
+  .tp-grade { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
+}

@@ -1,0 +1,10 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block titulo %}Transparência ambiental · Arboriza Lagarto{% endblock %}
+{% block main_class %}portal-main portal-main--full{% endblock %}
+{% block recursos %}
+  <link rel="stylesheet" href="{% static 'portal/transparencia.css' %}">
+  <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+{% endblock %}
+{% block conteudo %}{% include 'portal/transparencia/painel.html' %}{% endblock %}

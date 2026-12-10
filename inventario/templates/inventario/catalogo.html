@@ -1,33 +1,32 @@
 {% extends 'portal/base.html' %}
-{% load l10n %}
-
+{% load static l10n %}
+{% block recursos %}
+  <link rel="stylesheet" href="{% static 'portal/catalogo.css' %}">
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"400","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
+  <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+{% endblock %}
 {% block titulo %}Arboriza — Catálogo Público de Árvores de Lagarto{% endblock %}
 {% block main_class %}portal-main portal-main--full{% endblock %}
 
 {% block conteudo %}
-  <!-- Hero & Indicadores Principais -->
-  <section class="hero-section">
-    <div class="portal-container">
-      <div class="hero-layout">
-        <div>
-          <div class="eyebrow">Inventário Municipal • SEMDU Lagarto</div>
-          <h1 class="hero-title">Catálogo público das árvores de Lagarto</h1>
-          <p class="hero-lead">
-            Acompanhe o mapeamento georreferenciado, a saúde fitossanitária e a preservação das espécies nativas em praças, avenidas e bairros do município.
-          </p>
-        </div>
-        <div class="hero-actions">
-          <a href="{% url 'mapa' %}{% querystring page=None %}" class="btn btn--primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-6"/><path d="M9 16h6l-3-5 2.5-1L12 5 9.5 10 12 11z"/><circle cx="12" cy="12" r="10"/></svg>
-            <span>Explorar mapa arbóreo</span>
-          </a>
-          <a href="{% url 'transparencia' %}" class="btn btn--secondary">Ver indicadores</a>
-          {% if user.is_staff %}
-            <a href="{% url 'nova-arvore' %}" class="btn btn--secondary">+ Nova árvore</a>
-          {% endif %}
-        </div>
+  <section id="catalogo-arvores" class="catalogo-abertura" hx-history="false">
+    <div class="portal-container catalogo-abertura__grade">
+      <div class="catalogo-abertura__titulo">
+        <h1 class="hero-title">Catálogo público das árvores de Lagarto</h1>
+        <p>Encontre uma árvore da sua rua e consulte sua espécie, localização e estado de saúde.</p>
+        {% if user.is_staff %}<a href="{% url 'nova-arvore' %}" class="btn btn--secondary">+ Nova árvore</a>{% endif %}
       </div>
-
+      {% include 'inventario/catalogo_filtros.html' %}
+    </div>
+  </section>
+  <div class="portal-container catalogo-colecao">
+    {% include 'inventario/catalogo_resultados.html' %}
+  </div>
+  <!-- Espécies Predominantes e Transparência por Bairro -->
+  <section id="transparencia" class="section-block catalogo-panorama">
+    <div class="portal-container">
+      <h2 class="section-header__title">Panorama municipal</h2>
       <div class="metrics-grid" aria-label="Resumo dos registros públicos">
         <article class="metric-card">
           <div class="metric-card__header">
@@ -73,139 +72,7 @@
           </div>
         </article>
       </div>
-    </div>
-  </section>
 
-  <!-- Catálogo de Árvores Cadastradas -->
-  <section id="catalogo-arvores" class="surface-section">
-    <div class="portal-container">
-      <div class="collection-header">
-        <div>
-          <div class="eyebrow">Coleção Botânica</div>
-          <h2 class="section-header__title">
-            Árvores cadastradas
-            <span class="count-chip">{{ page_obj.paginator.count }}</span>
-          </h2>
-          <p class="section-header__subtitle">
-            Exemplares georreferenciados nas vias públicas, praças e áreas verdes de Lagarto.
-          </p>
-        </div>
-
-        {% if user.is_staff %}
-          <div class="staff-exports">
-            <span>Exportar seleção:</span>
-            <a href="{% url 'exportar-arvores' %}{% querystring formato='csv' page=None %}" class="btn btn--secondary btn--sm">CSV</a>
-            <a href="{% url 'exportar-arvores' %}{% querystring formato='pdf' page=None %}" class="btn btn--secondary btn--sm">PDF</a>
-          </div>
-        {% endif %}
-      </div>
-
-      <form class="filter-form" method="get" action="{% url 'catalogo-publico' %}" role="search" aria-label="Filtrar catálogo de árvores">
-        {% if filtros.nativas.value %}<label>{{ filtros.nativas }} Somente espécies nativas</label>{% endif %}
-        <div class="filter-field">
-          <label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>
-          {{ filtros.busca }}
-        </div>
-        <div class="filter-field">
-          <label for="{{ filtros.bairro.id_for_label }}">Bairro</label>
-          {{ filtros.bairro }}
-        </div>
-        <div class="filter-field">
-          <label for="{{ filtros.especie.id_for_label }}">Espécie</label>
-          {{ filtros.especie }}
-        </div>
-        <div class="filter-field">
-          <label for="{{ filtros.estado.id_for_label }}">Estado fitossanitário</label>
-          {{ filtros.estado }}
-        </div>
-        <div class="filter-form__actions">
-          <button type="submit" class="btn btn--primary">Filtrar</button>
-          {% if filtros_ativos %}
-            <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar</a>
-          {% endif %}
-        </div>
-      </form>
-
-      {% if filtros.errors %}
-        <div class="empty-state">
-          <h3>Parâmetros de filtro inválidos</h3>
-          {{ filtros.errors }}
-          <p>Revise os critérios selecionados ou limpe a busca para visualizar todo o catálogo.</p>
-          <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
-        </div>
-      {% elif arvores %}
-        <div class="tree-grid">
-          {% for arvore in arvores %}
-            <article class="tree-card">
-              <div class="tree-card__media">
-                {% if arvore.fotos_publicas %}
-                  {% for foto in arvore.fotos_publicas|slice:":1" %}
-                    <img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">
-                  {% endfor %}
-                {% else %}
-                  <div class="tree-card__placeholder" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
-                    <span>FOTO DA ÁRVORE</span>
-                  </div>
-                {% endif %}
-                <span class="tree-card__code">{{ arvore.codigo_identificador }}</span>
-              </div>
-
-              <div class="tree-card__body">
-                <div class="tree-card__meta">
-                  <span class="tree-card__bairro">{{ arvore.bairro.nome }}</span>
-                  <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">
-                    {{ arvore.get_estado_fitossanitario_display }}
-                  </span>
-                </div>
-                <h3 class="tree-card__title">{{ arvore.especie.nome_popular }}</h3>
-                <p class="tree-card__scientific">{{ arvore.especie.nome_cientifico }}</p>
-                <p class="tree-card__address">{{ arvore.endereco_referencia }}</p>
-              </div>
-
-              <footer class="tree-card__footer">
-                <a href="{% url 'arvore-publica' arvore.uuid %}" class="card-link">Ver ficha ↗</a>
-                <a href="{% url 'mapa' %}?busca={{ arvore.codigo_identificador|urlencode }}" class="card-link">Ver no mapa</a>
-                {% if user.is_staff %}
-                  <a href="{% url 'editar-arvore' arvore.uuid %}" class="card-link">Editar</a>
-                {% endif %}
-              </footer>
-            </article>
-          {% endfor %}
-        </div>
-
-        {% if is_paginated %}
-          <nav aria-label="Páginas do catálogo" class="pagination">
-            {% if page_obj.has_previous %}
-              <a href="{% querystring view.request.GET page=page_obj.previous_page_number %}" class="btn btn--secondary btn--sm">← Anterior</a>
-            {% endif %}
-            <span class="mono-text">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-              <a href="{% querystring view.request.GET page=page_obj.next_page_number %}" class="btn btn--secondary btn--sm">Próxima →</a>
-            {% endif %}
-          </nav>
-        {% endif %}
-      {% elif filtros_ativos %}
-        <div class="empty-state">
-          <h3>Nenhuma árvore encontrada</h3>
-          <p>Tente outro código identificador, nome popular, científico, bairro ou estado fitossanitário.</p>
-          <a href="{% url 'catalogo-publico' %}" class="btn btn--secondary">Limpar pesquisa</a>
-        </div>
-      {% else %}
-        <div class="empty-state">
-          <h3>Nenhuma árvore cadastrada.</h3>
-          <p>Seu inventário começa aqui. Os exemplares cadastrados pela equipe técnica ficarão disponíveis no catálogo público e no mapa.</p>
-          {% if user.is_staff %}
-            <a href="{% url 'nova-arvore' %}" class="btn btn--primary">+ Cadastrar primeira árvore</a>
-          {% endif %}
-        </div>
-      {% endif %}
-    </div>
-  </section>
-
-  <!-- Espécies Predominantes e Transparência por Bairro -->
-  <section id="transparencia" class="section-block">
-    <div class="portal-container">
       {% if resumo.especies_destaque %}
         <div class="species-strip">
           <div class="collection-header">

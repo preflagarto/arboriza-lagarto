@@ -1,0 +1,5 @@
+<article class="metric-card">
+  <h2 class="metric-card__label">{{ titulo }}</h2>
+  <strong class="metric-card__value">{% if sem_base == 'sim' %}—{% else %}{{ valor }}{{ unidade }}{% endif %}</strong>
+  <span class="metric-card__note">{{ nota }}</span>
+</article>

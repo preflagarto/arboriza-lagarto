@@ -1,0 +1,123 @@
+@layer utilities;
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../templates/inventario/catalogo*.html";
+
+@theme {
+  --spacing: 0.25rem;
+  --breakpoint-md: 48rem;
+  --color-folha: var(--primary);
+  --color-papel: var(--surface);
+}
+
+.catalogo-abertura {
+  padding-block: clamp(1.5rem, 4vw, 3.25rem);
+  color: var(--on-primary);
+  background: linear-gradient(115deg, var(--primary), var(--primary-container));
+  border-bottom: 5px solid var(--secondary-container);
+}
+
+.catalogo-abertura__grade {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 4rem);
+}
+
+.catalogo-abertura .hero-title {
+  max-width: 17ch;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.catalogo-abertura__titulo p {
+  max-width: 44ch;
+  margin: .85rem 0 0;
+  line-height: 1.55;
+}
+
+.catalogo-abertura__titulo .btn {
+  margin-top: 1rem;
+}
+
+.catalogo-busca {
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  background: var(--background);
+  color: var(--on-surface);
+  border-radius: var(--radius-xl);
+}
+
+.catalogo-busca .filter-field {
+  min-width: 0;
+}
+
+.catalogo-busca .filter-field label {
+  font-size: .875rem;
+}
+
+.catalogo-busca :is(input, select, button) {
+  min-height: 44px;
+}
+
+.catalogo-busca details {
+  padding-top: .75rem;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.catalogo-busca summary {
+  padding-block: .3rem;
+  font-weight: 600;
+}
+
+.catalogo-colecao {
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+#resultados .tree-card__media--sem-foto {
+  height: 3rem;
+  background: var(--surface-low);
+}
+
+.tree-card__media--sem-foto .tree-card__placeholder {
+  justify-content: flex-end;
+  flex-direction: row;
+  padding-right: .85rem;
+  background: transparent;
+  color: var(--muted-text);
+}
+
+.tree-card__media--sem-foto svg {
+  display: none;
+}
+
+#resultados .tree-card__title {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+#resultados .tree-card__meta {
+  margin-top: auto;
+  padding-top: .75rem;
+  flex-wrap: wrap;
+}
+
+#resultados .tree-card__footer {
+  flex-wrap: wrap;
+}
+
+.catalogo-panorama {
+  background: var(--surface);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.catalogo-panorama .metrics-grid {
+  margin: 1rem 0 2.5rem;
+}
+
+@media (min-width: 56rem) {
+  .catalogo-abertura__grade {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  }
+}

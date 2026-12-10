@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Any
 from uuid import UUID
 
@@ -155,4 +156,58 @@ def resumo_portal() -> dict[str, Any]:
         else 0,
         "bairros": bairros,
         "especies_destaque": especies_destaque,
+    }
+
+
+def painel_transparencia(inicio: date | None, hoje: date) -> dict:
+    arvores = Arvore.objects.all()
+    acoes = Intervencao.objects.filter(data_intervencao__lte=hoje)
+    if inicio:
+        arvores = arvores.filter(criado_em__date__gte=inicio)
+        acoes = acoes.filter(data_intervencao__gte=inicio)
+
+    contagens = {
+        linha["estado_fitossanitario"]: linha["total"]
+        for linha in arvores.values("estado_fitossanitario").annotate(total=Count("pk"))
+    }
+    total = sum(contagens.values())
+    origens = {
+        "nativas": Count("pk", filter=Q(especie__nativa=True)),
+        "classificadas": Count("pk", filter=Q(especie__nativa__isnull=False)),
+    }
+    bairros = list(
+        arvores.values("bairro__nome")
+        .annotate(total=Count("pk"), **origens)
+        .order_by("-total", "bairro__nome")
+    )
+    estados = []
+    acumulado = 0
+    for valor, nome in Estado.choices:
+        quantidade = contagens.get(valor, 0)
+        percentual = 100 * quantidade / total if total else 0
+        estados.append(
+            dict(
+                valor=valor,
+                nome=nome,
+                total=quantidade,
+                percentual=percentual,
+                deslocamento=-acumulado,
+            )
+        )
+        acumulado += percentual
+
+    return {
+        "total": total,
+        "bairros": bairros,
+        "estados": estados,
+        "saudaveis": contagens.get(Estado.SAUDAVEL, 0),
+        "nativas": sum(b["nativas"] for b in bairros),
+        "classificadas": sum(b["classificadas"] for b in bairros),
+        "total_especies": arvores.values("especie_id").distinct().count(),
+        "especies": arvores.values("especie__nome_popular", "especie__nome_cientifico")
+        .annotate(total=Count("pk"))
+        .order_by("-total", "especie__nome_cientifico")[:10],
+        "acoes": acoes.select_related("arvore__bairro")
+        .defer("parecer_tecnico")
+        .order_by("-data_intervencao", "-pk")[:10],
     }
