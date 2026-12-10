@@ -1,0 +1,105 @@
+name: ci/release
+
+on:
+  workflow_call:
+    inputs:
+      pacote:
+        required: true
+        type: string
+      digest:
+        required: true
+        type: string
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+  PACOTE: ${{ inputs.pacote }}
+  DIGEST: ${{ inputs.digest }}
+  ARQUIVO: arboriza-lagarto-${{ github.ref_name }}.tar.gz
+
+jobs:
+  rascunho:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: read
+      attestations: write
+      id-token: write
+    outputs:
+      aberto: ${{ steps.release.outputs.aberto }}
+    steps:
+      - id: release
+        name: Criar ou retomar o rascunho
+        run: |
+          if aberto=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            echo "aberto=$aberto" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "$TAG" --verify-tag --draft --title "$TAG" --generate-notes
+            echo "aberto=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Exportar a imagem aprovada por digest
+        if: steps.release.outputs.aberto == 'true'
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "$PACOTE@$DIGEST"
+          docker tag "$PACOTE@$DIGEST" "$PACOTE:$TAG"
+          docker save "$PACOTE:$TAG" | gzip -1n > "$ARQUIVO"
+          sha256sum "$ARQUIVO" > SHA256SUMS
+
+      - name: Atestar a proveniência do arquivo de imagem
+        if: steps.release.outputs.aberto == 'true'
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: ${{ env.ARQUIVO }}
+
+      - name: Anexar a imagem e o checksum
+        if: steps.release.outputs.aberto == 'true'
+        run: gh release upload "$TAG" "$ARQUIVO" SHA256SUMS --clobber
+
+  finalizar:
+    needs: rascunho
+    if: needs.rascunho.outputs.aberto == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - name: Verificar os anexos baixados do rascunho
+        run: |
+          gh release download "$TAG" --pattern "$ARQUIVO" --pattern SHA256SUMS
+          sha256sum "$ARQUIVO" | cmp - SHA256SUMS
+          gh attestation verify "$ARQUIVO" --repo "$GH_REPO" \
+            --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+            --signer-workflow "$GH_REPO/.github/workflows/release.yaml"
+
+      - name: Conferir o pull anônimo e a imagem do anexo
+        run: |
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          ref="$PACOTE:$TAG"
+          if ! docker pull "$ref"; then
+            echo "::error::Falha no download anônimo de $ref. Verifique o acesso público ao pacote no GHCR."
+            exit 1
+          fi
+          docker image inspect --format '{{json .RepoDigests}}' "$ref" |
+            jq -e --arg esperado "$PACOTE@$DIGEST" 'index($esperado) != null'
+          id_publico=$(docker image inspect --format '{{.Id}}' "$ref")
+          docker image rm "$ref"
+          docker load -i "$ARQUIVO"
+          test "$(docker image inspect --format '{{.Id}}' "$ref")" = "$id_publico"
+
+      - name: Acrescentar os comandos de pull e publicar a Release
+        run: |
+          gh release view "$TAG" --json body --jq .body > notas.md
+          {
+            printf '\n## Imagem Docker (Linux/AMD64)\n\n'
+            printf '```bash\n# Por versão\ndocker pull %s:%s\n' "$PACOTE" "$TAG"
+            printf '# Por digest imutável\ndocker pull %s@%s\n```\n' "$PACOTE" "$DIGEST"
+          } >> notas.md
+          gh release edit "$TAG" --notes-file notas.md --draft=false

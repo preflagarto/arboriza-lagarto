@@ -123,6 +123,8 @@ jobs:
     if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
     needs: [verificar, imagem, integridade]
     runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.manifesto.outputs.digest }}
     permissions:
       packages: write
     env:
@@ -134,7 +136,8 @@ jobs:
         with:
           artifact-ids: ${{ needs.imagem.outputs.artefato }}
           merge-multiple: true
-      - name: Publicar o manifesto no GitHub Container Registry
+      - id: manifesto
+        name: Publicar o manifesto no GitHub Container Registry
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -147,4 +150,17 @@ jobs:
           fi
           publicado=$(docker buildx imagetools inspect "$PACOTE:$tag" --format '{{json .Manifest}}' | jq -er .digest)
           if [[ -n $DIGEST ]]; then test "$publicado" = "$DIGEST"; fi
+          echo "digest=$publicado" >> "$GITHUB_OUTPUT"
           printf '`%s:%s` → `%s@%s`\n' "$PACOTE" "$tag" "$PACOTE" "$publicado" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    needs: [imagem, publicar]
+    permissions:
+      contents: write
+      packages: read
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/release.yaml
+    with:
+      pacote: ${{ needs.imagem.outputs.pacote }}
+      digest: ${{ needs.publicar.outputs.digest }}
