@@ -65,3 +65,5 @@ Adote separação estrita de responsabilidades inspirada no *HackSoftware Django
 - **NUNCA** adicione novas dependências externas no `pyproject.toml` sem verificar se o próprio Django ou a biblioteca padrão já resolvem o problema.
 - **NUNCA** realize um commit sem utilizar a padronização do gitmoji.
 - **NUNCA** faça commit ou merge sem autorização explícita do usuário para a operação.
+- Antes de criar um commit, confira o autor e o committer com `git var GIT_AUTHOR_IDENT` e `git var GIT_COMMITTER_IDENT`. Ambos devem usar o nome do usuário e um e-mail vinculado à conta dele no GitHub. Nunca atribua autoria, coautoria (`Co-authored-by`) ou o papel de committer ao Codex.
+- Para executar `git pull` com autenticação ou abrir um pull request, use exclusivamente a conta GitHub do usuário. Se o pull puder criar um commit de merge, confira também a identidade Git antes de executá-lo. Se a identidade necessária estiver ausente ou for a do Codex, interrompa a operação.
