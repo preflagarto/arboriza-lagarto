@@ -67,3 +67,12 @@ Adote separação estrita de responsabilidades inspirada no *HackSoftware Django
 - **NUNCA** faça commit ou merge sem autorização explícita do usuário para a operação.
 - Antes de criar um commit, confira o autor e o committer com `git var GIT_AUTHOR_IDENT` e `git var GIT_COMMITTER_IDENT`. Ambos devem usar o nome do usuário e um e-mail vinculado à conta dele no GitHub. Nunca atribua autoria, coautoria (`Co-authored-by`) ou o papel de committer ao Codex.
 - Para executar `git pull` com autenticação ou abrir um pull request, use exclusivamente a conta GitHub do usuário. Se o pull puder criar um commit de merge, confira também a identidade Git antes de executá-lo. Se a identidade necessária estiver ausente ou for a do Codex, interrompa a operação.
+
+## 8. Diretrizes de UI/UX e Integração com Stitch MCP
+
+Ao gerar ou sincronizar interfaces a partir do servidor MCP `stitch`:
+
+1. **Tokens antes de telas:** Extraia primeiro o design system (`get_project`, `list_design_systems`) e mapeie cores, tipografia e espaçamentos para variáveis CSS ou para o tema do Tailwind antes de gerar componentes.
+2. **Importação incremental (higiene de contexto):** Nunca busque múltiplas telas (`get_screen`) em uma única chamada. Importe e implemente uma tela ou fluxo por vez para preservar a janela de contexto.
+3. **Decomposição de componentes:** Não gere arquivos monolíticos com HTML/CSS bruto copiado do Stitch. Quebre cada tela em componentes pequenos e reutilizáveis (botões, cards, inputs, modais) seguindo a estrutura de pastas do projeto.
+4. **Separação entre visual e regra de negócio:** Trate o retorno do Stitch estritamente como camada de apresentação. Isole chamadas de API, gerenciamento de estado, autenticação e tratamento de erros em hooks, serviços ou controladores próprios da aplicação.
