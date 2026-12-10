@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideação — Card Compacto no Ponto do Mapa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7322ac84e7f6b418===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1B6B3A',
+        'warning': '#946200',
+        'light-primary': '#005127',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B6B3A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#48654E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CAEBCD',
+        'light-on-secondary-container': '#1B3622',
+        'light-tertiary': '#782C39',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#964350',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#181D18',
+        'light-surface': '#F7FAF3',
+        'light-surface-dim': '#D7DBD4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5ED',
+        'light-surface-container': '#EBEFE8',
+        'light-surface-container-high': '#E6E9E2',
+        'light-surface-container-highest': '#E0E4DD',
+        'light-on-surface': '#181D18',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#707A6F',
+        'light-outline-variant': '#BFC9BD',
+        'light-inverse-surface': '#2D322D',
+        'light-inverse-on-surface': '#EEF2EB',
+        'light-inverse-primary': '#8AD89C',
+        'dark-primary': '#8AD89C',
+        'dark-on-primary': '#003919',
+        'dark-primary-container': '#1B6B3A',
+        'dark-on-primary-container': '#9AE9AB',
+        'dark-secondary': '#AFCFB2',
+        'dark-on-secondary': '#1B3622',
+        'dark-secondary-container': '#314D37',
+        'dark-on-secondary-container': '#CAEBCD',
+        'dark-tertiary': '#FFB2BA',
+        'dark-on-tertiary': '#5C1625',
+        'dark-tertiary-container': '#964350',
+        'dark-on-tertiary-container': '#FFCACF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101410',
+        'dark-on-background': '#E0E4DD',
+        'dark-surface': '#101410',
+        'dark-surface-dim': '#101410',
+        'dark-surface-bright': '#363A36',
+        'dark-surface-container-lowest': '#0B0F0B',
+        'dark-surface-container-low': '#181D18',
+        'dark-surface-container': '#1C211C',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#313631',
+        'dark-on-surface': '#E0E4DD',
+        'dark-surface-variant': '#404940',
+        'dark-on-surface-variant': '#BFC9BD',
+        'dark-outline': '#899389',
+        'dark-outline-variant': '#404940',
+        'dark-inverse-surface': '#E0E4DD',
+        'dark-inverse-on-surface': '#2D322D',
+        'dark-inverse-primary': '#1C6C3B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-gutter-lg antialiased">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-start">
+
+    <!-- Opção 1: Ultra-compacto (Texto + Status) -->
+    
+
+    <!-- Opção 2: Com Miniatura Lateral -->
+    <div class="flex flex-col items-center gap-gutter-sm">
+      <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Modelo B • Com miniatura</span>
+
+      <article class="w-64 bg-light-surface-container-lowest border border-light-outline-variant/80 rounded-lg p-gutter-md shadow-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7YqmI2kjhrtnHVLogEkPpQ7LaFOXkMZRtQfkMj4_sTWlz7wDaL2D5LgiNMyrHpT9yJ4OGFmZj278hiwo374wdgi5NCZfa7_l6BXh1gbFcZw8NNivYu0LVKqXUOaJdiEm4AvQICcOE7vyNtYVVxAxDbi2222Iz0va8EtPnKda6t_aQAJ8MLF4w0hvsvPe8Cik0u-Td9g63sAfR6vr0gO9c3kU3Yu_FRKITz8LJlXEAk0g" alt="Ipê-roxo" class="w-12 h-12 rounded object-cover shrink-0" data-stitch-original-src="8f5d58668aff9ee5===../images/ipe_roxo.jpg">
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">LAG-04812</span>
+              <span class="inline-block w-2 h-2 rounded-full bg-success" aria-label="Saudável"></span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Ipê-roxo</h3>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">9,4 m • Saudável</span>
+          </div>
+        </div>
+        <a href="../screens/portal-publico/ResumoArvore.html" class="w-full inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded bg-light-surface-container-low hover:bg-light-secondary-container text-light-primary font-label text-label-sm transition-colors" data-design-text-token="label-sm">
+          <span>Abrir ficha</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        </a>
+      </article>
+
+      <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary border-2 border-light-surface-container-lowest shadow flex items-center justify-center">
+        <span class="material-symbols-outlined text-[16px]">park</span>
+      </div>
+    </div>
+
+    <!-- Opção 3: Pílula de Ação Direta -->
+    
+
+  </div>
+
+
+
+</body></html>
