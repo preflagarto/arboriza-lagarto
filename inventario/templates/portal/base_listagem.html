@@ -3,15 +3,8 @@
 {% block recursos %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'portal/listagem.css' %}">
 {% endblock %}
-{% block conteudo %}
-<header class="cabecalho-painel">
-  <div><h1>{% block nome_lista %}{% endblock %}</h1><p>{% block descricao %}{% endblock %}</p></div>
-  <div class="acoes-painel">
-    <img src="{% static 'portal/semdu_prefeitura.png' %}" width="150" alt="SEMDU e Prefeitura de Lagarto">
-    {% block adicionar %}{% endblock %}
-  </div>
-</header>
-<div class="corpo-painel listagem">
+{% block classe_corpo %}listagem{% endblock %}
+{% block corpo_painel %}
   {% if aviso %}<p class="aviso-listagem" role="status">{{ aviso }}</p>{% endif %}
   {% block formulario_registro %}{% endblock %}
   <section class="registros" aria-label="Filtros da listagem">
@@ -44,5 +37,4 @@
       </div>
     </nav>
   </section>
-</div>
 {% endblock %}

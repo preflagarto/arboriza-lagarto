@@ -28,6 +28,9 @@
 .visao-geral .rolagem { margin: 0; }
 .visao-geral table { font-size: .875rem; }
 .visao-geral th { background: #f1f5ed; }
+.visao-geral .registros td, .visao-geral .registros th { padding: .85rem 1rem; }
+.visao-geral .registros th { white-space: nowrap; color: #404940; }
+.visao-geral .registros tbody tr:hover { background: #f7faf3; }
 .visao-geral .vazio, .link-fila { display: block; margin: 0; padding: 1rem 1.25rem; }
 .pendencias ul { list-style: none; margin: 0; padding: 0 1.25rem; }
 .pendencias li { padding: .85rem 0; border-bottom: 1px solid #dbe5d9; }
@@ -47,5 +50,3 @@
 @media (max-width: 26rem) {
   .visao-geral .resumo { grid-template-columns: minmax(0, 1fr); }
 }
-.visao-geral .lateral summary { padding: .65rem; font-weight: 600; cursor: pointer; }
-.visao-geral .lateral details a { display: block; padding-left: 1.65rem; font-size: .9rem; }

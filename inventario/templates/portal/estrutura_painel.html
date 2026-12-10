@@ -10,3 +10,15 @@
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
 </button>
 {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-painel">
+  <div><h1>{% block nome_painel %}{% endblock %}</h1><p>{% block descricao %}{% endblock %}</p></div>
+  <div class="acoes-painel">
+    <img src="{% static 'portal/semdu_prefeitura.png' %}" width="150" alt="SEMDU e Prefeitura de Lagarto">
+    {% block adicionar %}{% endblock %}
+  </div>
+</header>
+<div class="corpo-painel {% block classe_corpo %}{% endblock %}">
+  {% block corpo_painel %}{% endblock %}
+</div>
+{% endblock %}

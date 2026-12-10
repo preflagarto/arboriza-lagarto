@@ -30,10 +30,15 @@
 }
 
 .lateral nav { display: grid; gap: .35rem; }
-.lateral nav strong { margin-top: 1rem; }
+.lateral summary { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; font-weight: bold; cursor: pointer; }
+.lateral summary::-webkit-details-marker { display: none; }
+.lateral summary::after { content: ""; width: .45rem; height: .45rem; margin-right: .3rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(-45deg); }
+.lateral details[open] > summary::after { transform: rotate(45deg); }
+.lateral .links-grupo { display: grid; gap: .35rem; margin-top: .35rem; }
 .lateral nav a { padding: .45rem .65rem; border-radius: .35rem; }
 .lateral nav [aria-current] { background: #005127; color: white; }
-.bairro-form { margin: 1rem 0; }
+.cadastro-bairros { display: grid; gap: 1.25rem; }
+.cadastro-bairros .registros.bairro-form { padding: 1.25rem; }
 .bairro-form p { margin-bottom: .75rem; }
 .bairro-form label { display: block; }
 .bairro-form input, .bairro-form select { max-width: 100%; }

@@ -1,7 +1,10 @@
-{% extends 'portal/base_gestao.html' %}
+{% extends 'portal/estrutura_painel.html' %}
 {% block titulo %}Cadastro de bairros{% endblock %}
-{% block conteudo %}
-<h1>Cadastro de bairros</h1>
+{% block nome_painel %}Cadastro de bairros{% endblock %}
+{% block descricao %}Cadastre uma localidade ou importe vários bairros por CSV.{% endblock %}
+{% block adicionar %}<a class="btn btn--secondary" href="{% url 'listar-bairros' %}">← Voltar à listagem</a>{% endblock %}
+{% block classe_corpo %}cadastro-bairros{% endblock %}
+{% block corpo_painel %}
 <form method="post" class="registros bairro-form">
   <h2>Cadastro individual</h2>
   {% csrf_token %}{{ cadastro.as_p }}

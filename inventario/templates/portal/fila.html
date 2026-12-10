@@ -1,4 +1,4 @@
-{% extends 'portal/base.html' %}{% block titulo %}Fila de denúncias · Arboriza Lagarto{% endblock %}{% block conteudo %}<h1>Fila de denúncias</h1>
+{% extends 'portal/base_gestao.html' %}{% block titulo %}Fila de denúncias{% endblock %}{% block conteudo %}<h1>Fila de denúncias</h1>
 <form class="filtros">{{ filtros.as_p }}<button>Filtrar</button></form>
 <p>Exportar seleção · <a href="{% url 'exportar-denuncias' %}{% querystring formato='csv' page=None %}">CSV</a> · <a href="{% url 'exportar-denuncias' %}{% querystring formato='pdf' page=None %}">PDF</a></p>
 <ul>{% for d in pagina %}<li><a href="{% url 'consulta-denuncia' d.uuid %}">{{ d.protocolo }}</a> · {{ d.get_status_display }} · {{ d.bairro }}</li>{% empty %}<li>Nenhuma denúncia encontrada.</li>{% endfor %}</ul>

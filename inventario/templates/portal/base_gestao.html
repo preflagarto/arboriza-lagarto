@@ -20,17 +20,23 @@
       {% with rota=request.resolver_match.url_name %}
       <a href="{% url 'painel-equipe' %}" {% if rota == 'painel-equipe' %}aria-current="page"{% endif %}>Visão geral</a>
       {% if user.is_superuser %}
-        {% if rota == 'painel-equipe' %}<details open><summary>Gestão de bairros</summary>{% else %}<strong>Gestão de bairros</strong>{% endif %}
-        <a href="{% url 'listar-bairros' %}" {% if rota == 'listar-bairros' %}aria-current="page"{% endif %}>Listagem de bairros</a>
-        <a href="{% url 'cadastrar-bairro' %}" {% if rota == 'cadastrar-bairro' %}aria-current="page"{% endif %}>Cadastro de bairros</a>
-        {% if rota == 'painel-equipe' %}</details>{% endif %}
+        <details open>
+          <summary>Gestão de bairros</summary>
+          <div class="links-grupo">
+            <a href="{% url 'listar-bairros' %}" {% if rota == 'listar-bairros' %}aria-current="page"{% endif %}>Listagem de bairros</a>
+            <a href="{% url 'cadastrar-bairro' %}" {% if rota == 'cadastrar-bairro' %}aria-current="page"{% endif %}>Cadastro de bairros</a>
+          </div>
+        </details>
       {% endif %}
       {% if user.is_staff %}
-        {% if rota == 'painel-equipe' %}<details open><summary>Gestão de árvores</summary>{% else %}<strong>Gestão de árvores</strong>{% endif %}
-        <a href="{% url 'listar-arvores' %}" {% if rota == 'listar-arvores' %}aria-current="page"{% endif %}>Listagem de árvores</a>
-        <a href="{% url 'nova-arvore' %}" {% if rota == 'nova-arvore' %}aria-current="page"{% endif %}>Cadastrar árvore</a>
-        <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' or rota == 'editar-especie' %}aria-current="page"{% endif %}>Espécies botânicas</a>
-        {% if rota == 'painel-equipe' %}</details>{% endif %}
+        <details open>
+          <summary>Gestão de árvores</summary>
+          <div class="links-grupo">
+            <a href="{% url 'listar-arvores' %}" {% if rota == 'listar-arvores' %}aria-current="page"{% endif %}>Listagem de árvores</a>
+            <a href="{% url 'nova-arvore' %}" {% if rota == 'nova-arvore' %}aria-current="page"{% endif %}>Cadastrar árvore</a>
+            <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' or rota == 'editar-especie' %}aria-current="page"{% endif %}>Espécies botânicas</a>
+          </div>
+        </details>
       {% endif %}
       {% endwith %}
     </nav>

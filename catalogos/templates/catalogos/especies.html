@@ -1,6 +1,6 @@
 {% extends 'portal/base_listagem.html' %}
 {% block titulo %}Espécies botânicas{% endblock %}
-{% block nome_lista %}Espécies botânicas{% endblock %}
+{% block nome_painel %}Espécies botânicas{% endblock %}
 {% block descricao %}Consulte o catálogo de espécies do inventário municipal.{% endblock %}
 {% block adicionar %}
   {% if user.is_superuser %}<a class="btn btn--primary" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}#formulario-especie">＋ Adicionar espécie</a>{% endif %}

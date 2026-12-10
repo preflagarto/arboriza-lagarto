@@ -1,17 +1,8 @@
 {% extends 'portal/estrutura_painel.html' %}
-{% load static %}
-{% block conteudo %}
-<header class="cabecalho-painel">
-  <div>
-  <h1>Painel de gestão arbórea</h1>
-  <p>Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano</p>
-  </div>
-  <div class="acoes-painel">
-    <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="SEMDU e Prefeitura de Lagarto" width="150">
-    <a class="btn btn--primary" href="{% url 'nova-arvore' %}"><span aria-hidden="true">＋</span> Cadastrar árvore</a>
-  </div>
-</header>
-<div class="corpo-painel">
+{% block nome_painel %}Painel de gestão arbórea{% endblock %}
+{% block descricao %}Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano{% endblock %}
+{% block adicionar %}<a class="btn btn--primary" href="{% url 'nova-arvore' %}"><span aria-hidden="true">＋</span> Cadastrar árvore</a>{% endblock %}
+{% block corpo_painel %}
 <dl class="resumo">
   <div>
     <dt>Total catalogado <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5 M5 17h14l-4-6h2l-5-8-5 8h2z"/></svg></dt>
@@ -74,6 +65,5 @@
   {% else %}<p class="vazio">Nenhuma denúncia pendente.</p>{% endif %}
   <a class="link-fila" href="{% url 'fila-equipe' %}">Ver fila de denúncias</a>
 </section>
-</div>
 </div>
 {% endblock %}
