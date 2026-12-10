@@ -30,4 +30,18 @@
   border: 1px solid #bfc9bd;
   border-radius: .4rem;
 }
-#formulario-especie { scroll-margin-top: 6rem; }
+#formulario-especie {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-md);
+}
+#formulario-especie::backdrop { background: rgb(24 29 24 / 55%); }
+.cadastro-especie textarea { height: 5rem; resize: vertical; }
+.acoes-especie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; border-top: 1px solid var(--surface-variant); padding-top: 1rem; }

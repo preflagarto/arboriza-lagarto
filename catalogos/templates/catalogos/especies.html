@@ -1,21 +1,27 @@
 {% extends 'portal/base_listagem.html' %}
+{% load static %}
+{% block recursos %}{{ block.super }}
+  {% if user.is_superuser %}<script defer src="{% static 'portal/modal-especie.js' %}"></script>{% endif %}
+{% endblock %}
 {% block titulo %}Espécies botânicas{% endblock %}
 {% block nome_painel %}Espécies botânicas{% endblock %}
 {% block descricao %}Consulte o catálogo de espécies do inventário municipal.{% endblock %}
 {% block adicionar %}
-  {% if user.is_superuser %}<a class="btn btn--primary" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}#formulario-especie">＋ Adicionar espécie</a>{% endif %}
+  {% if user.is_superuser %}<a class="btn btn--primary" id="adicionar-especie" aria-haspopup="dialog" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}">＋ Adicionar espécie</a>{% endif %}
 {% endblock %}
 {% block formulario_registro %}
-  {% if user.is_superuser and exibir_formulario %}
-    <section class="registros" id="formulario-especie" aria-labelledby="titulo-formulario">
+  {% if user.is_superuser %}
+    <dialog id="formulario-especie" aria-labelledby="titulo-formulario"{% if exibir_formulario %} open{% endif %}>
       <form class="cadastro-especie" method="post">
         <h2 id="titulo-formulario">{% if editando %}Editar espécie{% else %}Adicionar espécie{% endif %}</h2>
         {% csrf_token %}
         {{ cadastro.as_p }}
-        <button class="btn btn--primary">{% if editando %}Salvar alterações{% else %}Cadastrar espécie{% endif %}</button>
-        <a href="{% url 'gestao-especies' %}{% querystring cadastro=None %}">Cancelar</a>
+        <div class="acoes-especie">
+          <a id="cancelar-especie" class="btn btn--secondary" href="{% url 'gestao-especies' %}{% querystring cadastro=None %}">Cancelar</a>
+          <button type="submit" class="btn btn--primary">{% if editando %}Salvar alterações{% else %}Cadastrar espécie{% endif %}</button>
+        </div>
       </form>
-    </section>
+    </dialog>
   {% endif %}
 {% endblock %}
 {% block atalhos %}
