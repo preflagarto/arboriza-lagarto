@@ -1,0 +1,7 @@
+{
+  "name": "arboriza-release",
+  "private": true,
+  "dependencies": {
+    "@actions/attest": "3.2.0"
+  }
+}

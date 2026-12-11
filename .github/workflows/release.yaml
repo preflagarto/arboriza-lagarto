@@ -28,7 +28,6 @@ jobs:
     permissions:
       contents: write
       packages: read
-      attestations: write
       id-token: write
     outputs:
       aberto: ${{ steps.release.outputs.aberto }}
@@ -52,15 +51,28 @@ jobs:
           docker save "$PACOTE:$TAG" | gzip -1n > "$ARQUIVO"
           sha256sum "$ARQUIVO" > SHA256SUMS
 
-      - name: Atestar a proveniência do arquivo de imagem
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         if: steps.release.outputs.aberto == 'true'
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
         with:
-          subject-path: ${{ env.ARQUIVO }}
+          path: fonte
+          sparse-checkout: .github/release
+          persist-credentials: false
 
-      - name: Anexar a imagem e o checksum
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
         if: steps.release.outputs.aberto == 'true'
-        run: gh release upload "$TAG" "$ARQUIVO" SHA256SUMS --clobber
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Assinar a proveniência e salvar o bundle
+        if: steps.release.outputs.aberto == 'true'
+        run: |
+          npm ci --prefix fonte/.github/release --ignore-scripts --no-audit --no-fund
+          node fonte/.github/release/atestar.mjs
+
+      - name: Anexar a imagem, o checksum e a atestação
+        if: steps.release.outputs.aberto == 'true'
+        run: gh release upload "$TAG" "$ARQUIVO" SHA256SUMS "$ARQUIVO.sigstore.json" --clobber
 
   finalizar:
     needs: rascunho
@@ -68,13 +80,12 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      attestations: read
     steps:
       - name: Verificar os anexos baixados do rascunho
         run: |
-          gh release download "$TAG" --pattern "$ARQUIVO" --pattern SHA256SUMS
+          gh release download "$TAG" --pattern "$ARQUIVO" --pattern SHA256SUMS --pattern "$ARQUIVO.sigstore.json"
           sha256sum "$ARQUIVO" | cmp - SHA256SUMS
-          gh attestation verify "$ARQUIVO" --repo "$GH_REPO" \
+          gh attestation verify "$ARQUIVO" --bundle "$ARQUIVO.sigstore.json" --repo "$GH_REPO" \
             --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
             --signer-workflow "$GH_REPO/.github/workflows/release.yaml"
 
