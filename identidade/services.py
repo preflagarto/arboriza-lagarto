@@ -15,9 +15,17 @@ from django.utils import timezone
 from auditoria.models import AcaoAuditoria
 from auditoria.services import registrar_acao
 
-from .models import Cidadao, Perfil, Servidor, TokenRecuperacaoSenha, Usuario
+from .models import (
+    Cidadao,
+    ConfiguracaoCidadaos,
+    Perfil,
+    Servidor,
+    TokenRecuperacaoSenha,
+    Usuario,
+)
 from .permissoes import servidor_responsavel
 from .privacidade import indice
+from .selectors import acesso_cidadaos_ativo
 
 
 def validar_cpf(cpf: str) -> None:
@@ -134,6 +142,9 @@ def criar_usuario(
 def cadastrar_cidadao(
     *, nome_completo: str, email: str, cpf: str, telefone: str, senha: str
 ) -> Usuario:
+    politica, _ = ConfiguracaoCidadaos.objects.select_for_update().get_or_create(pk=1)
+    if not politica.acesso_ativo:
+        raise PermissionDenied("O cadastro de contas de cidadão está desativado.")
     validate_password(senha, Usuario(nome_completo=nome_completo, email=email))
     cidadao = Cidadao(cpf=cpf, telefone=telefone, aceite_lgpd_em=timezone.now())
     return criar_usuario(
@@ -166,7 +177,9 @@ def solicitar_recuperacao(email: str) -> None:
         .filter(is_active=True, email_hash=indice("email", email.strip().casefold()))
         .first()
     )
-    if conta is None:
+    if conta is None or (
+        conta.perfil == Perfil.PUBLICO and not acesso_cidadaos_ativo()
+    ):
         return
     token = secrets.token_urlsafe(32)
     TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
@@ -201,13 +214,56 @@ def redefinir_senha(token: str, senha: str) -> None:
         .filter(pk__in=tokens.values("usuario_id"), is_active=True)
         .first()
     )
-    if conta is None or not tokens.filter(usuario=conta).update(
-        usado_em=timezone.now()
+    if (
+        conta is None
+        or (conta.perfil == Perfil.PUBLICO and not acesso_cidadaos_ativo())
+        or not tokens.filter(usuario=conta).update(usado_em=timezone.now())
     ):
         raise ValidationError("Link inválido ou expirado.")
     validate_password(senha, conta)
     conta.set_password(senha)
     conta.save(update_fields=["password", "atualizado_em"])
+
+
+@transaction.atomic
+def configurar_cidadaos(*, autor: Usuario, acesso_ativo: bool) -> None:
+    servidor = servidor_responsavel(autor, administrador=True)
+    politica, _ = ConfiguracaoCidadaos.objects.select_for_update().get_or_create(pk=1)
+    anterior = politica.acesso_ativo
+    if anterior == acesso_ativo:
+        return
+    politica.acesso_ativo = acesso_ativo
+    politica.save(update_fields=["acesso_ativo", "atualizado_em"])
+    registrar_acao(
+        servidor=servidor,
+        acao=AcaoAuditoria.GESTAO_PARAMETRO,
+        entidade="CONFIGURACAO_CIDADAOS",
+        registro=str(politica.uuid),
+        antes={"acesso_ativo": anterior},
+        depois={"acesso_ativo": acesso_ativo},
+    )
+
+
+@transaction.atomic
+def alterar_situacao_cidadao(*, autor: Usuario, uuid: UUID, is_active: bool) -> None:
+    servidor = servidor_responsavel(autor, administrador=True)
+    conta = Usuario.objects.select_for_update().get(uuid=uuid, perfil=Perfil.PUBLICO)
+    anterior = conta.is_active
+    if anterior == is_active:
+        return
+    conta.is_active = is_active
+    conta.full_clean()
+    conta.save(update_fields=["is_active", "atualizado_em"])
+    if not is_active:
+        TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
+    registrar_acao(
+        servidor=servidor,
+        acao=AcaoAuditoria.GESTAO_USUARIO,
+        entidade="USUARIO",
+        registro=str(conta.uuid),
+        antes={"perfil": conta.perfil, "ativo": anterior},
+        depois={"perfil": conta.perfil, "ativo": is_active},
+    )
 
 
 @transaction.atomic

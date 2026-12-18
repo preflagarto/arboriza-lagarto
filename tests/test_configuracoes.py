@@ -1,4 +1,5 @@
 import pytest
+from django.contrib.auth import SESSION_KEY
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -98,6 +99,53 @@ def test_gestao_de_usuarios_e_historico_filtrado(client, admin, tecnico):
         client.get(historico, {"inicio": "2026-12-18", "fim": "2026-01-01"}).status_code
         == 400
     )
+
+
+def test_controle_geral_de_cidadaos(client, admin, cidadao):
+    senha = "Senha-teste-controle-global-123"
+    for conta in (admin, cidadao):
+        conta.set_password(senha)
+        conta.save(update_fields=["password"])
+
+    login = reverse("conta-login")
+    cadastro = reverse("cadastrar-cidadao")
+    usuarios = reverse("configuracoes-usuarios")
+    cidadao_client = client.__class__()
+    assert cadastro in cidadao_client.get(login).content.decode()
+    assert cidadao_client.login(username=cidadao.email, password=senha)
+
+    client.force_login(admin)
+    assert client.post(usuarios, {}).status_code == 302
+    assert cadastro not in client.get(login).content.decode()
+    assert client.get(cadastro).status_code == 403
+    assert client.post(cadastro, {}).status_code == 403
+    assert cidadao_client.get(reverse("minha-conta")).status_code == 302
+    cidadao_client.logout()
+    resposta = cidadao_client.post(
+        login, {"username": cidadao.email, "password": senha}
+    )
+    assert resposta.context["form"].non_field_errors()
+    assert SESSION_KEY not in cidadao_client.session
+    client.logout()
+    assert client.login(username=admin.email, password=senha)
+
+    assert client.post(usuarios, {"acesso_ativo": "on"}).status_code == 302
+    assert cadastro in cidadao_client.get(login).content.decode()
+    assert cidadao_client.login(username=cidadao.email, password=senha)
+
+
+def test_administrador_gerencia_situacao_de_cidadao(client, admin, cidadao):
+    client.force_login(admin)
+    resposta = client.get(reverse("configuracoes-usuarios"), {"perfil": Perfil.PUBLICO})
+    assert list(resposta.context["pagina"]) == [cidadao]
+    rota = reverse("configuracoes-editar-usuario", args=[cidadao.uuid])
+    assert client.get(rota).status_code == 200
+    assert client.post(rota, {"perfil": Perfil.ADMINISTRADOR}).status_code == 302
+    cidadao.refresh_from_db()
+    assert cidadao.perfil == Perfil.PUBLICO and not cidadao.is_active
+    assert client.post(rota, {"is_active": "on"}).status_code == 302
+    cidadao.refresh_from_db()
+    assert cidadao.is_active
 
 
 def test_condicao_disponivel_no_inventario_e_nos_indicadores(client, admin, tecnico):

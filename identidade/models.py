@@ -22,6 +22,17 @@ class Cidadao(RegistroPublico):
     aceite_lgpd_em = models.DateTimeField()
 
 
+class ConfiguracaoCidadaos(RegistroDatado):
+    acesso_ativo = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(pk=1), name="configuracao_cidadaos_unica"
+            )
+        ]
+
+
 class Servidor(RegistroPublico):
     matricula = models.CharField(max_length=30, unique=True)
     cargo = models.CharField(max_length=100)

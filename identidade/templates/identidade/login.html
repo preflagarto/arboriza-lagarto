@@ -38,8 +38,9 @@
             <label class="lembrar"><input type="checkbox" name="lembrar" {% if request.POST.lembrar %}checked{% endif %}> Manter sessão ativa neste equipamento</label>
             <button class="entrar" type="submit">Entrar no sistema</button>
         </form>
-        <div class="ajuda">Precisa de acesso técnico? Solicite à coordenação de TI da SEMDU.<br>
-            <a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a></div>
+        <div class="ajuda">Precisa de acesso técnico? Solicite à coordenação de TI da SEMDU.
+            {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a>{% endif %}
+        </div>
     </main>
     <footer><div class="barra"><span>Projeto Arboriza — Prefeitura Municipal de Lagarto</span>
         <span>Secretaria Municipal de Desenvolvimento Urbano (SEMDU)</span></div></footer>

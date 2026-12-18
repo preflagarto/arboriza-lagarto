@@ -4,12 +4,17 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.http import require_http_methods
 
-from .models import Perfil, Servidor
+from .models import Perfil, Servidor, Usuario
 from .permissoes import administrador_requerido
-from .selectors import contas_funcionais
-from .services import criar_usuario, editar_servidor
+from .selectors import acesso_cidadaos_ativo
+from .services import (
+    alterar_situacao_cidadao,
+    configurar_cidadaos,
+    criar_usuario,
+    editar_servidor,
+)
 
 
 class DadosServidor(forms.Form):
@@ -40,23 +45,53 @@ class AlterarServidor(DadosServidor):
 
 class FiltrosUsuarios(forms.Form):
     nome = forms.CharField(max_length=150, required=False, label="Nome")
+    perfil = forms.ChoiceField(
+        choices=[
+            ("", "Todos"),
+            (Perfil.PUBLICO, "Cidadão"),
+            (Perfil.TECNICO, Perfil.TECNICO.label),
+            (Perfil.ADMINISTRADOR, Perfil.ADMINISTRADOR.label),
+        ],
+        required=False,
+    )
+
+
+class AcessoCidadaos(forms.Form):
+    acesso_ativo = forms.BooleanField(
+        label="Permitir cadastro e login de cidadãos", required=False
+    )
+
+
+class SituacaoCidadao(forms.Form):
+    is_active = forms.BooleanField(label="Conta ativa", required=False)
 
 
 @administrador_requerido
-@require_safe
+@require_http_methods(["GET", "POST"])
 def usuarios(request):
-    contas = contas_funcionais()
+    acesso = AcessoCidadaos(
+        request.POST if request.method == "POST" else None,
+        initial={"acesso_ativo": acesso_cidadaos_ativo()},
+    )
+    if acesso.is_valid():
+        configurar_cidadaos(autor=request.user, **acesso.cleaned_data)
+        return redirect("configuracoes-usuarios")
+    contas = Usuario.objects.select_related("servidor").order_by("nome_completo", "pk")
     filtros = FiltrosUsuarios(request.GET)
     valido = filtros.is_valid()
     if not valido:
         contas = contas.none()
-    elif filtros.cleaned_data["nome"]:
-        contas = contas.filter(nome_completo__icontains=filtros.cleaned_data["nome"])
+    else:
+        if nome := filtros.cleaned_data["nome"]:
+            contas = contas.filter(nome_completo__icontains=nome)
+        if perfil := filtros.cleaned_data["perfil"]:
+            contas = contas.filter(perfil=perfil)
     return render(
         request,
         "identidade/usuarios.html",
         {
             "filtros": filtros,
+            "acesso": acesso,
             "pagina": Paginator(contas, 50).get_page(request.GET.get("page")),
         },
         status=200 if valido else 400,
@@ -68,26 +103,37 @@ def usuarios(request):
 @require_http_methods(["GET", "POST"])
 def usuario(request, uuid=None):
     dados = request.POST if request.method == "POST" else None
+    cidadao = None
     if uuid:
-        conta = get_object_or_404(contas_funcionais(), uuid=uuid)
-        servidor = conta.servidor
-        assert servidor is not None
-        form: forms.Form = AlterarServidor(
-            dados,
-            initial={
-                "nome_completo": conta.nome_completo,
-                "email": conta.email,
-                "cargo": servidor.cargo,
-                "matricula": servidor.matricula,
-                "perfil": conta.perfil,
-                "is_active": conta.is_active,
-            },
-        )
+        conta = get_object_or_404(Usuario.objects.select_related("servidor"), uuid=uuid)
+        if conta.perfil == Perfil.PUBLICO:
+            cidadao = conta
+            form: forms.Form = SituacaoCidadao(
+                dados, initial={"is_active": conta.is_active}
+            )
+        else:
+            servidor = conta.servidor
+            assert servidor is not None
+            form = AlterarServidor(
+                dados,
+                initial={
+                    "nome_completo": conta.nome_completo,
+                    "email": conta.email,
+                    "cargo": servidor.cargo,
+                    "matricula": servidor.matricula,
+                    "perfil": conta.perfil,
+                    "is_active": conta.is_active,
+                },
+            )
     else:
         form = NovoServidor(dados)
     if form.is_valid():
         try:
-            if uuid:
+            if cidadao is not None:
+                alterar_situacao_cidadao(
+                    autor=request.user, uuid=cidadao.uuid, **form.cleaned_data
+                )
+            elif uuid:
                 editar_servidor(
                     autor=request.user, uuid=uuid, alteracoes=form.cleaned_data
                 )
@@ -104,10 +150,14 @@ def usuario(request, uuid=None):
                 raise
             form.add_error(
                 None,
-                "Já existe uma conta com essa matrícula ou uma conta ativa com esse e-mail.",
+                "Já existe uma conta ativa com esse e-mail ou CPF."
+                if cidadao is not None
+                else "Já existe uma conta com essa matrícula ou uma conta ativa com esse e-mail.",
             )
         else:
             return redirect("configuracoes-usuarios")
     return render(
-        request, "identidade/usuario.html", {"form": form, "editando": bool(uuid)}
+        request,
+        "identidade/usuario.html",
+        {"form": form, "editando": bool(uuid), "cidadao": cidadao},
     )
