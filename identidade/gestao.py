@@ -1,7 +1,8 @@
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -14,6 +15,7 @@ from .services import (
     configurar_cidadaos,
     criar_usuario,
     editar_servidor,
+    remover_usuario,
 )
 
 
@@ -103,6 +105,7 @@ def usuarios(request):
 @require_http_methods(["GET", "POST"])
 def usuario(request, uuid=None):
     dados = request.POST if request.method == "POST" else None
+    conta = None
     cidadao = None
     if uuid:
         conta = get_object_or_404(Usuario.objects.select_related("servidor"), uuid=uuid)
@@ -159,5 +162,30 @@ def usuario(request, uuid=None):
     return render(
         request,
         "identidade/usuario.html",
-        {"form": form, "editando": bool(uuid), "cidadao": cidadao},
+        {"form": form, "editando": bool(uuid), "cidadao": cidadao, "conta": conta},
+    )
+
+
+@administrador_requerido
+@require_http_methods(["GET", "POST"])
+def remover(request, uuid):
+    conta = get_object_or_404(Usuario, uuid=uuid)
+    if conta.pk == request.user.pk:
+        raise PermissionDenied("Você não pode remover sua própria conta.")
+
+    form = forms.Form(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        try:
+            remover_usuario(autor=request.user, uuid=uuid)
+        except Usuario.DoesNotExist as erro:
+            raise Http404 from erro
+        except ValidationError as erro:
+            form.add_error(None, erro)
+        else:
+            return redirect("configuracoes-usuarios")
+    return render(
+        request,
+        "identidade/remover_usuario.html",
+        {"form": form, "conta": conta},
+        status=409 if form.errors else 200,
     )

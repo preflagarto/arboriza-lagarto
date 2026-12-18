@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import send_mail
 from django.db import connections, transaction
 from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.urls import reverse
 from django.utils import timezone
 
@@ -263,6 +264,44 @@ def alterar_situacao_cidadao(*, autor: Usuario, uuid: UUID, is_active: bool) -> 
         registro=str(conta.uuid),
         antes={"perfil": conta.perfil, "ativo": anterior},
         depois={"perfil": conta.perfil, "ativo": is_active},
+    )
+
+
+@transaction.atomic
+def remover_usuario(*, autor: Usuario, uuid: UUID) -> None:
+    # A edição e a remoção bloqueiam as contas na mesma ordem.
+    list(
+        Usuario.objects.filter(Q(pk=autor.pk) | Q(uuid=uuid))
+        .order_by("pk")
+        .select_for_update()
+        .values_list("pk", flat=True)
+    )
+    responsavel = servidor_responsavel(autor, administrador=True)
+    conta = Usuario.objects.get(uuid=uuid)
+    if conta.pk == autor.pk:
+        raise PermissionDenied("Você não pode remover sua própria conta.")
+
+    especializacao: Cidadao | Servidor
+    if conta.cidadao_id is not None:
+        especializacao = Cidadao.objects.select_for_update().get(pk=conta.cidadao_id)
+    else:
+        assert conta.servidor_id is not None
+        especializacao = Servidor.objects.select_for_update().get(pk=conta.servidor_id)
+    anterior = {"perfil": conta.perfil, "ativo": conta.is_active}
+    try:
+        conta.delete()
+        especializacao.delete()
+    except ProtectedError as erro:
+        raise ValidationError(
+            "Esta conta tem registros vinculados. Desative a conta para bloquear o acesso."
+        ) from erro
+    registrar_acao(
+        servidor=responsavel,
+        acao=AcaoAuditoria.GESTAO_USUARIO,
+        entidade="USUARIO",
+        registro=str(uuid),
+        antes=anterior,
+        depois={"removido": True},
     )
 
 

@@ -2,4 +2,9 @@
 {% block titulo %}{% if editando %}Editar usuário{% else %}Cadastrar usuário{% endif %}{% endblock %}
 {% block nome_painel %}{% if editando %}Editar usuário{% else %}Cadastrar usuário{% endif %}{% endblock %}
 {% block detalhe %}{% if cidadao %}<h2>{{ cidadao.nome_completo }}</h2><p>{{ cidadao.email }}</p>{% endif %}{% endblock %}
-{% block voltar %}<a href="{% url 'configuracoes-usuarios' %}">Voltar aos usuários</a>{% endblock %}
+{% block voltar %}
+  <a href="{% url 'configuracoes-usuarios' %}">Voltar aos usuários</a>
+  {% if conta and conta.pk != request.user.pk %}
+    <a class="btn btn--secondary" href="{% url 'configuracoes-remover-usuario' conta.uuid %}">Remover usuário</a>
+  {% endif %}
+{% endblock %}

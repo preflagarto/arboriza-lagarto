@@ -1,0 +1,8 @@
+{% extends 'portal/form_configuracao.html' %}
+{% block titulo %}Remover usuário{% endblock %}
+{% block nome_painel %}Remover usuário{% endblock %}
+{% block detalhe %}
+  <p>Confirme a remoção definitiva da conta de <strong>{{ conta.nome_completo }}</strong> ({{ conta.email }}).</p>
+{% endblock %}
+{% block salvar %}Confirmar remoção{% endblock %}
+{% block voltar %}<a href="{% url 'configuracoes-editar-usuario' conta.uuid %}">Voltar à edição</a>{% endblock %}

@@ -8,7 +8,8 @@ from rest_framework.test import APIClient
 from auditoria.models import AcaoAuditoria, LogAuditoria
 from catalogos.models import CondicaoFitossanitaria
 from catalogos.services import adicionar_condicao
-from identidade.models import Perfil, Usuario
+from identidade.models import Perfil, TokenRecuperacaoSenha, Usuario
+from identidade.services import remover_usuario
 from inventario.models import Acao, Arvore, Estado
 from participacao.models import Comentario
 from participacao.selectors import configuracao_comentarios
@@ -146,6 +147,55 @@ def test_administrador_gerencia_situacao_de_cidadao(client, admin, cidadao):
     assert client.post(rota, {"is_active": "on"}).status_code == 302
     cidadao.refresh_from_db()
     assert cidadao.is_active
+
+
+@pytest.mark.parametrize("perfil", [Perfil.PUBLICO, Perfil.TECNICO])
+def test_administrador_remove_conta_apos_confirmar(
+    client, admin, tecnico, cidadao, perfil
+):
+    conta = cidadao if perfil == Perfil.PUBLICO else tecnico
+    vinculo = conta.cidadao if perfil == Perfil.PUBLICO else conta.servidor
+    assert vinculo is not None
+    rota = reverse("configuracoes-remover-usuario", args=[conta.uuid])
+    edicao = reverse("configuracoes-editar-usuario", args=[conta.uuid])
+
+    client.force_login(tecnico)
+    assert client.post(rota).status_code == 403
+    client.force_login(admin)
+    assert rota in client.get(edicao).content.decode()
+    assert "Confirmar remoção" in client.get(rota).content.decode()
+    assert Usuario.objects.filter(pk=conta.pk).exists()
+    token = TokenRecuperacaoSenha.objects.create(
+        usuario=conta, token_hash="teste-remocao", expira_em=conta.criado_em
+    )
+
+    resposta = client.post(rota)
+    assert resposta.status_code == 302
+    assert resposta.url == reverse("configuracoes-usuarios")
+    assert client.get(edicao).status_code == 404
+    assert not type(vinculo).objects.filter(pk=vinculo.pk).exists()
+    assert not TokenRecuperacaoSenha.objects.filter(pk=token.pk).exists()
+    assert LogAuditoria.objects.filter(
+        servidor=admin.servidor,
+        tipo_acao=AcaoAuditoria.GESTAO_USUARIO,
+        id_registro_afetado=str(conta.uuid),
+        dados_novos={"removido": True},
+    ).exists()
+
+
+def test_remocao_preserva_conta_propria_e_conta_com_historico(client, admin, cidadao):
+    comentario = Comentario.objects.create(
+        arvore=ArvoreFactory.create(), cidadao=cidadao.cidadao, texto="Observação"
+    )
+    client.force_login(admin)
+    propria = reverse("configuracoes-remover-usuario", args=[admin.uuid])
+    assert client.post(propria).status_code == 403
+    rota = reverse("configuracoes-remover-usuario", args=[cidadao.uuid])
+    resposta = client.post(rota)
+    assert resposta.status_code == 409
+    assert "Desative a conta" in resposta.content.decode()
+    assert Usuario.objects.filter(pk=cidadao.pk, is_active=True).exists()
+    assert Comentario.objects.filter(pk=comentario.pk).exists()
 
 
 def test_condicao_disponivel_no_inventario_e_nos_indicadores(client, admin, tecnico):
@@ -286,6 +336,11 @@ def test_politica_de_comentarios_portal_e_api(client, admin, cidadao):
 
 
 def test_configuracoes_revertem_se_auditoria_falha(admin, cidadao, mocker):
+    mocker.patch("identidade.services.registrar_acao", side_effect=RuntimeError)
+    with pytest.raises(RuntimeError):
+        remover_usuario(autor=admin, uuid=cidadao.uuid)
+    cidadao.refresh_from_db()
+
     mocker.patch("catalogos.services.registrar_acao", side_effect=RuntimeError)
     with pytest.raises(ValidationError):
         adicionar_condicao(autor=admin, codigo="inválido", nome="Outra condição")

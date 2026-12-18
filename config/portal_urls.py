@@ -73,6 +73,11 @@ urlpatterns = [
         gestao.usuario,
         name="configuracoes-editar-usuario",
     ),
+    path(
+        "gestao/configuracoes/usuarios/<uuid:uuid>/remover/",
+        gestao.remover,
+        name="configuracoes-remover-usuario",
+    ),
     path("gestao/configuracoes/condicoes/", condicoes, name="configuracoes-condicoes"),
     path(
         "gestao/configuracoes/comentarios/",
