@@ -918,6 +918,7 @@ a:focus-visible {
 
 .ponto {
   display: inline-block;
+  background: #697384;
   width: 1em;
   height: 1em;
   border: 2px solid #fff;

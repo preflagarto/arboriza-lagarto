@@ -1,0 +1,16 @@
+{% extends 'portal/form_configuracao.html' %}
+{% block titulo %}Condições fitossanitárias{% endblock %}
+{% block nome_painel %}Condições fitossanitárias{% endblock %}
+{% block descricao %}Cadastre condições para classificar árvores e registrar intervenções.{% endblock %}
+{% block salvar %}Adicionar condição{% endblock %}
+{% block corpo_painel %}
+  {{ block.super }}
+  <section class="registros" aria-label="Condições cadastradas">
+    <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de condições">
+      <table>
+        <thead><tr><th>Código</th><th>Nome</th></tr></thead>
+        <tbody>{% for condicao in condicoes %}<tr><td>{{ condicao.codigo }}</td><td>{{ condicao.nome }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

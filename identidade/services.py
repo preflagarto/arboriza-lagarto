@@ -8,6 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import send_mail
 from django.db import connections, transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -211,20 +212,40 @@ def redefinir_senha(token: str, senha: str) -> None:
 
 @transaction.atomic
 def editar_servidor(*, autor: Usuario, uuid: UUID, alteracoes: dict) -> Usuario:
+    # A mesma ordem de bloqueio vale quando dois administradores editam um ao outro.
+    list(
+        Usuario.objects.filter(Q(pk=autor.pk) | Q(uuid=uuid, servidor__isnull=False))
+        .order_by("pk")
+        .select_for_update()
+        .values_list("pk", flat=True)
+    )
     responsavel = servidor_responsavel(autor, administrador=True)
     conta = Usuario.objects.select_for_update().get(uuid=uuid, servidor__isnull=False)
     servidor = conta.servidor
     assert servidor is not None
-    anterior = {"perfil": conta.perfil, "ativo": conta.is_active}
+    anterior = {
+        "perfil": conta.perfil,
+        "ativo": conta.is_active,
+        "nome_completo": conta.nome_completo,
+        "cargo": servidor.cargo,
+        "matricula": servidor.matricula,
+    }
     for campo in ("nome_completo", "perfil", "is_active"):
         if campo in alteracoes:
             setattr(conta, campo, alteracoes[campo])
     if conta.perfil not in (Perfil.TECNICO, Perfil.ADMINISTRADOR):
         raise ValidationError("Perfil funcional inválido.")
+    if conta.pk == autor.pk and (not conta.is_active or not conta.is_superuser):
+        raise ValidationError(
+            "Você deve manter sua própria conta ativa como administrador."
+        )
+    email_alterado = False
     if "email" in alteracoes:
-        conta.email = alteracoes["email"].strip().casefold()
-        conta.email_hash = indice("email", conta.email)
-    if "email" in alteracoes or not conta.is_active:
+        email = alteracoes["email"].strip().casefold()
+        email_alterado = conta.email != email
+        conta.email = email
+        conta.email_hash = indice("email", email)
+    if email_alterado or not conta.is_active:
         TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
     for campo in ("cargo", "matricula"):
         if campo in alteracoes:
@@ -242,7 +263,10 @@ def editar_servidor(*, autor: Usuario, uuid: UUID, alteracoes: dict) -> Usuario:
         depois={
             "perfil": conta.perfil,
             "ativo": conta.is_active,
-            "campos": sorted(alteracoes),
+            "nome_completo": conta.nome_completo,
+            "cargo": servidor.cargo,
+            "matricula": servidor.matricula,
+            "email_alterado": email_alterado,
         },
     )
     return conta

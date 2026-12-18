@@ -39,7 +39,10 @@ def escrever_comentario(request, uuid):
             texto=None if "excluir" in request.POST else texto,
         )
     else:
-        comentar(autor=request.user, arvore_uuid=arvore.uuid, texto=texto)
+        try:
+            comentar(autor=request.user, arvore_uuid=arvore.uuid, texto=texto)
+        except ValidationError as erro:
+            return HttpResponseBadRequest(" ".join(erro.messages))
     return redirect("arvore-publica", uuid=uuid)
 
 

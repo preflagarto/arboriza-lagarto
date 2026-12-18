@@ -46,7 +46,7 @@
 {% if municipal %}<h2>Exemplar do inventário municipal</h2>
 <p>{{ municipal.codigo_identificador }} · {{ municipal.especie.nome_popular }} (<i>{{ municipal.especie.nome_cientifico }}</i>)</p>
 <p>{{ municipal.endereco_referencia }} · {{ municipal.bairro.nome }} · {{ municipal.latitude }}, {{ municipal.longitude }}</p>
-<p>{{ municipal.get_porte_estimado_display() }} · {{ municipal.get_estado_fitossanitario_display() }}</p>
+<p>{{ municipal.get_porte_estimado_display() }} · {{ rotulo_estado }}</p>
 {% else %}<p>Ficha botânica do catálogo histórico de Lagarto.</p>{% endif %}
 </div></section>
 {% endif %}

@@ -21,7 +21,7 @@
             <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
             <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
             <td>{{ arvore.bairro.nome }}<small>{{ arvore.endereco_referencia }}</small></td>
-            <td>{{ arvore.get_porte_estimado_display }}</td><td><span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.get_estado_fitossanitario_display }}</span></td>
+            <td>{{ arvore.get_porte_estimado_display }}</td><td><span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.rotulo_estado }}</span></td>
             <td><a href="{% url 'editar-arvore' arvore.uuid %}">Editar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a></td>
           </tr>
         {% endfor %}</tbody>

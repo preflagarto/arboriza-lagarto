@@ -273,6 +273,7 @@ class FilaModeracao(ListAPIView):
                 "uuid",
                 "texto",
                 "oculto",
+                "pendente_moderacao",
                 "motivo_moderacao",
                 "excluido_pelo_autor",
                 "criado_em",

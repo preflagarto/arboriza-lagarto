@@ -11,10 +11,12 @@ from .selectors import consultar_logs
 
 
 class Filtros(forms.Form):
-    usuario = forms.UUIDField(required=False)
-    acao = forms.ChoiceField(choices=AcaoAuditoria.choices, required=False)
-    inicio = forms.DateField(required=False)
-    fim = forms.DateField(required=False)
+    usuario = forms.UUIDField(label="Responsável", required=False)
+    acao = forms.ChoiceField(
+        label="Ação", choices=[("", "Todas"), *AcaoAuditoria.choices], required=False
+    )
+    inicio = forms.DateField(label="De", required=False)
+    fim = forms.DateField(label="Até", required=False)
 
     def clean(self):
         dados = super().clean() or {}

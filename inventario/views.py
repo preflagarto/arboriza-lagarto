@@ -15,7 +15,7 @@ from identidade.permissoes import EquipeTecnica
 from participacao.selectors import indicadores_denuncias, resolucao_publica
 
 from .forms import FiltrosCatalogo, filtros_visuais
-from .models import Acao, Arvore, Estado, FotoArvore, Porte
+from .models import Acao, Arvore, FotoArvore, Porte
 from .selectors import (
     arvores_publicas,
     indicadores_arvores,
@@ -137,7 +137,7 @@ class EntradaIntervencao(serializers.Serializer):
     tipo_acao = serializers.ChoiceField(choices=Acao.choices)
     data_intervencao = serializers.DateField()
     parecer_tecnico = serializers.CharField()
-    estado_resultante = serializers.ChoiceField(choices=Estado.choices)
+    estado_resultante = serializers.CharField(max_length=25)
 
 
 class Intervencoes(APIView):
@@ -206,6 +206,6 @@ class EntradaArvore(serializers.Serializer):
     longitude = serializers.DecimalField(max_digits=9, decimal_places=6)
     endereco_referencia = serializers.CharField(max_length=255)
     porte_estimado = serializers.ChoiceField(choices=Porte.choices)
-    estado_fitossanitario = serializers.ChoiceField(choices=Estado.choices)
+    estado_fitossanitario = serializers.CharField(max_length=25)
     observacoes = serializers.CharField(required=False, allow_blank=True)
     substituir_foto = serializers.UUIDField(required=False)

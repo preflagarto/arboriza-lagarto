@@ -9,6 +9,7 @@
   {% block formulario_registro %}{% endblock %}
   <section class="registros" aria-label="Filtros da listagem">
     <form method="get" class="filtros-listagem">
+      {{ filtros.non_field_errors }}
       {% for campo in filtros %}<div>{{ campo.as_field_group }}</div>{% endfor %}
       <div class="acoes-filtro">
         <button class="btn btn--primary">Filtrar</button>

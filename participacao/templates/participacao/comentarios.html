@@ -1,0 +1,28 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Comentários{% endblock %}
+{% block nome_painel %}Comentários{% endblock %}
+{% block formulario_registro %}
+  <section class="registros formulario-configuracao">
+    <h2>Política de publicação</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn--primary">Salvar política</button>
+    </form>
+  </section>
+{% endblock %}
+{% block tabela %}
+  <thead><tr><th>Comentário</th><th>Autor</th><th>Árvore</th><th>Data</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>
+    {% for comentario in pagina %}
+      <tr>
+        <td>{{ comentario.texto|truncatechars:100 }}</td><td>{{ comentario.cidadao.usuario.nome_completo }}</td>
+        <td><a href="{% url 'arvore-publica' comentario.arvore.uuid %}">{{ comentario.arvore.codigo_identificador }}</a></td>
+        <td>{{ comentario.criado_em|date:"d/m/Y H:i" }}</td>
+        <td>{% if comentario.excluido_pelo_autor %}Excluído pelo autor{% elif comentario.oculto %}Oculto{% elif comentario.pendente_moderacao %}Aguardando aprovação{% else %}Publicado{% endif %}</td>
+        <td><a href="{% url 'configuracoes-moderar' comentario.uuid %}">Revisar</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+{% endblock %}
+{% block vazio %}Nenhum comentário encontrado{% endblock %}

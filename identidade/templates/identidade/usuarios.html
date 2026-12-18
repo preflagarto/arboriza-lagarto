@@ -1,0 +1,19 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Usuários{% endblock %}
+{% block nome_painel %}Usuários{% endblock %}
+{% block descricao %}Gerencie o acesso de técnicos e administradores à equipe municipal.{% endblock %}
+{% block adicionar %}<a class="btn btn--primary" href="{% url 'configuracoes-novo-usuario' %}">Cadastrar usuário</a>{% endblock %}
+{% block tabela %}
+  <thead><tr><th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>
+    {% for conta in pagina %}
+      <tr>
+        <td>{{ conta.nome_completo }}</td><td>{{ conta.servidor.matricula }}</td>
+        <td>{{ conta.servidor.cargo }}</td><td>{{ conta.get_perfil_display }}</td>
+        <td>{{ conta.is_active|yesno:"Ativa,Inativa" }}</td>
+        <td><a href="{% url 'configuracoes-editar-usuario' conta.uuid %}" aria-label="Editar {{ conta.nome_completo }}">Editar</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+{% endblock %}
+{% block vazio %}Nenhuma conta encontrada{% endblock %}

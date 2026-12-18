@@ -38,6 +38,17 @@
           </div>
         </details>
       {% endif %}
+      {% if user.is_superuser %}
+        <details open>
+          <summary>Configurações</summary>
+          <div class="links-grupo">
+            <a href="{% url 'configuracoes-usuarios' %}" {% if rota == 'configuracoes-usuarios' or rota == 'configuracoes-novo-usuario' or rota == 'configuracoes-editar-usuario' %}aria-current="page"{% endif %}>Usuários</a>
+            <a href="{% url 'configuracoes-condicoes' %}" {% if rota == 'configuracoes-condicoes' %}aria-current="page"{% endif %}>Condições fitossanitárias</a>
+            <a href="{% url 'configuracoes-comentarios' %}" {% if rota == 'configuracoes-comentarios' or rota == 'configuracoes-moderar' %}aria-current="page"{% endif %}>Comentários</a>
+            <a href="{% url 'configuracoes-auditoria' %}" {% if rota == 'configuracoes-auditoria' %}aria-current="page"{% endif %}>Histórico de alterações</a>
+          </div>
+        </details>
+      {% endif %}
       {% endwith %}
     </nav>
     <div class="sessao" id="sessao-gestao">

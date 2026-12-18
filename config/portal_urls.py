@@ -1,13 +1,16 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path, register_converter
 
+from auditoria.gestao import historico
 from auditoria.views import Auditoria
 from catalogos import bairros, especies
+from catalogos.condicoes import condicoes
 from catalogos.views import EditarParametro, Parametros
-from identidade import conta
+from identidade import conta, gestao
 from identidade.primeiro_admin import primeiro_administrador
 from identidade.views import ServidorAdministrado
 from inventario import arquivos, portal
+from participacao import moderacao
 from participacao.painel import consulta_denuncia, fila
 from participacao.portal import denunciar, escrever_comentario
 from participacao.views import ComentariosArvore, FilaModeracao, MeuComentario, Moderar
@@ -59,6 +62,29 @@ urlpatterns = [
     path("gestao/bairros/", bairros.listar, name="listar-bairros"),
     path("gestao/bairros/cadastrar/", bairros.cadastrar, name="cadastrar-bairro"),
     path("gestao/", portal.painel, name="painel-equipe"),
+    path("gestao/configuracoes/", gestao.usuarios, name="configuracoes-usuarios"),
+    path(
+        "gestao/configuracoes/usuarios/novo/",
+        gestao.usuario,
+        name="configuracoes-novo-usuario",
+    ),
+    path(
+        "gestao/configuracoes/usuarios/<uuid:uuid>/",
+        gestao.usuario,
+        name="configuracoes-editar-usuario",
+    ),
+    path("gestao/configuracoes/condicoes/", condicoes, name="configuracoes-condicoes"),
+    path(
+        "gestao/configuracoes/comentarios/",
+        moderacao.comentarios,
+        name="configuracoes-comentarios",
+    ),
+    path(
+        "gestao/configuracoes/comentarios/<uuid:uuid>/",
+        moderacao.moderar,
+        name="configuracoes-moderar",
+    ),
+    path("gestao/configuracoes/auditoria/", historico, name="configuracoes-auditoria"),
     path("transparencia/", portal.transparencia, name="transparencia"),
     path("denuncias/nova/", denunciar, name="denunciar"),
     path(

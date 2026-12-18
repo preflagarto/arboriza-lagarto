@@ -1,0 +1,4 @@
+{% extends 'portal/form_configuracao.html' %}
+{% block titulo %}{% if editando %}Editar usuário{% else %}Cadastrar usuário{% endif %}{% endblock %}
+{% block nome_painel %}{% if editando %}Editar usuário{% else %}Cadastrar usuário{% endif %}{% endblock %}
+{% block voltar %}<a href="{% url 'configuracoes-usuarios' %}">Voltar aos usuários</a>{% endblock %}

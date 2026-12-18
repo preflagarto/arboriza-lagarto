@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from .models import Perfil, Servidor, Usuario
 from .permissoes import Administrador
+from .selectors import contas_funcionais
 from .services import criar_usuario, editar_servidor
 
 
@@ -25,9 +26,7 @@ class CadastroServidor(APIView):
     def get(self, request):
         return Response(
             list(
-                Usuario.objects.filter(servidor__isnull=False)
-                .order_by("nome_completo")
-                .values(
+                contas_funcionais().values(
                     "uuid",
                     "nome_completo",
                     "perfil",

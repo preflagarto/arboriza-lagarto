@@ -4,7 +4,15 @@ from uuid import UUID
 
 from django.db.models import Count, OuterRef, Prefetch, Q, QuerySet, Subquery
 
+from catalogos.selectors import condicoes_fitossanitarias, opcoes_fitossanitarias
+
 from .models import Arvore, Estado, FotoArvore, FotoIntervencao, Intervencao
+
+
+def rotulo_condicao(campo: str) -> Subquery:
+    return Subquery(
+        condicoes_fitossanitarias().filter(codigo=OuterRef(campo)).values("nome")[:1]
+    )
 
 
 def arvores_publicas(
@@ -15,13 +23,17 @@ def arvores_publicas(
     estado: str = "",
     nativas: bool = False,
 ) -> QuerySet[Arvore]:
-    arvores = Arvore.objects.select_related("especie", "bairro").prefetch_related(
-        Prefetch(
-            "fotos",
-            queryset=FotoArvore.objects.defer("conteudo")
-            .filter(ativa=True)
-            .order_by("-principal", "pk"),
-            to_attr="fotos_publicas",
+    arvores = (
+        Arvore.objects.select_related("especie", "bairro")
+        .annotate(rotulo_estado=rotulo_condicao("estado_fitossanitario"))
+        .prefetch_related(
+            Prefetch(
+                "fotos",
+                queryset=FotoArvore.objects.defer("conteudo")
+                .filter(ativa=True)
+                .order_by("-principal", "pk"),
+                to_attr="fotos_publicas",
+            )
         )
     )
     if nativas:
@@ -86,6 +98,7 @@ def pontos_do_mapa(**filtros) -> QuerySet:
             "codigo_identificador",
             "especie__nome_popular",
             "estado_fitossanitario",
+            "rotulo_estado",
             "especie__nome_cientifico",
             "bairro__nome",
             "endereco_referencia",
@@ -97,6 +110,10 @@ def pontos_do_mapa(**filtros) -> QuerySet:
 def historico_arvore(arvore: Arvore) -> QuerySet[Intervencao]:
     return (
         Intervencao.objects.filter(arvore=arvore)
+        .annotate(
+            rotulo_estado_anterior=rotulo_condicao("estado_anterior"),
+            rotulo_estado_resultante=rotulo_condicao("estado_resultante"),
+        )
         .order_by("-data_intervencao", "-pk")
         .prefetch_related(
             Prefetch("fotos", queryset=FotoIntervencao.objects.defer("conteudo"))
@@ -182,7 +199,7 @@ def painel_transparencia(inicio: date | None, hoje: date) -> dict:
     )
     estados = []
     acumulado = 0
-    for valor, nome in Estado.choices:
+    for valor, nome in opcoes_fitossanitarias():
         quantidade = contagens.get(valor, 0)
         percentual = 100 * quantidade / total if total else 0
         estados.append(
@@ -208,6 +225,7 @@ def painel_transparencia(inicio: date | None, hoje: date) -> dict:
         .annotate(total=Count("pk"))
         .order_by("-total", "especie__nome_cientifico")[:10],
         "acoes": acoes.select_related("arvore__bairro")
+        .annotate(rotulo_estado_resultante=rotulo_condicao("estado_resultante"))
         .defer("parecer_tecnico")
         .order_by("-data_intervencao", "-pk")[:10],
     }

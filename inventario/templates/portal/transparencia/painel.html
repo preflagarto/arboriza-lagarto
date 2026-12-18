@@ -59,7 +59,7 @@
       <div class="tp-linha"><div><h2>Ações públicas de manejo</h2><p>Até dez intervenções mais recentes no período.</p></div><a class="btn btn--secondary" href="{% url 'mapa' %}">Ver pontos no mapa</a></div>
       {% if acoes %}<div class="tp-tabela" tabindex="0" role="region" aria-label="Intervenções registradas"><table>
         <thead><tr><th>Data</th><th>Ação executada</th><th>Bairro</th><th>Árvore</th><th>Estado após a ação</th></tr></thead>
-        <tbody>{% for acao in acoes %}<tr><td>{{ acao.data_intervencao|date:"d/m/Y" }}</td><td>{{ acao.get_tipo_acao_display }}</td><td>{{ acao.arvore.bairro.nome }}</td><td><a href="{% url 'arvore-publica' acao.arvore.uuid %}">{{ acao.arvore.codigo_identificador }}</a></td><td>{{ acao.get_estado_resultante_display }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for acao in acoes %}<tr><td>{{ acao.data_intervencao|date:"d/m/Y" }}</td><td>{{ acao.get_tipo_acao_display }}</td><td>{{ acao.arvore.bairro.nome }}</td><td><a href="{% url 'arvore-publica' acao.arvore.uuid %}">{{ acao.arvore.codigo_identificador }}</a></td><td>{{ acao.rotulo_estado_resultante }}</td></tr>{% endfor %}</tbody>
       </table></div>{% else %}<p>Nenhuma intervenção registrada no período.</p>{% endif %}
     </section>
     <details class="tp-card"><summary>Espécies predominantes</summary><ol>{% for e in especies %}<li>{{ e.especie__nome_popular }} · <em>{{ e.especie__nome_cientifico }}</em> · {{ e.total }}</li>{% empty %}<li>Nenhuma espécie inventariada no período.</li>{% endfor %}</ol></details>

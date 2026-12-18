@@ -2,6 +2,8 @@ from django.db import models
 
 from comum.models import Foto, RegistroDatado, RegistroPublico
 
+from .validadores import validar_condicao
+
 
 class Porte(models.TextChoices):
     PEQUENO = "PEQUENO", "Pequeno"
@@ -31,7 +33,9 @@ class Arvore(RegistroDatado):
         "identidade.Servidor", on_delete=models.PROTECT
     )
     porte_estimado = models.CharField(max_length=20, choices=Porte)
-    estado_fitossanitario = models.CharField(max_length=25, choices=Estado)
+    estado_fitossanitario = models.CharField(
+        max_length=25, validators=[validar_condicao]
+    )
     endereco_referencia = models.CharField(max_length=255)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
@@ -53,10 +57,7 @@ class Arvore(RegistroDatado):
                 name="arvore_ponto_wgs84",
             ),
             models.CheckConstraint(
-                condition=models.Q(
-                    porte_estimado__in=Porte.values,
-                    estado_fitossanitario__in=Estado.values,
-                ),
+                condition=models.Q(porte_estimado__in=Porte.values),
                 name="arvore_classificacao_valida",
             ),
         ]
@@ -88,18 +89,14 @@ class Intervencao(RegistroPublico):
     tipo_acao = models.CharField(max_length=35, choices=Acao)
     data_intervencao = models.DateField()
     parecer_tecnico = models.TextField()
-    estado_anterior = models.CharField(max_length=25, choices=Estado)
-    estado_resultante = models.CharField(max_length=25, choices=Estado)
+    estado_anterior = models.CharField(max_length=25, validators=[validar_condicao])
+    estado_resultante = models.CharField(max_length=25, validators=[validar_condicao])
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(
-                    tipo_acao__in=Acao.values,
-                    estado_anterior__in=Estado.values,
-                    estado_resultante__in=Estado.values,
-                ),
+                condition=models.Q(tipo_acao__in=Acao.values),
                 name="intervencao_valida",
             ),
             models.CheckConstraint(

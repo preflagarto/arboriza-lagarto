@@ -27,6 +27,7 @@ class Comentario(RegistroDatado):
     cidadao = models.ForeignKey("identidade.Cidadao", on_delete=models.PROTECT)
     texto = models.TextField()
     oculto = models.BooleanField(default=False)
+    pendente_moderacao = models.BooleanField(default=False, db_default=False)
     motivo_moderacao = models.CharField(max_length=500, blank=True)
     administrador_moderacao = models.ForeignKey(
         "identidade.Servidor", on_delete=models.PROTECT, null=True, blank=True
@@ -45,6 +46,18 @@ class Comentario(RegistroDatado):
                     & ~models.Q(motivo_moderacao="")
                 ),
                 name="comentario_moderacao_identificada",
+            )
+        ]
+
+
+class ConfiguracaoComentarios(RegistroDatado):
+    publicacao_ativa = models.BooleanField(default=True)
+    moderacao_previa = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(pk=1), name="configuracao_comentarios_unica"
             )
         ]
 

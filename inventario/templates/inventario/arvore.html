@@ -18,7 +18,7 @@
   </figure>
   <div class="resumo-exemplar">
     <div class="selos-arvore">
-      <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.get_estado_fitossanitario_display }}</span>
+      <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.rotulo_estado }}</span>
       {% if arvore.especie.nativa != None %}<span class="badge badge--neutral">{{ arvore.especie.nativa|yesno:"Espécie nativa,Espécie exótica" }}</span>{% endif %}
     </div>
     <h1>{{ arvore.especie.nome_popular }}</h1>
@@ -46,7 +46,7 @@
         {% for i in intervencoes %}<li>
           <time datetime="{{ i.data_intervencao|date:'Y-m-d' }}">{{ i.data_intervencao|date:"d/m/Y" }}</time>
           <h3>{{ i.get_tipo_acao_display }}</h3><p>{{ i.parecer_tecnico }}</p>
-          <p>{{ i.get_estado_anterior_display }} → {{ i.get_estado_resultante_display }}</p>
+          <p>{{ i.rotulo_estado_anterior }} → {{ i.rotulo_estado_resultante }}</p>
           <div class="galeria-arvore">{% for foto in i.fotos.all %}
             <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy"></a>
           {% endfor %}</div>
@@ -86,6 +86,7 @@
   {% for c in comentarios %}<article>
     <strong>{{ c.cidadao.usuario.nome_completo }}</strong> · <time datetime="{{ c.criado_em|date:'c' }}">{{ c.criado_em }}</time>
     <p>{{ c.texto }}</p>
+    {% if c.pendente_moderacao %}<p role="status">Aguardando moderação.</p>{% endif %}
     {% if user.cidadao_id == c.cidadao_id %}
       <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">
         {% csrf_token %}<input type="hidden" name="comentario" value="{{ c.uuid }}">
@@ -94,10 +95,16 @@
       </form>
     {% endif %}
   </article>{% empty %}<p>Nenhum comentário publicado.</p>{% endfor %}
-  {% if user.cidadao_id %}
+  {% if not politica_comentarios.publicacao_ativa %}
+    <p>O envio de novos comentários está desativado.</p>
+  {% elif user.cidadao_id %}
     <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}
       <label>Seu comentário <textarea name="texto" required></textarea></label>
-      <button class="btn btn--primary">Publicar</button>
+      {% if politica_comentarios.moderacao_previa %}
+        <button class="btn btn--primary">Enviar para moderação</button>
+      {% else %}
+        <button class="btn btn--primary">Publicar</button>
+      {% endif %}
     </form>
   {% elif not user.is_authenticated %}<a href="{% url 'conta-login' %}?next={{ request.path }}">Entre para comentar</a>{% endif %}
 </section>
