@@ -60,7 +60,11 @@ class FiltrosUsuarios(forms.Form):
 
 class AcessoCidadaos(forms.Form):
     acesso_ativo = forms.BooleanField(
-        label="Permitir cadastro e login de cidadãos", required=False
+        label="Permitir cadastro e login de cidadãos",
+        required=False,
+        widget=forms.CheckboxInput(
+            attrs={"role": "switch", "aria-describedby": "descricao-acesso-cidadaos"}
+        ),
     )
 
 

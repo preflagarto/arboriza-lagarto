@@ -1,28 +1,48 @@
 {% extends 'portal/base_listagem.html' %}
+{% load static %}
+{% block recursos %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'identidade/usuarios.css' %}">
+{% endblock %}
+{% block classe_corpo %}{{ block.super }} gestao-usuarios{% endblock %}
 {% block titulo %}Usuários{% endblock %}
 {% block nome_painel %}Usuários{% endblock %}
 {% block descricao %}Gerencie as contas da equipe municipal e dos cidadãos.{% endblock %}
-{% block adicionar %}<a class="btn btn--primary" href="{% url 'configuracoes-novo-usuario' %}">Cadastrar usuário</a>{% endblock %}
+{% block adicionar %}
+  <a class="btn btn--primary" href="{% url 'configuracoes-novo-usuario' %}"><span aria-hidden="true">+</span> Cadastrar usuário</a>
+{% endblock %}
 {% block formulario_registro %}
-  <section class="registros formulario-configuracao" aria-label="Acesso de cidadãos">
-    <form method="post">
-      {% csrf_token %}
-      {{ acesso.as_p }}
-      <button class="btn btn--primary">Salvar acesso de cidadãos</button>
-    </form>
-  </section>
+  {% include 'identidade/_acesso_cidadaos.html' %}
 {% endblock %}
 {% block tabela %}
-  <thead><tr><th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
+  <thead>
+    <tr>
+      <th scope="col">Nome</th>
+      <th scope="col">Matrícula</th>
+      <th scope="col">Cargo</th>
+      <th scope="col">Perfil</th>
+      <th scope="col">Situação</th>
+      <th scope="col">Ações</th>
+    </tr>
+  </thead>
   <tbody>
     {% for conta in pagina %}
       <tr>
-        <td>{{ conta.nome_completo }}</td>
-        <td>{{ conta.servidor.matricula|default:"—" }}</td>
+        <th scope="row">
+          <span class="usuario-nome">
+            <span class="usuario-inicial" aria-hidden="true">{{ conta.nome_completo|first|upper }}</span>
+            <span>{{ conta.nome_completo }}</span>
+          </span>
+        </th>
+        <td class="usuario-matricula">{{ conta.servidor.matricula|default:"—" }}</td>
         <td>{{ conta.servidor.cargo|default:"—" }}</td>
         <td>{% if conta.cidadao_id %}Cidadão{% else %}{{ conta.get_perfil_display }}{% endif %}</td>
-        <td>{{ conta.is_active|yesno:"Ativa,Inativa" }}</td>
-        <td><a href="{% url 'configuracoes-editar-usuario' conta.uuid %}" aria-label="Editar {{ conta.nome_completo }}">Editar</a></td>
+        <td>
+          <span class="badge {% if conta.is_active %}badge--success{% else %}badge--neutral{% endif %}">
+            {{ conta.is_active|yesno:"Ativa,Inativa" }}
+          </span>
+        </td>
+        <td><a class="btn btn--sm btn--secondary" href="{% url 'configuracoes-editar-usuario' conta.uuid %}" aria-label="Editar {{ conta.nome_completo }}">Editar</a></td>
       </tr>
     {% endfor %}
   </tbody>
