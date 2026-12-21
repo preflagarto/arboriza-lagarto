@@ -1,0 +1,9 @@
+{% if comentario.excluido_pelo_autor %}
+  <span class="badge badge--neutral">Excluído pelo autor</span>
+{% elif comentario.oculto %}
+  <span class="badge badge--neutral">Oculto</span>
+{% elif comentario.pendente_moderacao %}
+  <span class="badge badge--warning">Aguardando aprovação</span>
+{% else %}
+  <span class="badge badge--success">Publicado</span>
+{% endif %}

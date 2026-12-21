@@ -1,27 +1,48 @@
 {% extends 'portal/base_listagem.html' %}
+{% load static %}
+{% block recursos %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'participacao/comentarios.css' %}">
+{% endblock %}
+{% block classe_corpo %}{{ block.super }} gestao-comentarios{% endblock %}
 {% block titulo %}Comentários{% endblock %}
 {% block nome_painel %}Comentários{% endblock %}
+{% block descricao %}Configure a publicação e revise os comentários do catálogo.{% endblock %}
 {% block formulario_registro %}
-  <section class="registros formulario-configuracao">
-    <h2>Política de publicação</h2>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button class="btn btn--primary">Salvar política</button>
-    </form>
-  </section>
+  {% include 'participacao/_politica_comentarios.html' %}
 {% endblock %}
 {% block tabela %}
-  <thead><tr><th>Comentário</th><th>Autor</th><th>Árvore</th><th>Data</th><th>Situação</th><th>Ações</th></tr></thead>
+  <thead>
+    <tr>
+      <th scope="col">Comentário</th>
+      <th scope="col" class="comentarios-situacao-coluna">Situação</th>
+      <th scope="col" class="comentarios-acao">Ações</th>
+    </tr>
+  </thead>
   <tbody>
     {% for comentario in pagina %}
-      <tr>
-        <td>{{ comentario.texto|truncatechars:100 }}</td><td>{{ comentario.cidadao.usuario.nome_completo }}</td>
-        <td><a href="{% url 'arvore-publica' comentario.arvore.uuid %}">{{ comentario.arvore.codigo_identificador }}</a></td>
-        <td>{{ comentario.criado_em|date:"d/m/Y H:i" }}</td>
-        <td>{% if comentario.excluido_pelo_autor %}Excluído pelo autor{% elif comentario.oculto %}Oculto{% elif comentario.pendente_moderacao %}Aguardando aprovação{% else %}Publicado{% endif %}</td>
-        <td><a href="{% url 'configuracoes-moderar' comentario.uuid %}">Revisar</a></td>
-      </tr>
+      {% with autor=comentario.cidadao.usuario.nome_completo %}
+        <tr>
+          <td>
+            <p class="comentarios-texto">{{ comentario.texto|truncatechars:100 }}</p>
+            <div class="comentarios-metadados">
+              {% if autor %}<span class="comentarios-autor">{{ autor }}</span>{% endif %}
+              <a class="comentarios-arvore" href="{% url 'arvore-publica' comentario.arvore.uuid %}">
+                <span class="sr-only">Árvore </span>{{ comentario.arvore.codigo_identificador }}
+              </a>
+              <time datetime="{{ comentario.criado_em|date:'c' }}">{{ comentario.criado_em|date:"d/m/Y H:i" }}</time>
+            </div>
+            <div class="comentarios-situacao-compacta">
+              {% include 'participacao/_situacao_comentario.html' %}
+            </div>
+          </td>
+          <td class="comentarios-situacao-coluna">{% include 'participacao/_situacao_comentario.html' %}</td>
+          <td class="comentarios-acao">
+            <a class="btn btn--sm btn--secondary" href="{% url 'configuracoes-moderar' comentario.uuid %}"
+              aria-label="Revisar comentário{% if autor %} de {{ autor }}{% endif %}">Revisar</a>
+          </td>
+        </tr>
+      {% endwith %}
     {% endfor %}
   </tbody>
 {% endblock %}

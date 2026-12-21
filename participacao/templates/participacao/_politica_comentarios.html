@@ -1,0 +1,20 @@
+<section class="registros politica-comentarios" aria-labelledby="titulo-politica-comentarios">
+  <header class="politica-comentarios-cabecalho">
+    <h2 id="titulo-politica-comentarios">Política de publicação</h2>
+  </header>
+  <form method="post" aria-labelledby="titulo-politica-comentarios">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="politica-comentarios-opcoes">
+      {% for campo in form %}
+        <div class="politica-comentarios-campo">
+          <label class="politica-comentarios-opcao">
+            {{ campo }} <span>{{ campo.label }}</span>
+          </label>
+          {{ campo.errors }}
+        </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn--primary" type="submit">Salvar política</button>
+  </form>
+</section>
