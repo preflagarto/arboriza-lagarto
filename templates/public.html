@@ -13,8 +13,7 @@
 
 /* Identidade SEMDU / Prefeitura e créditos do levantamento */
 .institucional-strip{background:#f7faff;color:#163b7c;border-bottom:1px solid #d7e5f0}
-.institutional-wrap{max-width:1160px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:center;gap:20px}
-.institutional-wordmark{display:block;width:min(100%,970px);height:auto;max-height:115px;object-fit:contain;object-position:center}
+.institutional-wrap{max-width:1160px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:center}
 .institutional-seal{display:block;width:74px;height:74px;flex:none;object-fit:cover;border-radius:13px}
 .institucional-strip-bottom{border-top:1px solid #cbdcde;border-bottom:0}
 .team-section{padding:65px 0 70px;background:#eaf1ed;color:#214535}
@@ -23,7 +22,7 @@
 .team-member{background:#fff;border:1px solid #d8e7d8;border-left:3px solid #368165;padding:16px 18px;border-radius:4px}
 .team-member strong{display:block;font-size:14px;letter-spacing:0;color:#1c4331}
 .team-member span{display:block;font-size:12px;line-height:1.45;color:#657c6a;margin-top:5px}
-@media(max-width:680px){.institutional-wrap{padding:12px 12px;gap:9px}.institutional-seal{width:46px;height:46px;border-radius:7px}.institutional-wordmark{min-width:0;max-height:72px}.team-section{padding:45px 0}.team-grid{grid-template-columns:1fr;gap:10px}}
+@media(max-width:680px){.institutional-wrap{padding:12px}.institutional-seal{width:46px;height:46px;border-radius:7px}.team-section{padding:45px 0}.team-grid{grid-template-columns:1fr;gap:10px}}
 @media print{.team-section{padding:22px 0}.team-member{break-inside:avoid}}
 
 </style>
@@ -31,7 +30,6 @@
 <body>
 <div class="institucional-strip" aria-label="Identidade institucional">
   <div class="institutional-wrap">
-    <img class="institutional-wordmark" src="{{ logos.semdu }}" alt="Secretaria Municipal de Desenvolvimento Urbano — Prefeitura de Lagarto" />
     <img class="institutional-seal" src="{{ logos.brasao }}" alt="Brasão do Município de Lagarto" />
   </div>
 </div>
@@ -74,7 +72,6 @@
 <footer class="footer"><div class="wrap footer-inner"><div><strong>✳ ARBORIZA LAGARTO</strong> · INVENTÁRIO BOTÂNICO</div><span>LAGARTO · SERGIPE · BRASIL</span></div></footer>
 <div class="institucional-strip institucional-strip-bottom" aria-label="Identidade institucional no rodapé">
   <div class="institutional-wrap">
-    <img class="institutional-wordmark" src="{{ logos.semdu }}" alt="Secretaria Municipal de Desenvolvimento Urbano — Prefeitura de Lagarto" loading="lazy" />
     <img class="institutional-seal" src="{{ logos.brasao }}" alt="Brasão do Município de Lagarto" loading="lazy" />
   </div>
 </div>

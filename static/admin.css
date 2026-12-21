@@ -10,10 +10,9 @@
 .logout-button:hover { background: #edf4ec; }
 
 /* Assinatura institucional também presente nas páginas administrativas. */
-.admin-brand-strip{background:#f7faff;border-block:1px solid #d7e5f0;display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 25px}
-.admin-brand-strip img:first-child{display:block;max-width:min(720px,calc(100% - 70px));width:100%;height:auto;max-height:82px;object-fit:contain}
+.admin-brand-strip{background:#f7faff;border-block:1px solid #d7e5f0;display:flex;justify-content:center;align-items:center;padding:10px 25px}
 .admin-brand-strip .admin-crest{width:56px;height:56px;flex:none;object-fit:cover;border-radius:7px}
-@media(max-width:600px){.admin-brand-strip{gap:8px;padding:8px}.admin-brand-strip img:first-child{max-width:calc(100% - 48px)}.admin-brand-strip .admin-crest{height:40px;width:40px}}
+@media(max-width:600px){.admin-brand-strip{padding:8px}.admin-brand-strip .admin-crest{height:40px;width:40px}}
 
 /* Exportação HTML estática: principal ação do painel */
 .export-quick-actions{display:flex;align-items:center;justify-content:space-between;gap:26px;margin:26px 0 26px;padding:26px 30px;background:#e9f5e8;border:2px solid #41916e;border-radius:16px;color:#19432e}

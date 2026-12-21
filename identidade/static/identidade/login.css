@@ -14,7 +14,6 @@ footer { border-top: 1px solid var(--borda); font-size: .85rem; }
 .barra, .linha, .marca { display: flex; align-items: center; gap: 1rem; }
 .barra, .linha { justify-content: space-between; flex-wrap: wrap; }
 .barra { max-width: 1280px; margin: auto; padding: 1rem max(1rem, 3vw); }
-.barra img { width: min(36vw, 170px); height: auto; }
 main {
     width: min(440px, calc(100% - 2rem));
     margin: auto;

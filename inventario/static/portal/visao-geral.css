@@ -11,6 +11,7 @@
 .menu-recolhido .marca > :not(button), .menu-recolhido .lateral nav, .menu-recolhido .sessao { display: none; }
 .visao-geral main { padding: 0; min-width: 0; }
 .cabecalho-painel, .cabecalho-secao, .acoes-painel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.acoes-painel:empty { display: none; }
 .cabecalho-painel { position: sticky; top: 0; z-index: 2; background: white; padding: 1rem 1.5rem; border-bottom: 1px solid #dbe5d9; }
 .cabecalho-painel h1 { font: 600 1.5rem/1.25 var(--font-display); }
 .cabecalho-painel p, .cabecalho-secao p { font-size: .875rem; }

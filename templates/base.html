@@ -23,13 +23,13 @@
     </aside>
     <div class="workspace">
       <header class="topbar"><span class="breadcrumbs">PROJETO DE ARBORIZAÇÃO <span class="crumb-slash">/</span> LAGARTO, SERGIPE</span><span class="topbar-pill">🌱 INVENTÁRIO BOTÂNICO</span></header>
-      <div class="admin-brand-strip" aria-label="Identidade institucional"><img src="{{ url_for('static', filename='semdu_prefeitura.png') }}" alt="SEMDU e Prefeitura de Lagarto"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
+      <div class="admin-brand-strip" aria-label="Identidade institucional"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
       <main class="main-content">
         {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, msg in messages %}<div class="flash {{ category }}" role="status">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
         {% block content %}{% endblock %}
       </main>
       <footer class="app-footer">Arboriza Lagarto <span>·</span> Gerador de páginas botânicas <span>·</span> Gerador de HTML estático</footer>
-      <div class="admin-brand-strip" aria-label="Identidade institucional"><img src="{{ url_for('static', filename='semdu_prefeitura.png') }}" alt="SEMDU e Prefeitura de Lagarto"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
+      <div class="admin-brand-strip" aria-label="Identidade institucional"><img class="admin-crest" src="{{ url_for('static', filename='brasao_lagarto.webp') }}" alt="Brasão de Lagarto"></div>
     </div>
   </div>
 </body>

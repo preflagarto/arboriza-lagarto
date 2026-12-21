@@ -23,7 +23,6 @@ def filename_for(tree: dict) -> str:
     return f"arvore-{tree['id']:04d}.html"
 
 
-LOGO_SEMDU = BASE_DIR / "static" / "semdu_prefeitura.png"
 LOGO_BRASAO = BASE_DIR / "static" / "brasao_lagarto.webp"
 EQUIPE_TECNICA = [
     ("Arthur Sérgio de Almeida Reis", "Prefeito do Município de Lagarto"),
@@ -40,8 +39,6 @@ EQUIPE_TECNICA = [
 
 def institutional_assets() -> dict:
     return {
-        "semdu": "data:image/png;base64,"
-        + base64.b64encode(LOGO_SEMDU.read_bytes()).decode("ascii"),
         "brasao": "data:image/webp;base64,"
         + base64.b64encode(LOGO_BRASAO.read_bytes()).decode("ascii"),
     }

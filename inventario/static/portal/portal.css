@@ -993,12 +993,6 @@ a:focus-visible {
   color: var(--on-surface-variant);
 }
 
-.footer-semdu {
-  height: 40px;
-  width: auto;
-  object-fit: contain;
-}
-
 /* Responsive Breakpoints */
 @media (min-width: 640px) {
   .metrics-grid {

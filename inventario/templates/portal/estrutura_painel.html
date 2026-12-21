@@ -13,10 +13,7 @@
 {% block conteudo %}
 <header class="cabecalho-painel">
   <div><h1>{% block nome_painel %}{% endblock %}</h1><p>{% block descricao %}{% endblock %}</p></div>
-  <div class="acoes-painel">
-    <img src="{% static 'portal/semdu_prefeitura.png' %}" width="150" alt="SEMDU e Prefeitura de Lagarto">
-    {% block adicionar %}{% endblock %}
-  </div>
+  <div class="acoes-painel">{% block adicionar %}{% endblock %}</div>
 </header>
 <div class="corpo-painel {% block classe_corpo %}{% endblock %}">
   {% block corpo_painel %}{% endblock %}
