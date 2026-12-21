@@ -1,0 +1,69 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__columns">
+      <div class="site-footer__brand">
+        <img class="site-footer__crest" src="{% static 'portal/brasao_lagarto.webp' %}" alt="" width="40" height="40" loading="lazy">
+        <p class="site-footer__title">Projeto Arboriza — Prefeitura Municipal de Lagarto</p>
+        <p>Secretaria Municipal de Desenvolvimento Urbano (SEMDU) • Transparência Ambiental</p>
+      </div>
+      <section id="rodape-institucional" class="site-footer__area" aria-labelledby="titulo-rodape-institucional">
+        <h2 id="titulo-rodape-institucional">Institucional</h2>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      </section>
+      <section id="rodape-links" class="site-footer__area" aria-labelledby="titulo-rodape-links">
+        <h2 id="titulo-rodape-links">Links úteis</h2>
+        {% comment %}Substitua os itens de exemplo pelos links oficiais.{% endcomment %}
+        <ul>
+          <li>Lorem ipsum dolor sit amet</li>
+          <li>Consectetur adipiscing elit</li>
+          <li>Ut enim ad minim veniam</li>
+        </ul>
+        <div class="site-footer__social">
+          <h3>Redes sociais</h3>
+          {% comment %}Ao informar os perfis oficiais, transforme cada ícone em um link com o mesmo rótulo acessível.{% endcomment %}
+          <ul role="list">
+            <li>
+              <span class="site-footer__social-icon" role="img" aria-label="Instagram" title="Instagram">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span class="site-footer__social-icon" role="img" aria-label="Facebook" title="Facebook">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M14 22v-9h3l.45-3.5H14V7.25c0-1 .28-1.75 1.75-1.75h1.88V2.37C17.3 2.32 16.19 2 14.9 2c-2.7 0-4.55 1.65-4.55 4.7v2.8H7.3V13h3.05v9H14z"/>
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span class="site-footer__social-icon" role="img" aria-label="YouTube" title="YouTube">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <rect x="2.5" y="5.5" width="19" height="13" rx="3"/>
+                  <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section id="rodape-contato" class="site-footer__area" aria-labelledby="titulo-rodape-contato">
+        <h2 id="titulo-rodape-contato">Contato rápido</h2>
+        {% comment %}Substitua os exemplos pelos canais de contato e horários oficiais.{% endcomment %}
+        <dl class="site-footer__contact">
+          <div><dt>E-mail</dt><dd>Lorem ipsum dolor sit amet</dd></div>
+          <div><dt>Telefone</dt><dd>Lorem ipsum dolor sit amet</dd></div>
+          <div><dt>Atendimento</dt><dd>Consectetur adipiscing elit</dd></div>
+        </dl>
+      </section>
+    </div>
+    <div id="rodape-creditos" class="site-footer__bottom">
+      <p class="site-footer__credit"><span>Autoria</span> <strong>DTI - DEPARTAMENTO DE TECNOLOGIA DA INFORMAÇÃO</strong></p>
+      {% comment %}Substitua o exemplo pelo aviso legal da faixa inferior.{% endcomment %}
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    </div>
+  </div>
+</footer>

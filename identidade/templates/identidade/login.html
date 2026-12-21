@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Entrar · Arboriza Lagarto</title>
     <link rel="stylesheet" href="{% static 'identidade/login.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
     <script defer src="{% static 'identidade/login.js' %}"></script>
 </head>
 <body>
@@ -41,7 +42,6 @@
             {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a>{% endif %}
         </div>
     </main>
-    <footer><div class="barra"><span>Projeto Arboriza — Prefeitura Municipal de Lagarto</span>
-        <span>Secretaria Municipal de Desenvolvimento Urbano (SEMDU)</span></div></footer>
+    {% include 'portal/rodape.html' %}
 </body>
 </html>
