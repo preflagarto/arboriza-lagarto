@@ -1,0 +1,202 @@
+.condicoes-fitossanitarias {
+  --condicoes-espaco: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(17rem, 5fr) minmax(0, 8fr);
+  align-items: start;
+  gap: var(--condicoes-espaco);
+}
+
+.condicoes-fitossanitarias > .registros {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.condicoes-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  min-height: 5.25rem;
+  padding: 1rem var(--condicoes-espaco);
+  border-bottom: 1px solid var(--surface-variant);
+}
+
+.condicoes-cabecalho h2 {
+  font: 400 1.375rem / 1.25 var(--font-display);
+}
+
+.condicoes-cabecalho--cadastro {
+  justify-content: flex-start;
+  background: var(--surface-low);
+  color: var(--primary);
+  box-shadow: inset 0 .1875rem var(--primary);
+}
+
+.condicoes-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: var(--radius-md);
+  background: var(--secondary-container);
+}
+
+.condicoes-campos,
+.condicao-campo {
+  display: grid;
+  min-width: 0;
+}
+
+.condicoes-campos {
+  gap: 1.25rem;
+  padding: var(--condicoes-espaco);
+}
+
+.condicao-campo {
+  gap: .375rem;
+}
+
+.condicao-campo label {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.condicao-campo input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--on-surface);
+}
+
+.condicao-campo input[name="codigo"] {
+  font-family: var(--font-mono);
+}
+
+.condicao-campo input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.condicao-campo .helptext,
+.condicoes-fitossanitarias .errorlist {
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+
+.condicao-campo .helptext {
+  color: var(--on-surface-variant);
+}
+
+.condicoes-fitossanitarias .errorlist {
+  margin: 0;
+}
+
+.condicoes-fitossanitarias :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.condicoes-acao {
+  padding: 1rem var(--condicoes-espaco);
+  border-top: 1px solid var(--surface-variant);
+  background: var(--surface);
+}
+
+.condicoes-acao button {
+  width: 100%;
+  min-height: 2.75rem;
+  white-space: normal;
+}
+
+.condicoes-mais {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.condicoes-total {
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.condicoes-cadastradas table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+
+.condicoes-cadastradas thead th {
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.condicoes-cadastradas thead th:first-child {
+  width: 52%;
+}
+
+.condicoes-fitossanitarias .condicoes-cadastradas :is(th, td) {
+  padding: .875rem var(--condicoes-espaco);
+  white-space: normal;
+}
+
+.condicoes-cadastradas tbody th {
+  background: transparent;
+  color: var(--on-surface);
+  font-weight: 600;
+}
+
+.condicoes-cadastradas tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.condicoes-cadastradas code {
+  display: inline-block;
+  max-width: 100%;
+  padding: .25rem .5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-low);
+  color: var(--primary);
+  font: .8125rem / 1.4 var(--font-mono);
+}
+
+.condicoes-fitossanitarias .condicoes-vazio {
+  margin: 0;
+  padding: var(--condicoes-espaco);
+}
+
+@media (max-width: 64rem) {
+  .condicoes-fitossanitarias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .condicoes-fitossanitarias {
+    --condicoes-espaco: 1rem;
+  }
+
+  .condicoes-fitossanitarias .condicoes-cadastradas :is(th, td) {
+    padding-inline: .75rem;
+  }
+
+  .condicoes-cadastradas thead th:first-child {
+    width: 48%;
+  }
+
+  .condicoes-cadastradas code {
+    padding-inline: .375rem;
+    font-size: .75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .condicoes-acao button {
+    transition: none;
+  }
+}

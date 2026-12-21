@@ -1,0 +1,24 @@
+<section class="registros condicoes-cadastro">
+  <header class="condicoes-cabecalho condicoes-cabecalho--cadastro">
+    <span class="condicoes-icone" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8m-8 4h5"/>
+      </svg>
+    </span>
+    <h2 id="nova-condicao">Nova condição</h2>
+  </header>
+  <form method="post" aria-labelledby="nova-condicao">
+    {% csrf_token %}
+    <div class="condicoes-campos">
+      {{ form.non_field_errors }}
+      {% for campo in form %}
+        <div class="condicao-campo">{{ campo.as_field_group }}</div>
+      {% endfor %}
+    </div>
+    <div class="condicoes-acao">
+      <button class="btn btn--primary" type="submit">
+        <span class="condicoes-mais" aria-hidden="true">+</span> Adicionar condição
+      </button>
+    </div>
+  </form>
+</section>
