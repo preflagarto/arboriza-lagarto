@@ -45,7 +45,7 @@
             <div class="tree-card__meta">
               <span class="tree-card__bairro">{{ arvore.bairro.nome }}</span>
               <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">
-                {{ arvore.get_estado_fitossanitario_display }}
+                {{ arvore.rotulo_estado }}
               </span>
             </div>
           </div>

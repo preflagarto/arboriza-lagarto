@@ -9,7 +9,7 @@ from auditoria.services import registrar_acao
 from identidade.models import Usuario
 from identidade.permissoes import servidor_responsavel
 
-from .models import Bairro, CategoriaDenuncia, Especie
+from .models import Bairro, CategoriaDenuncia, CondicaoFitossanitaria, Especie
 
 CATALOGOS: dict[str, type[Bairro] | type[Especie] | type[CategoriaDenuncia]] = {
     "bairros": Bairro,
@@ -55,3 +55,22 @@ def gravar_parametro(
         depois=dados,
     )
     return item
+
+
+@transaction.atomic
+def adicionar_condicao(
+    *, autor: Usuario, codigo: str, nome: str
+) -> CondicaoFitossanitaria:
+    servidor = servidor_responsavel(autor, administrador=True)
+    condicao = CondicaoFitossanitaria(codigo=codigo.strip(), nome=nome.strip())
+    condicao.full_clean()
+    condicao.save()
+    registrar_acao(
+        servidor=servidor,
+        acao=AcaoAuditoria.GESTAO_PARAMETRO,
+        entidade="CONDICAO_FITOSSANITARIA",
+        registro=str(condicao.uuid),
+        antes=None,
+        depois={"codigo": condicao.codigo, "nome": condicao.nome},
+    )
+    return condicao

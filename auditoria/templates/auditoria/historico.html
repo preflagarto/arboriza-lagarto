@@ -1,0 +1,26 @@
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Histórico de alterações{% endblock %}
+{% block nome_painel %}Histórico de alterações{% endblock %}
+{% block descricao %}Consulte os registros de auditoria por responsável, ação e período.{% endblock %}
+{% block tabela %}
+  <thead><tr><th>Data e hora</th><th>Responsável</th><th>Ação</th><th>Registro</th><th>Alteração</th></tr></thead>
+  <tbody>
+    {% for log in pagina %}
+      <tr>
+        <td><time datetime="{{ log.criado_em|date:'c' }}">{{ log.criado_em|date:"d/m/Y H:i:s e" }}</time></td>
+        <td>{{ log.servidor.usuario.nome_completo|default:log.servidor.matricula }}</td>
+        <td>{{ log.get_tipo_acao_display }}</td>
+        <td>{{ log.entidade_afetada }}<br><code>{{ log.id_registro_afetado }}</code></td>
+        <td>
+          <details class="dados-auditoria">
+            <summary>Ver alteração</summary>
+            {% if log.dados_anteriores is not None %}<p>Antes</p><pre>{{ log.dados_anteriores|pprint }}</pre>{% endif %}
+            {% if log.dados_novos is not None %}<p>Depois</p><pre>{{ log.dados_novos|pprint }}</pre>{% endif %}
+            {% if log.ip_origem %}<p>IP de origem {{ log.ip_origem }}</p>{% endif %}
+          </details>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+{% endblock %}
+{% block vazio %}Nenhuma alteração encontrada{% endblock %}

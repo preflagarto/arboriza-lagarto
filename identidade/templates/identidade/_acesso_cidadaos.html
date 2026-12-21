@@ -1,0 +1,16 @@
+<section class="registros acesso-cidadaos" aria-labelledby="titulo-acesso-cidadaos">
+  <div>
+    <h2 id="titulo-acesso-cidadaos">Acesso de cidadãos</h2>
+    <p id="descricao-acesso-cidadaos">Ao desativar, o cadastro e o login de cidadãos ficam indisponíveis.</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {{ acesso.non_field_errors }}
+    {{ acesso.acesso_ativo.errors }}
+    <label class="acesso-cidadaos-controle">
+      {{ acesso.acesso_ativo }}
+      <span>{{ acesso.acesso_ativo.label }}</span>
+    </label>
+    <button class="btn btn--secondary" type="submit">Salvar acesso</button>
+  </form>
+</section>

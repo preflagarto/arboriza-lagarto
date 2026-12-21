@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -17,6 +18,7 @@ from inventario.models import Arvore
 
 from .models import (
     Comentario,
+    ConfiguracaoComentarios,
     Denuncia,
     FotoDenuncia,
     Notificacao,
@@ -25,6 +27,7 @@ from .models import (
     StatusEmail,
     TramitacaoDenuncia,
 )
+from .selectors import configuracao_comentarios
 
 PROXIMOS_STATUS: dict[str, set[str]] = {
     StatusDenuncia.ABERTA: {StatusDenuncia.EM_ANALISE},
@@ -134,8 +137,16 @@ def cidadao_responsavel(autor: Usuario) -> Cidadao:
 @transaction.atomic
 def comentar(*, autor: Usuario, arvore_uuid: UUID, texto: str) -> Comentario:
     cidadao = cidadao_responsavel(autor)
+    politica = configuracao_comentarios()
+    if not politica.publicacao_ativa:
+        raise ValidationError("O envio de novos comentários está desativado.")
     arvore = Arvore.objects.get(uuid=arvore_uuid)
-    comentario = Comentario(arvore=arvore, cidadao=cidadao, texto=texto.strip())
+    comentario = Comentario(
+        arvore=arvore,
+        cidadao=cidadao,
+        texto=texto.strip(),
+        pendente_moderacao=politica.moderacao_previa,
+    )
     comentario.full_clean()
     comentario.save()
     return comentario
@@ -149,19 +160,47 @@ def alterar_comentario(*, autor: Usuario, uuid: UUID, texto: str | None) -> None
     )
     if texto is None:
         item.excluido_pelo_autor = True
-    else:
+    elif texto.strip() != item.texto:
         item.texto = texto.strip()
+        if not item.oculto and configuracao_comentarios().moderacao_previa:
+            item.pendente_moderacao = True
+            item.administrador_moderacao = None
+            item.moderado_em = None
     item.full_clean()
-    item.save(update_fields=["texto", "excluido_pelo_autor", "atualizado_em"])
+    item.save(
+        update_fields=[
+            "texto",
+            "excluido_pelo_autor",
+            "pendente_moderacao",
+            "administrador_moderacao",
+            "moderado_em",
+            "atualizado_em",
+        ]
+    )
 
 
 @transaction.atomic
-def moderar_comentario(*, autor: Usuario, uuid: UUID, motivo: str) -> None:
+def moderar_comentario(
+    *,
+    autor: Usuario,
+    uuid: UUID,
+    motivo: str | None,
+    versao: datetime | None = None,
+) -> None:
     servidor = servidor_responsavel(autor, administrador=True)
     item = Comentario.objects.select_for_update().get(uuid=uuid)
-    if item.oculto:
-        raise ValidationError("O comentário já foi moderado.")
-    item.oculto, item.motivo_moderacao = True, motivo.strip()
+    if versao is not None and item.atualizado_em != versao:
+        raise ValidationError(
+            "O comentário mudou. Confira o texto atual antes de moderar."
+        )
+    if item.oculto or item.excluido_pelo_autor:
+        raise ValidationError("O comentário está oculto ou foi excluído pelo autor.")
+    if motivo is None and not item.pendente_moderacao:
+        raise ValidationError("O comentário já está publicado.")
+    anterior = {"oculto": False, "pendente_moderacao": item.pendente_moderacao}
+    item.oculto = motivo is not None
+    item.motivo_moderacao = motivo.strip() if motivo is not None else ""
+    item.pendente_moderacao = False
     item.administrador_moderacao, item.moderado_em = servidor, timezone.now()
     item.full_clean()
     item.save()
@@ -170,9 +209,41 @@ def moderar_comentario(*, autor: Usuario, uuid: UUID, motivo: str) -> None:
         acao=AcaoAuditoria.MODERACAO_COMENTARIO,
         entidade="COMENTARIO",
         registro=str(uuid),
-        antes={"oculto": False},
-        depois={"oculto": True, "motivo": item.motivo_moderacao},
+        antes=anterior,
+        depois={
+            "oculto": item.oculto,
+            "pendente_moderacao": False,
+            "motivo": item.motivo_moderacao,
+        },
     )
+
+
+@transaction.atomic
+def configurar_comentarios(
+    *, autor: Usuario, publicacao_ativa: bool, moderacao_previa: bool
+) -> ConfiguracaoComentarios:
+    servidor = servidor_responsavel(autor, administrador=True)
+    politica, _ = ConfiguracaoComentarios.objects.select_for_update().get_or_create(
+        pk=1
+    )
+    anterior = {
+        "publicacao_ativa": politica.publicacao_ativa,
+        "moderacao_previa": politica.moderacao_previa,
+    }
+    novos = {"publicacao_ativa": publicacao_ativa, "moderacao_previa": moderacao_previa}
+    if anterior != novos:
+        politica.publicacao_ativa = publicacao_ativa
+        politica.moderacao_previa = moderacao_previa
+        politica.save(update_fields=[*novos, "atualizado_em"])
+        registrar_acao(
+            servidor=servidor,
+            acao=AcaoAuditoria.GESTAO_PARAMETRO,
+            entidade="CONFIGURACAO_COMENTARIOS",
+            registro=str(politica.uuid),
+            antes=anterior,
+            depois=novos,
+        )
+    return politica
 
 
 def anexar_fotos(

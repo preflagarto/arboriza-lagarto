@@ -1,21 +1,17 @@
 {% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block recursos %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'catalogos/cadastro-bairro.css' %}">
+{% endblock %}
 {% block titulo %}Cadastro de bairros{% endblock %}
 {% block nome_painel %}Cadastro de bairros{% endblock %}
 {% block descricao %}Cadastre uma localidade ou importe vários bairros por CSV.{% endblock %}
-{% block adicionar %}<a class="btn btn--secondary" href="{% url 'listar-bairros' %}">← Voltar à listagem</a>{% endblock %}
+{% block adicionar %}
+  <a class="btn btn--secondary" href="{% url 'listar-bairros' %}"><span aria-hidden="true">←</span> Voltar à listagem</a>
+{% endblock %}
 {% block classe_corpo %}cadastro-bairros{% endblock %}
 {% block corpo_painel %}
-<form method="post" class="registros bairro-form">
-  <h2>Cadastro individual</h2>
-  {% csrf_token %}{{ cadastro.as_p }}
-  <button class="btn btn--primary">Cadastrar bairro</button>
-</form>
-<form method="post" enctype="multipart/form-data" class="registros bairro-form">
-  <h2>Importar bairros por CSV</h2>
-  <p>Envie um arquivo UTF-8 com o cabeçalho <code>nome</code> ou <code>nome,tipo_localidade</code>. Use vírgula ou ponto e vírgula como separador.</p>
-  <p>Os tipos aceitos são BAIRRO, POVOADO e ZONA_RURAL. Ao omitir a coluna de tipo, os registros são cadastrados como BAIRRO. Todos entram como ativos.</p>
-  <p>Exemplo de linha: <code>Centro,BAIRRO</code>. Um nome já cadastrado ou uma linha inválida cancela toda a importação.</p>
-  {% csrf_token %}{{ importacao.as_p }}
-  <button class="btn btn--primary" name="acao" value="importar">Importar CSV</button>
-</form>
+  {% include 'catalogos/_formulario_bairro.html' %}
+  {% include 'catalogos/_importacao_bairros.html' %}
 {% endblock %}

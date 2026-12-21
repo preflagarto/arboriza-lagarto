@@ -1,0 +1,224 @@
+.gestao-comentarios {
+  container-type: inline-size;
+  gap: 1rem;
+}
+
+.gestao-comentarios .registros {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.politica-comentarios-cabecalho {
+  padding: 1.125rem 1.5rem;
+  border-bottom: 1px solid var(--surface-variant);
+  background: var(--surface-low);
+  color: var(--primary);
+  box-shadow: inset 0 .1875rem var(--primary);
+}
+
+.politica-comentarios-cabecalho h2 {
+  font: 400 1.375rem / 1.25 var(--font-display);
+}
+
+.politica-comentarios form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.politica-comentarios-opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.politica-comentarios-opcao {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.politica-comentarios-opcao:has(input:checked) {
+  border-color: var(--secondary);
+  background: var(--surface-low);
+}
+
+.politica-comentarios-opcao input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: inherit;
+}
+
+.politica-comentarios form > .errorlist {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.politica-comentarios-campo .errorlist {
+  margin: .375rem 0 0;
+}
+
+.gestao-comentarios :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.gestao-comentarios .rolagem:focus-visible {
+  outline-offset: -2px;
+}
+
+.gestao-comentarios .filtros-listagem > div:first-child {
+  flex: 0 1 20rem;
+}
+
+.gestao-comentarios .filtros-listagem select {
+  min-height: 2.75rem;
+  border-color: var(--outline);
+  border-radius: var(--radius-md);
+}
+
+.gestao-comentarios .btn {
+  min-height: 2.75rem;
+}
+
+.gestao-comentarios .atalhos-listagem:empty,
+.gestao-comentarios:has(.sem-resultados) :is(.resumo-listagem, .rodape-listagem) {
+  display: none;
+}
+
+.gestao-comentarios .resumo-listagem {
+  color: var(--on-surface-variant);
+}
+
+.gestao-comentarios table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+
+.gestao-comentarios thead th {
+  font-size: .8125rem;
+}
+
+.gestao-comentarios .comentarios-situacao-coluna {
+  width: 12rem;
+}
+
+.gestao-comentarios .comentarios-acao {
+  width: 7rem;
+  text-align: end;
+}
+
+.gestao-comentarios .comentarios-texto {
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.comentarios-metadados {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  margin-top: .375rem;
+  color: var(--on-surface-variant);
+  font-size: .8125rem;
+}
+
+.comentarios-autor {
+  font-weight: 600;
+}
+
+.comentarios-arvore {
+  font-family: var(--font-mono);
+  text-underline-offset: .15em;
+}
+
+.gestao-comentarios .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.comentarios-situacao-compacta {
+  display: none;
+  margin-top: .5rem;
+}
+
+.gestao-comentarios .rodape-listagem a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gestao-comentarios .rodape-listagem a:hover {
+  background: var(--surface-low);
+}
+
+@container (max-width: 46rem) {
+  .politica-comentarios form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .politica-comentarios .btn {
+    justify-self: start;
+  }
+}
+
+@container (max-width: 36rem) {
+  .politica-comentarios :is(header, form) {
+    padding: 1rem;
+  }
+
+  .politica-comentarios-opcoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .politica-comentarios .btn {
+    width: 100%;
+  }
+
+  .gestao-comentarios .rolagem :is(th, td) {
+    padding-inline: .75rem;
+  }
+
+  .gestao-comentarios .comentarios-situacao-coluna {
+    display: none;
+  }
+
+  .comentarios-situacao-compacta {
+    display: block;
+  }
+
+  .gestao-comentarios .comentarios-acao {
+    width: 5.5rem;
+  }
+}
+
+@container (max-width: 30rem) {
+  .gestao-comentarios .filtros-listagem > div:first-child {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestao-comentarios .btn {
+    transition: none;
+  }
+}

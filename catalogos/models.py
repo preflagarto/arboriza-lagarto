@@ -1,4 +1,6 @@
+from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models.functions import Lower
 
 from comum.models import RegistroDatado
 
@@ -47,3 +49,23 @@ class CategoriaDenuncia(RegistroDatado):
     nome = models.CharField(max_length=80, unique=True)
     descricao = models.CharField(max_length=255, blank=True)
     ativo = models.BooleanField(default=True)
+
+
+class CondicaoFitossanitaria(RegistroDatado):
+    codigo = models.CharField(
+        max_length=25,
+        unique=True,
+        validators=[
+            RegexValidator(
+                r"\A[A-Z][A-Z0-9_]*\Z",
+                "Use letras maiúsculas, números e sublinhado, começando com uma letra.",
+            )
+        ],
+    )
+    nome = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(Lower("nome"), name="condicao_nome_unico"),
+        ]

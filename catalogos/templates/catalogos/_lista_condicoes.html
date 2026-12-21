@@ -1,0 +1,28 @@
+<section class="registros condicoes-cadastradas" aria-labelledby="titulo-condicoes-cadastradas">
+  {% with total=condicoes|length %}
+    <header class="condicoes-cabecalho">
+      <h2 id="titulo-condicoes-cadastradas">Condições cadastradas</h2>
+      <span class="condicoes-total">{{ total }} registro{{ total|pluralize }}</span>
+    </header>
+    {% if total %}
+      <table aria-labelledby="titulo-condicoes-cadastradas">
+        <thead>
+          <tr>
+            <th scope="col">Nome da condição</th>
+            <th scope="col">Código</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for condicao in condicoes %}
+            <tr>
+              <th scope="row">{{ condicao.nome }}</th>
+              <td><code>{{ condicao.codigo }}</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="condicoes-vazio">Nenhuma condição cadastrada.</p>
+    {% endif %}
+  {% endwith %}
+</section>

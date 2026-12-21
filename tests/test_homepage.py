@@ -80,7 +80,7 @@ def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
     assert "Catálogo público das árvores de Lagarto" in html_vazio
     assert "Nenhuma árvore cadastrada" in html_vazio
     assert "portal/brasao_lagarto.webp" in html_vazio
-    assert "portal/semdu_prefeitura.png" in html_vazio
+    assert "portal/semdu_prefeitura.png" not in html_vazio
 
     bairro = BairroFactory.create(nome="Centro")
     especie = EspecieFactory.create(

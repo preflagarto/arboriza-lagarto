@@ -49,6 +49,7 @@ def test_sem_login_e_botoes(client):
     browser, _ = client
     response = browser.get("/")
     assert response.status_code == 200
+    assert b"semdu_prefeitura.png" not in response.data
     assert b"BAIXAR TODOS OS HTMLs" in response.data
     assert b"exportar-catalogo" in response.data
     assert browser.get("/arvores/nova").status_code == 200
@@ -68,7 +69,7 @@ def test_exports_individuais_catalogo_e_lote(client):
     assert b"data:image/webp;base64," in single.data
     assert b"<style>" in single.data and b"<script>" in single.data
     assert b"/static/" not in single.data
-    assert single.data.count(b"data:image/png;base64,") == 2
+    assert b"data:image/png;base64," not in single.data
     assert b"Jackson Santos do Nascimento Junior" in single.data
     assert b"DEBORAH EVELLEN ALMEIDA REIS" in single.data
 
@@ -76,7 +77,7 @@ def test_exports_individuais_catalogo_e_lote(client):
     assert catalog.status_code == 200
     assert "index.html" in catalog.headers["Content-Disposition"]
     assert b"arvore-0001.html" in catalog.data
-    assert catalog.data.count(b"data:image/png;base64,") == 2
+    assert b"data:image/png;base64," not in catalog.data
     assert b"Ver" in catalog.data
     assert b"Jackson Santos do Nascimento Junior" in catalog.data
     assert b"/static/" not in catalog.data

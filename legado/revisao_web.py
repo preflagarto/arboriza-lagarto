@@ -6,7 +6,8 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, TemplateView
 
 from catalogos.models import Bairro, Especie
-from inventario.models import Estado, Porte
+from catalogos.selectors import opcoes_fitossanitarias
+from inventario.models import Porte
 
 from .models import Situacao
 from .selectors import fichas_revisao
@@ -43,7 +44,7 @@ class RevisarNoCampo(AcessoRevisao, TemplateView):
             ),
             "bairros": Bairro.objects.filter(ativo=True).order_by("nome"),
             "portes": Porte.choices,
-            "estados": Estado.choices,
+            "estados": opcoes_fitossanitarias(),
             "dados": self.request.POST,
         }
 

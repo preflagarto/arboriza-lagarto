@@ -126,6 +126,21 @@ Parametrização das categorias de irregularidades ambientais disponíveis para 
 
 ---
 
+#### Entidade: `CONDICAO_FITOSSANITARIA`
+Catálogo de condições que administradores podem adicionar para classificar árvores e intervenções. A migração inclui os códigos `SAUDAVEL`, `EM_TRATAMENTO`, `RISCO_DE_QUEDA` e `SUPRIMIDA` com os rótulos em uso.
+
+| Atributo | Tipo de Dado | Restrições e Chaves | Descrição |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK`, `NOT NULL` | Chave interna gerada pelo banco. |
+| `uuid` | `UUID` | `NOT NULL`, `UNIQUE` | Identificador gravado na auditoria do cadastro. |
+| `codigo` | `VARCHAR(25)` | `NOT NULL`, `UNIQUE` | Código permanente usado no inventário, no histórico, nos filtros e na API. |
+| `nome` | `VARCHAR(100)` | `NOT NULL`, índice único em `LOWER(nome)` | Rótulo exibido na interface. |
+| `criado_em`, `atualizado_em` | `TIMESTAMP` | `NOT NULL` | Datas de cadastro e atualização. |
+
+Uma condição pode estar associada a várias árvores e intervenções. Cada árvore referencia uma condição pelo código em `estado_fitossanitario`. Cada intervenção referencia uma condição anterior e uma resultante. As chaves estrangeiras do PostgreSQL preservam os códigos armazenados e impedem a remoção de condições em uso.
+
+---
+
 ### 2.3. Domínio Botânico e Georreferenciamento
 
 #### Entidade: `ARVORE`
@@ -139,7 +154,7 @@ Entidade central do catálogo municipal. Representa cada espécime arbóreo geor
 | `id_bairro` | `INT` | 32 bits | `FK (BAIRRO.id_bairro)`, `NOT NULL` | Bairro ou povoado oficial de Lagarto onde está localizada (RN08, RF15). |
 | `id_servidor_cadastro` | `BIGINT` | 64 bits | `FK (SERVIDOR.id_usuario)`, `NOT NULL` | Técnico ou Administrador responsável pelo cadastro inicial (RF01). |
 | `porte_estimado` | `ENUM` / `VARCHAR` | 20 | `NOT NULL`, `CHECK` | Classificação de porte: `'PEQUENO'`, `'MEDIO'` ou `'GRANDE'` (RN08, RF05). |
-| `estado_fitossanitario` | `ENUM` / `VARCHAR` | 25 | `NOT NULL`, `CHECK` | Estado atual: `'SAUDAVEL'`, `'EM_TRATAMENTO'`, `'RISCO_DE_QUEDA'` ou `'SUPRIMIDA'` (RN08, RN17, RF05, RF09). |
+| `estado_fitossanitario` | `VARCHAR` | 25 | `NOT NULL`, `FK (CONDICAO_FITOSSANITARIA.codigo)` | Código da condição atual da árvore (RN08, RN17, RF05, RF09). |
 | `endereco_referencia` | `VARCHAR` | 255 | `NOT NULL` | Logradouro, número aproximado ou ponto de referência (RN08, RF05). |
 | `latitude` | `DECIMAL` *(ou `DOUBLE`)* | `(9,6)` | `NOT NULL`, `CHECK (-90 <= lat <= 90)` | Latitude geográfica no padrão WGS 84 / EPSG:4326 (RN07, RNF18). |
 | `longitude` | `DECIMAL` *(ou `DOUBLE`)* | `(9,6)` | `NOT NULL`, `CHECK (-180 <= lon <= 180)` | Longitude geográfica no padrão WGS 84 / EPSG:4326 (RN07, RNF18). |
@@ -187,8 +202,8 @@ Registra o histórico cronológico (linha do tempo) de ações técnicas executa
 | `tipo_acao` | `ENUM` / `VARCHAR` | 35 | `NOT NULL`, `CHECK` | Tipo de intervenção: `'PODA'`, `'TRATAMENTO_FITOSSANITARIO'`, `'TRANSPLANTE'` ou `'SUPRESSAO'` (RN17, RF10). |
 | `data_intervencao` | `DATE` | — | `NOT NULL` | Data efetiva da realização da intervenção em campo (RF10). |
 | `parecer_tecnico` | `TEXT` | — | `NOT NULL` | Justificativa e detalhamento técnico dos procedimentos realizados (RF10). |
-| `estado_anterior` | `ENUM` / `VARCHAR` | 25 | `NOT NULL` | Estado fitossanitário da árvore antes da intervenção (rastreabilidade). |
-| `estado_resultante` | `ENUM` / `VARCHAR` | 25 | `NOT NULL` | Estado fitossanitário resultante (ex.: `'SUPRIMIDA'` quando `tipo_acao = 'SUPRESSAO'` — RN17). |
+| `estado_anterior` | `VARCHAR` | 25 | `NOT NULL`, `FK (CONDICAO_FITOSSANITARIA.codigo)` | Condição da árvore antes da intervenção. |
+| `estado_resultante` | `VARCHAR` | 25 | `NOT NULL`, `FK (CONDICAO_FITOSSANITARIA.codigo)` | Condição após a intervenção. O código `SUPRIMIDA` é obrigatório quando a ação é `SUPRESSAO` (RN17). |
 | `criado_em` | `TIMESTAMP` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Data e hora do registro no sistema. |
 
 ---
@@ -219,12 +234,28 @@ Representa os comentários públicos publicados por cidadãos autenticados nas p
 | `id_cidadao` | `BIGINT` | 64 bits | `FK (CIDADAO.id_usuario)`, `NOT NULL` | Cidadão autenticado autor do comentário (RN15, RF26). |
 | `texto` | `TEXT` | — | `NOT NULL` | Conteúdo textual do comentário (RF27). |
 | `oculto` | `BOOLEAN` | 1 bit | `NOT NULL`, `DEFAULT FALSE` | Indica se o comentário foi ocultado da área pública por moderação (RF29, RF30). |
+| `pendente_moderacao` | `BOOLEAN` | 1 bit | `NOT NULL`, `DEFAULT FALSE` | Indica que o texto aguarda aprovação e fica visível apenas ao autor e à administração. |
 | `motivo_moderacao` | `VARCHAR` | 500 | `NULL` | Justificativa registrada pelo Administrador ao ocultar o comentário (obrigatório quando `oculto = TRUE` — RF29). |
 | `id_administrador_moderacao` | `BIGINT` | 64 bits | `FK (SERVIDOR.id_usuario)`, `NULL` | Administrador que executou a moderação (RN10, RF29). |
-| `moderado_em` | `TIMESTAMP` | — | `NULL` | Data e hora da ocultação por moderação. |
+| `moderado_em` | `TIMESTAMP` | — | `NULL` | Data e hora da aprovação ou ocultação. |
 | `excluido_pelo_autor` | `BOOLEAN` | 1 bit | `NOT NULL`, `DEFAULT FALSE` | Exclusão lógica acionada pelo próprio cidadão autor (RF28), mantendo o registro em banco se necessário para rastreabilidade. |
 | `criado_em` | `TIMESTAMP` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Data e hora de publicação exibida publicamente (RN15, RF27). |
 | `atualizado_em` | `TIMESTAMP` | — | `NULL` | Data e hora da última edição pelo autor (RF28). |
+
+---
+
+#### Entidade: `CONFIGURACAO_COMENTARIOS`
+Política municipal única para comentários. Alterações são restritas a administradores e registradas na auditoria com os valores anteriores e novos.
+
+| Atributo | Tipo de Dado | Restrições e Chaves | Descrição |
+| :--- | :--- | :--- | :--- |
+| `id` | `BIGINT` | `PK`, `CHECK (id = 1)` | Identifica a única linha da política. |
+| `uuid` | `UUID` | `NOT NULL`, `UNIQUE` | Identificador usado no log de auditoria. |
+| `publicacao_ativa` | `BOOLEAN` | `NOT NULL`, padrão lógico verdadeiro | Permite o envio de novos comentários. |
+| `moderacao_previa` | `BOOLEAN` | `NOT NULL`, padrão lógico falso | Exige aprovação de novos comentários e de textos editados pelo autor. |
+| `criado_em`, `atualizado_em` | `TIMESTAMP` | `NOT NULL` | Datas de criação e alteração da política. |
+
+A política vale para todos os exemplares e se aplica aos novos envios e às edições. Comentários já aguardando moderação seguem pendentes até decisão da administração. Aprovações e ocultações integram o histórico de auditoria.
 
 ---
 

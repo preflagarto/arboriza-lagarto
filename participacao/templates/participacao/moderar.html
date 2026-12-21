@@ -1,0 +1,19 @@
+{% extends 'portal/form_configuracao.html' %}
+{% block titulo %}Revisar comentário{% endblock %}
+{% block nome_painel %}Revisar comentário{% endblock %}
+{% block detalhe %}
+  <p>{{ comentario.cidadao.usuario.nome_completo }} em <a href="{% url 'arvore-publica' comentario.arvore.uuid %}">{{ comentario.arvore.codigo_identificador }}</a></p>
+  <blockquote>{{ comentario.texto|linebreaksbr }}</blockquote>
+  {% if comentario.oculto %}<p>Ocultado em {{ comentario.moderado_em|date:"d/m/Y H:i" }}.</p><p>{{ comentario.motivo_moderacao }}</p>{% endif %}
+  {% if comentario.excluido_pelo_autor %}<p>Excluído pelo autor.</p>{% endif %}
+  {% if form.non_field_errors %}<p><a href="{{ request.path }}">Recarregar comentário</a></p>{% endif %}
+{% endblock %}
+{% block salvar %}{% if comentario.pendente_moderacao %}Registrar decisão{% else %}Ocultar comentário{% endif %}{% endblock %}
+{% block voltar %}<a href="{% url 'configuracoes-comentarios' %}">Voltar aos comentários</a>{% endblock %}
+{% block formulario %}
+  {% if comentario.oculto or comentario.excluido_pelo_autor %}
+    <a href="{% url 'configuracoes-comentarios' %}">Voltar aos comentários</a>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}

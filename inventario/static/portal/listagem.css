@@ -45,3 +45,18 @@
 #formulario-especie::backdrop { background: rgb(24 29 24 / 55%); }
 .cadastro-especie textarea { height: 5rem; resize: vertical; }
 .acoes-especie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; border-top: 1px solid var(--surface-variant); padding-top: 1rem; }
+
+.formulario-configuracao { padding: 1.25rem; margin-block-end: 1rem; }
+.formulario-configuracao h2 { font-size: 1.2rem; }
+.formulario-configuracao p { margin-block: .75rem; }
+.formulario-configuracao label { font-weight: 600; }
+.formulario-configuracao label:not(:has(input[type="checkbox"])) { display: block; }
+.formulario-configuracao :is(select, textarea, input:not([type="checkbox"], [type="hidden"])) {
+  width: min(100%, 32rem);
+  padding: .5rem .65rem;
+  border: 1px solid #bfc9bd;
+  border-radius: .4rem;
+}
+.formulario-configuracao form > a { margin-inline-start: .75rem; }
+.formulario-configuracao blockquote { white-space: normal; overflow-wrap: anywhere; }
+.dados-auditoria pre { margin-block: .4rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }

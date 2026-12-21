@@ -8,15 +8,25 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import send_mail
 from django.db import connections, transaction
+from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.urls import reverse
 from django.utils import timezone
 
 from auditoria.models import AcaoAuditoria
 from auditoria.services import registrar_acao
 
-from .models import Cidadao, Perfil, Servidor, TokenRecuperacaoSenha, Usuario
+from .models import (
+    Cidadao,
+    ConfiguracaoCidadaos,
+    Perfil,
+    Servidor,
+    TokenRecuperacaoSenha,
+    Usuario,
+)
 from .permissoes import servidor_responsavel
 from .privacidade import indice
+from .selectors import acesso_cidadaos_ativo
 
 
 def validar_cpf(cpf: str) -> None:
@@ -133,6 +143,9 @@ def criar_usuario(
 def cadastrar_cidadao(
     *, nome_completo: str, email: str, cpf: str, telefone: str, senha: str
 ) -> Usuario:
+    politica, _ = ConfiguracaoCidadaos.objects.select_for_update().get_or_create(pk=1)
+    if not politica.acesso_ativo:
+        raise PermissionDenied("O cadastro de contas de cidadão está desativado.")
     validate_password(senha, Usuario(nome_completo=nome_completo, email=email))
     cidadao = Cidadao(cpf=cpf, telefone=telefone, aceite_lgpd_em=timezone.now())
     return criar_usuario(
@@ -165,7 +178,9 @@ def solicitar_recuperacao(email: str) -> None:
         .filter(is_active=True, email_hash=indice("email", email.strip().casefold()))
         .first()
     )
-    if conta is None:
+    if conta is None or (
+        conta.perfil == Perfil.PUBLICO and not acesso_cidadaos_ativo()
+    ):
         return
     token = secrets.token_urlsafe(32)
     TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
@@ -200,8 +215,10 @@ def redefinir_senha(token: str, senha: str) -> None:
         .filter(pk__in=tokens.values("usuario_id"), is_active=True)
         .first()
     )
-    if conta is None or not tokens.filter(usuario=conta).update(
-        usado_em=timezone.now()
+    if (
+        conta is None
+        or (conta.perfil == Perfil.PUBLICO and not acesso_cidadaos_ativo())
+        or not tokens.filter(usuario=conta).update(usado_em=timezone.now())
     ):
         raise ValidationError("Link inválido ou expirado.")
     validate_password(senha, conta)
@@ -210,21 +227,120 @@ def redefinir_senha(token: str, senha: str) -> None:
 
 
 @transaction.atomic
+def configurar_cidadaos(*, autor: Usuario, acesso_ativo: bool) -> None:
+    servidor = servidor_responsavel(autor, administrador=True)
+    politica, _ = ConfiguracaoCidadaos.objects.select_for_update().get_or_create(pk=1)
+    anterior = politica.acesso_ativo
+    if anterior == acesso_ativo:
+        return
+    politica.acesso_ativo = acesso_ativo
+    politica.save(update_fields=["acesso_ativo", "atualizado_em"])
+    registrar_acao(
+        servidor=servidor,
+        acao=AcaoAuditoria.GESTAO_PARAMETRO,
+        entidade="CONFIGURACAO_CIDADAOS",
+        registro=str(politica.uuid),
+        antes={"acesso_ativo": anterior},
+        depois={"acesso_ativo": acesso_ativo},
+    )
+
+
+@transaction.atomic
+def alterar_situacao_cidadao(*, autor: Usuario, uuid: UUID, is_active: bool) -> None:
+    servidor = servidor_responsavel(autor, administrador=True)
+    conta = Usuario.objects.select_for_update().get(uuid=uuid, perfil=Perfil.PUBLICO)
+    anterior = conta.is_active
+    if anterior == is_active:
+        return
+    conta.is_active = is_active
+    conta.full_clean()
+    conta.save(update_fields=["is_active", "atualizado_em"])
+    if not is_active:
+        TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
+    registrar_acao(
+        servidor=servidor,
+        acao=AcaoAuditoria.GESTAO_USUARIO,
+        entidade="USUARIO",
+        registro=str(conta.uuid),
+        antes={"perfil": conta.perfil, "ativo": anterior},
+        depois={"perfil": conta.perfil, "ativo": is_active},
+    )
+
+
+@transaction.atomic
+def remover_usuario(*, autor: Usuario, uuid: UUID) -> None:
+    # A edição e a remoção bloqueiam as contas na mesma ordem.
+    list(
+        Usuario.objects.filter(Q(pk=autor.pk) | Q(uuid=uuid))
+        .order_by("pk")
+        .select_for_update()
+        .values_list("pk", flat=True)
+    )
+    responsavel = servidor_responsavel(autor, administrador=True)
+    conta = Usuario.objects.get(uuid=uuid)
+    if conta.pk == autor.pk:
+        raise PermissionDenied("Você não pode remover sua própria conta.")
+
+    especializacao: Cidadao | Servidor
+    if conta.cidadao_id is not None:
+        especializacao = Cidadao.objects.select_for_update().get(pk=conta.cidadao_id)
+    else:
+        assert conta.servidor_id is not None
+        especializacao = Servidor.objects.select_for_update().get(pk=conta.servidor_id)
+    anterior = {"perfil": conta.perfil, "ativo": conta.is_active}
+    try:
+        conta.delete()
+        especializacao.delete()
+    except ProtectedError as erro:
+        raise ValidationError(
+            "Esta conta tem registros vinculados. Desative a conta para bloquear o acesso."
+        ) from erro
+    registrar_acao(
+        servidor=responsavel,
+        acao=AcaoAuditoria.GESTAO_USUARIO,
+        entidade="USUARIO",
+        registro=str(uuid),
+        antes=anterior,
+        depois={"removido": True},
+    )
+
+
+@transaction.atomic
 def editar_servidor(*, autor: Usuario, uuid: UUID, alteracoes: dict) -> Usuario:
+    # A mesma ordem de bloqueio vale quando dois administradores editam um ao outro.
+    list(
+        Usuario.objects.filter(Q(pk=autor.pk) | Q(uuid=uuid, servidor__isnull=False))
+        .order_by("pk")
+        .select_for_update()
+        .values_list("pk", flat=True)
+    )
     responsavel = servidor_responsavel(autor, administrador=True)
     conta = Usuario.objects.select_for_update().get(uuid=uuid, servidor__isnull=False)
     servidor = conta.servidor
     assert servidor is not None
-    anterior = {"perfil": conta.perfil, "ativo": conta.is_active}
+    anterior = {
+        "perfil": conta.perfil,
+        "ativo": conta.is_active,
+        "nome_completo": conta.nome_completo,
+        "cargo": servidor.cargo,
+        "matricula": servidor.matricula,
+    }
     for campo in ("nome_completo", "perfil", "is_active"):
         if campo in alteracoes:
             setattr(conta, campo, alteracoes[campo])
     if conta.perfil not in (Perfil.TECNICO, Perfil.ADMINISTRADOR):
         raise ValidationError("Perfil funcional inválido.")
+    if conta.pk == autor.pk and (not conta.is_active or not conta.is_superuser):
+        raise ValidationError(
+            "Você deve manter sua própria conta ativa como administrador."
+        )
+    email_alterado = False
     if "email" in alteracoes:
-        conta.email = alteracoes["email"].strip().casefold()
-        conta.email_hash = indice("email", conta.email)
-    if "email" in alteracoes or not conta.is_active:
+        email = alteracoes["email"].strip().casefold()
+        email_alterado = conta.email != email
+        conta.email = email
+        conta.email_hash = indice("email", email)
+    if email_alterado or not conta.is_active:
         TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
     for campo in ("cargo", "matricula"):
         if campo in alteracoes:
@@ -242,7 +358,10 @@ def editar_servidor(*, autor: Usuario, uuid: UUID, alteracoes: dict) -> Usuario:
         depois={
             "perfil": conta.perfil,
             "ativo": conta.is_active,
-            "campos": sorted(alteracoes),
+            "nome_completo": conta.nome_completo,
+            "cargo": servidor.cargo,
+            "matricula": servidor.matricula,
+            "email_alterado": email_alterado,
         },
     )
     return conta

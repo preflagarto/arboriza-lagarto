@@ -34,6 +34,7 @@ def html_ficha(
             "team": EQUIPE_TECNICA,
             "legada": True,
             "municipal": ficha.arvore,
+            "rotulo_estado": getattr(ficha, "rotulo_estado", None),
             "catalog_href": "index.html" if offline else reverse("catalogo-legado"),
         },
         using="legado",

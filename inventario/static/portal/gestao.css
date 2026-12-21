@@ -1,9 +1,12 @@
 .gestao {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 100vh;
   background: #f7faf3;
 }
+.gestao > .lateral { grid-row: 1 / -1; }
+.gestao > .site-footer { grid-column: 2; }
 .lateral, .resumo div, .registros {
   background: white;
   border: 1px solid #dbe5d9;
@@ -24,7 +27,8 @@
 .registros table { border-collapse: collapse; width: 100%; text-align: left; }
 .registros td, .registros th { padding: .75rem; border-bottom: 1px solid #dbe5d9; }
 @media (max-width: 700px) {
-  .gestao { display: block; }
+  .gestao { display: flex; flex-direction: column; }
+  .gestao > main { flex: 1; }
   .lateral, .sessao { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .75rem; }
   .sessao { display: flex; }
 }
@@ -37,12 +41,6 @@
 .lateral .links-grupo { display: grid; gap: .35rem; margin-top: .35rem; }
 .lateral nav a { padding: .45rem .65rem; border-radius: .35rem; }
 .lateral nav [aria-current] { background: #005127; color: white; }
-.cadastro-bairros { display: grid; gap: 1.25rem; }
-.cadastro-bairros .registros.bairro-form { padding: 1.25rem; }
-.bairro-form p { margin-bottom: .75rem; }
-.bairro-form label { display: block; }
-.bairro-form input, .bairro-form select { max-width: 100%; }
-
 .form-arvore { margin: 1rem 0; }
 .form-arvore p { margin-bottom: .75rem; }
 .form-arvore label { display: block; }

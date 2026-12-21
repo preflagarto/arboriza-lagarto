@@ -2,11 +2,11 @@ from datetime import date
 from uuid import UUID
 
 from django.contrib.auth.models import AnonymousUser
-from django.db.models import Count, QuerySet
+from django.db.models import Count, Q, QuerySet
 
 from identidade.models import Usuario
 
-from .models import Comentario, Denuncia, FotoDenuncia
+from .models import Comentario, ConfiguracaoComentarios, Denuncia, FotoDenuncia
 
 
 def denuncias_visiveis(
@@ -52,13 +52,49 @@ def indicadores_denuncias(autor: Usuario) -> list[dict]:
     )
 
 
-def comentarios_publicos(arvore_uuid: UUID) -> QuerySet[Comentario]:
+def configuracao_comentarios() -> ConfiguracaoComentarios:
+    return ConfiguracaoComentarios.objects.filter(
+        pk=1
+    ).first() or ConfiguracaoComentarios(pk=1)
+
+
+def comentarios_publicos(
+    arvore_uuid: UUID, cidadao_id: int | None = None
+) -> QuerySet[Comentario]:
+    visiveis = Q(pendente_moderacao=False)
+    if cidadao_id is not None:
+        visiveis |= Q(cidadao_id=cidadao_id)
     return (
         Comentario.objects.select_related("cidadao__usuario")
-        .only("uuid", "texto", "criado_em", "cidadao__usuario__nome_completo")
-        .filter(arvore__uuid=arvore_uuid, oculto=False, excluido_pelo_autor=False)
+        .only(
+            "uuid",
+            "texto",
+            "criado_em",
+            "pendente_moderacao",
+            "cidadao__usuario__nome_completo",
+        )
+        .filter(
+            visiveis, arvore__uuid=arvore_uuid, oculto=False, excluido_pelo_autor=False
+        )
         .order_by("-criado_em", "-pk")
     )
+
+
+def fila_moderacao(*, situacao: str = "") -> QuerySet[Comentario]:
+    itens = Comentario.objects.select_related("arvore", "cidadao__usuario").order_by(
+        "-criado_em", "-pk"
+    )
+    if situacao == "pendentes":
+        return itens.filter(
+            pendente_moderacao=True, oculto=False, excluido_pelo_autor=False
+        )
+    if situacao == "publicados":
+        return itens.filter(
+            pendente_moderacao=False, oculto=False, excluido_pelo_autor=False
+        )
+    if situacao == "ocultos":
+        return itens.filter(oculto=True)
+    return itens
 
 
 def resolucao_publica(inicio: date | None = None) -> dict:

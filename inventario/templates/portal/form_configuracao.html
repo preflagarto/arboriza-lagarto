@@ -1,0 +1,18 @@
+{% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block recursos %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'portal/listagem.css' %}">
+{% endblock %}
+{% block corpo_painel %}
+  <section class="registros formulario-configuracao">
+    {% block detalhe %}{% endblock %}
+    {% block formulario %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn--primary">{% block salvar %}Salvar{% endblock %}</button>
+        {% block voltar %}{% endblock %}
+      </form>
+    {% endblock %}
+  </section>
+{% endblock %}

@@ -1,6 +1,10 @@
 from django import forms
 
-from .models import Estado
+from catalogos.selectors import opcoes_fitossanitarias
+
+
+def opcoes_filtro_estado() -> list[tuple[str, str]]:
+    return [("", "Todos"), *opcoes_fitossanitarias()]
 
 
 class FiltrosCatalogo(forms.Form):
@@ -8,7 +12,7 @@ class FiltrosCatalogo(forms.Form):
     busca = forms.CharField(required=False, max_length=255)
     bairro = forms.UUIDField(required=False)
     especie = forms.UUIDField(required=False)
-    estado = forms.ChoiceField(required=False, choices=Estado.choices)
+    estado = forms.ChoiceField(required=False, choices=opcoes_filtro_estado)
 
 
 def filtros_visuais(dados):
@@ -25,7 +29,4 @@ def filtros_visuais(dados):
         ),
     ):
         form.fields[campo].widget = forms.Select(choices=[("", "Todos"), *opcoes])
-    form.fields["estado"].widget = forms.Select(
-        choices=[("", "Todos"), *Estado.choices]
-    )
     return form

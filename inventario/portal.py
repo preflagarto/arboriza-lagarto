@@ -15,16 +15,18 @@ from django.views.decorators.http import (
 )
 from django.views.decorators.vary import vary_on_headers
 
+from catalogos.selectors import opcoes_fitossanitarias
 from legado.formato import FIELDS
 from participacao.models import StatusDenuncia
 from participacao.selectors import (
     comentarios_publicos,
+    configuracao_comentarios,
     denuncias_visiveis,
     resolucao_publica,
 )
 
 from .forms import FiltrosCatalogo, filtros_visuais
-from .models import Arvore, Estado, Intervencao
+from .models import Arvore, Intervencao
 from .selectors import (
     arvores_publicas,
     historico_arvore,
@@ -39,7 +41,7 @@ def mapa(request):
     return render(
         request,
         "portal/mapa.html",
-        {"filtros": filtros_visuais(request.GET), "estados": Estado.choices},
+        {"filtros": filtros_visuais(request.GET), "estados": opcoes_fitossanitarias()},
     )
 
 
@@ -66,7 +68,7 @@ def pontos(request):
                         "cientifico": a["especie__nome_cientifico"],
                         "bairro": a["bairro__nome"],
                         "endereco": a["endereco_referencia"],
-                        "rotulo": Estado(a["estado_fitossanitario"]).label,
+                        "rotulo": a["rotulo_estado"],
                         "foto": a["foto"],
                         "url": reverse("arvore-publica", args=[a["uuid"]]),
                     },
@@ -100,7 +102,10 @@ def arvore_publica(request, uuid):
             "botanica": botanica,
             "ficha": ficha,
             "intervencoes": historico_arvore(arvore),
-            "comentarios": comentarios_publicos(uuid),
+            "comentarios": comentarios_publicos(
+                uuid, getattr(request.user, "cidadao_id", None)
+            ),
+            "politica_comentarios": configuracao_comentarios(),
         },
     )
 
@@ -156,9 +161,9 @@ def painel(request):
     contexto["vistorias"] = denuncias.filter(
         status=StatusDenuncia.VISTORIA_AGENDADA
     ).count()
-    contexto["recentes"] = Arvore.objects.select_related("bairro", "especie").order_by(
-        "-criado_em", "-pk"
-    )[:4]
+    contexto["recentes"] = (
+        arvores_publicas().prefetch_related(None).order_by("-criado_em", "-pk")[:4]
+    )
     return render(request, "portal/gestao.html", contexto)
 
 
@@ -188,13 +193,17 @@ class EscolhaEspecie(forms.ModelChoiceField):
 
 
 class DadosArvore(forms.ModelForm):
+    estado_fitossanitario = forms.ChoiceField(
+        label="Estado fitossanitário",
+        choices=lambda: [("", "Selecione"), *opcoes_fitossanitarias()],
+    )
+
     class Meta:
         model = Arvore
         field_classes = {"especie": EscolhaEspecie}
         labels = {
             "especie": "Espécie",
             "porte_estimado": "Porte estimado",
-            "estado_fitossanitario": "Estado fitossanitário",
             "endereco_referencia": "Endereço de referência",
             "observacoes": "Observações",
         }
@@ -262,6 +271,11 @@ def editar_arvore(request, uuid=None):
 
 
 class DadosIntervencao(forms.ModelForm):
+    estado_resultante = forms.ChoiceField(
+        label="Estado resultante",
+        choices=lambda: [("", "Selecione"), *opcoes_fitossanitarias()],
+    )
+
     class Meta:
         model = Intervencao
         fields = (

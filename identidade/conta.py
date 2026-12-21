@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 from participacao.models import Notificacao
 from participacao.selectors import denuncias_visiveis
 
+from .selectors import acesso_cidadaos_ativo
 from .services import (
     atualizar_perfil,
     cadastrar_cidadao,
@@ -21,6 +22,11 @@ from .services import (
 
 class Entrar(LoginView):
     template_name = "identidade/login.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            acesso_cidadaos_ativo=acesso_cidadaos_ativo(), **kwargs
+        )
 
     def form_valid(self, form):
         resposta = super().form_valid(form)
@@ -58,6 +64,8 @@ class NovaSenha(forms.Form):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def cadastrar(request):
+    if not acesso_cidadaos_ativo():
+        raise PermissionDenied("O cadastro de contas de cidadão está desativado.")
     form = Cadastro(request.POST if request.method == "POST" else None)
     if form.is_valid():
         dados = dict(form.cleaned_data)

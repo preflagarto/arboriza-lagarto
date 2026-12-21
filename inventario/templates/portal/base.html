@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
+  <script defer src="{% static 'portal/cabecalho-publico.js' %}"></script>
   {% block recursos %}{% endblock %}
 </head>
 <body>
@@ -51,17 +53,6 @@
     {% block conteudo %}{% endblock %}
   </main>
 
-  <footer class="site-footer">
-    <div class="portal-container site-footer__inner">
-      <div class="site-footer__brand">
-        <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="" class="footer-crest" width="40" height="40" loading="lazy">
-        <div>
-          <p class="footer-title">Projeto Arboriza — Prefeitura Municipal de Lagarto</p>
-          <p class="footer-subtitle">Secretaria Municipal de Desenvolvimento Urbano (SEMDU) • Transparência Ambiental</p>
-        </div>
-      </div>
-      <img src="{% static 'portal/semdu_prefeitura.png' %}" alt="Secretaria Municipal de Desenvolvimento Urbano — Prefeitura de Lagarto" class="footer-semdu" width="220" height="40" loading="lazy">
-    </div>
-  </footer>
+  {% include 'portal/rodape.html' %}
 </body>
 </html>

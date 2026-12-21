@@ -1,7 +1,12 @@
 from django.contrib.auth.backends import BaseBackend
 from django.http import HttpRequest
 
-from .models import Usuario
+from .models import Perfil, Usuario
+from .selectors import acesso_cidadaos_ativo
+
+
+def permite_acesso(usuario: Usuario) -> bool:
+    return usuario.perfil != Perfil.PUBLICO or acesso_cidadaos_ativo()
 
 
 class EmailBackend(BaseBackend):
@@ -21,7 +26,10 @@ class EmailBackend(BaseBackend):
             # Executar o mesmo hash de senha também para um e-mail desconhecido.
             Usuario().set_password(password)
             return None
-        return usuario if usuario.check_password(password) else None
+        if usuario.check_password(password) and permite_acesso(usuario):
+            return usuario
+        return None
 
     def get_user(self, user_id: int) -> Usuario | None:
-        return Usuario.objects.filter(pk=user_id, is_active=True).first()
+        usuario = Usuario.objects.filter(pk=user_id, is_active=True).first()
+        return usuario if usuario is not None and permite_acesso(usuario) else None

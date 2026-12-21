@@ -22,8 +22,9 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
 
+from catalogos.models import CondicaoFitossanitaria
 from identidade.models import TokenRecuperacaoSenha, Usuario
-from inventario.models import Arvore
+from inventario.models import Arvore, Estado
 from participacao.models import Comentario, Denuncia
 from tests.factories import (
     ArvoreFactory,
@@ -433,6 +434,10 @@ def test_unicidade_sob_concorrencia(recurso):
             Usuario.objects.filter(pk=usuario.pk).update(is_active=False)
             contas.append(usuario.pk)
     else:
+        # O flush entre testes transacionais também limpa os dados da migração.
+        CondicaoFitossanitaria.objects.get_or_create(
+            codigo=Estado.SAUDAVEL, defaults={"nome": Estado.SAUDAVEL.label}
+        )
         primeira, segunda = ArvoreFactory.create(), ArvoreFactory.create()
         contas = [primeira.pk, segunda.pk]
     barreira = Barrier(2)

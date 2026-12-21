@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from comum.http import Paginacao
 from identidade.permissoes import EquipeTecnica
-from inventario.models import Estado, Porte
+from inventario.models import Porte
 
 from .exportacao import catalogo, html_ficha, pacote_offline
 from .formato import PHOTOS, filename_for, institutional_assets
@@ -71,9 +71,7 @@ class EntradaRevisao(serializers.Serializer):
     latitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=False)
     longitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=False)
     porte_estimado = serializers.ChoiceField(choices=Porte.choices, required=False)
-    estado_fitossanitario = serializers.ChoiceField(
-        choices=Estado.choices, required=False
-    )
+    estado_fitossanitario = serializers.CharField(max_length=25, required=False)
     foto_confirmada = serializers.ChoiceField(
         choices=list(PHOTOS.items()), required=False
     )

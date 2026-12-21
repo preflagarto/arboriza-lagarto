@@ -17,6 +17,7 @@ class Cadastro(forms.ModelForm):
     class Meta:
         model = Bairro
         fields = ("nome", "tipo_localidade", "ativo")
+        labels = {"tipo_localidade": "Tipo de localidade"}
 
 
 class Importacao(forms.Form):
