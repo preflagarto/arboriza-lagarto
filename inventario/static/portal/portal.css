@@ -135,6 +135,18 @@ a:focus-visible {
   border-bottom: 1px solid rgba(191, 201, 189, 0.7);
 }
 
+@media (max-width: 767px) {
+  .site-header--recolhido:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .site-header:not(:focus-within) {
+    transition: transform 180ms ease-out;
+  }
+}
+
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;
