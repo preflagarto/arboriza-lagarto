@@ -1,0 +1,24 @@
+<form method="post" enctype="multipart/form-data" class="registros bairro-form" aria-labelledby="importar-bairros">
+  {% csrf_token %}
+  <header class="bairro-form-cabecalho">
+    <h2 id="importar-bairros">Importar bairros por CSV</h2>
+  </header>
+  <div class="bairro-form-campos">
+    {{ importacao.non_field_errors }}
+    <div class="bairro-campo">{{ importacao.arquivo.as_field_group }}</div>
+    <section class="bairro-formato-csv" aria-labelledby="formato-csv">
+      <h3 id="formato-csv">Formato do CSV</h3>
+      <p>Use UTF-8 e separe as colunas com vírgula ou ponto e vírgula.</p>
+      <pre><code>nome,tipo_localidade
+Centro,BAIRRO</code></pre>
+      <ul>
+        <li>O campo de tipo aceita <code>BAIRRO</code>, <code>POVOADO</code> e <code>ZONA_RURAL</code>.</li>
+        <li>Se o arquivo tiver apenas a coluna <code>nome</code>, o tipo será <code>BAIRRO</code>. Todos os registros entram como ativos.</li>
+        <li>Nomes já cadastrados ou linhas inválidas cancelam toda a importação.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="bairro-form-acao">
+    <button class="btn btn--primary" type="submit" name="acao" value="importar">Importar CSV</button>
+  </div>
+</form>

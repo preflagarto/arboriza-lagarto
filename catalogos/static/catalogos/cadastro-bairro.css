@@ -1,0 +1,191 @@
+.cadastro-bairros {
+  --bairro-espaco: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(17rem, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: var(--bairro-espaco);
+}
+
+.cadastro-bairros .bairro-form {
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.bairro-form-cabecalho {
+  display: flex;
+  align-items: center;
+  min-height: 4.75rem;
+  padding: 1rem var(--bairro-espaco);
+  border-bottom: 1px solid var(--surface-variant);
+}
+
+.bairro-form-cabecalho--cadastro {
+  background: var(--surface-low);
+  color: var(--primary);
+  box-shadow: inset 0 .1875rem var(--primary);
+}
+
+.bairro-form-cabecalho h2 {
+  font: 400 1.375rem / 1.25 var(--font-display);
+}
+
+.bairro-form-campos,
+.bairro-campo {
+  display: grid;
+  min-width: 0;
+}
+
+.bairro-form-campos {
+  gap: 1.25rem;
+  padding: var(--bairro-espaco);
+}
+
+.bairro-campo {
+  gap: .375rem;
+}
+
+.bairro-campo label {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.bairro-campo :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--on-surface);
+}
+
+.bairro-campo :is(input, select)[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.bairro-ativo {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--surface-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.bairro-ativo input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: inherit;
+}
+
+.bairro-campo input[type="file"] {
+  padding: .3125rem .625rem .3125rem .3125rem;
+  font-size: .875rem;
+}
+
+.bairro-campo input::file-selector-button {
+  min-height: 2.375rem;
+  margin-inline-end: .5rem;
+  padding: .375rem .625rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  color: var(--primary);
+  font: 600 .8125rem var(--font-sans);
+  cursor: pointer;
+}
+
+.bairro-campo input::file-selector-button:hover {
+  background: var(--secondary-container);
+}
+
+.bairro-formato-csv {
+  display: grid;
+  gap: .625rem;
+  padding: 1rem;
+  border: 1px solid var(--surface-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--on-surface-variant);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.bairro-formato-csv > :is(h3, p, pre, ul) {
+  margin: 0;
+}
+
+.bairro-formato-csv h3 {
+  color: var(--primary);
+  font-size: .9375rem;
+}
+
+.bairro-formato-csv pre {
+  padding: .625rem .75rem;
+  border-inline-start: .1875rem solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  white-space: pre-wrap;
+}
+
+.bairro-formato-csv code {
+  color: var(--primary);
+  font: .8125rem / 1.45 var(--font-mono);
+}
+
+.bairro-formato-csv ul {
+  display: grid;
+  gap: .375rem;
+  padding-inline-start: 1.125rem;
+}
+
+.cadastro-bairros .errorlist {
+  margin: 0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.cadastro-bairros :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.bairro-form-acao {
+  padding: 1rem var(--bairro-espaco);
+  border-top: 1px solid var(--surface-variant);
+  background: var(--surface);
+}
+
+.bairro-form-acao .btn {
+  min-height: 2.75rem;
+  white-space: normal;
+}
+
+@media (max-width: 64rem) {
+  .cadastro-bairros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .cadastro-bairros {
+    --bairro-espaco: 1rem;
+  }
+
+  .bairro-form-acao .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bairro-form-acao .btn {
+    transition: none;
+  }
+}

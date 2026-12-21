@@ -37,12 +37,6 @@
 .lateral .links-grupo { display: grid; gap: .35rem; margin-top: .35rem; }
 .lateral nav a { padding: .45rem .65rem; border-radius: .35rem; }
 .lateral nav [aria-current] { background: #005127; color: white; }
-.cadastro-bairros { display: grid; gap: 1.25rem; }
-.cadastro-bairros .registros.bairro-form { padding: 1.25rem; }
-.bairro-form p { margin-bottom: .75rem; }
-.bairro-form label { display: block; }
-.bairro-form input, .bairro-form select { max-width: 100%; }
-
 .form-arvore { margin: 1rem 0; }
 .form-arvore p { margin-bottom: .75rem; }
 .form-arvore label { display: block; }

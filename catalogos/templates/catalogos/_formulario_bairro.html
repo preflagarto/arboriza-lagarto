@@ -1,0 +1,20 @@
+<form method="post" class="registros bairro-form" aria-labelledby="cadastro-individual">
+  {% csrf_token %}
+  <header class="bairro-form-cabecalho bairro-form-cabecalho--cadastro">
+    <h2 id="cadastro-individual">Cadastro individual</h2>
+  </header>
+  <div class="bairro-form-campos">
+    {{ cadastro.non_field_errors }}
+    <div class="bairro-campo">{{ cadastro.nome.as_field_group }}</div>
+    <div class="bairro-campo">{{ cadastro.tipo_localidade.as_field_group }}</div>
+    <div class="bairro-campo">
+      <label class="bairro-ativo" for="{{ cadastro.ativo.id_for_label }}">
+        {{ cadastro.ativo }} {{ cadastro.ativo.label }}
+      </label>
+      {{ cadastro.ativo.errors }}
+    </div>
+  </div>
+  <div class="bairro-form-acao">
+    <button class="btn btn--primary" type="submit">Cadastrar bairro</button>
+  </div>
+</form>
