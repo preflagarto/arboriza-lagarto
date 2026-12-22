@@ -163,3 +163,10 @@ jobs:
     with:
       pacote: ${{ needs.imagem.outputs.pacote }}
       digest: ${{ needs.publicar.outputs.digest }}
+
+  latest:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/latest.yaml
