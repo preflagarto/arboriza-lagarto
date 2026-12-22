@@ -275,7 +275,7 @@ def test_politica_de_comentarios_portal_e_api(client, admin, cidadao):
     assert "Aguardando moderação." in client.get(ficha).content.decode()
     assert client.get(api_url).json() == []
     client.logout()
-    assert b"Observa" not in client.get(ficha).content
+    assert item.texto not in client.get(ficha).content.decode()
 
     client.force_login(admin)
     moderar = reverse("configuracoes-moderar", args=[item.uuid])
