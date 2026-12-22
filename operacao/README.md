@@ -42,7 +42,8 @@ Use um **host ou projeto de recuperação com volumes vazios**, a versão corres
 ```bash
 rec=(docker compose --env-file .env.production -p arboriza-restauro -f compose.yaml -f compose.production.yaml -f compose.backup.yaml)
 destino=$(mktemp -d)
-"${rec[@]}" build web backup
+"${rec[@]}" pull web
+"${rec[@]}" build backup
 "${rec[@]}" run --rm -T --no-deps -v "$destino:/restauro" backup restaurar
 "${rec[@]}" up -d --wait db
 sudo cat "$destino/banco.dump" | "${rec[@]}" exec -T db pg_restore --exit-on-error --single-transaction -U arboriza_owner -d arboriza

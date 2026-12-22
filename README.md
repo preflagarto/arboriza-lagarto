@@ -63,31 +63,7 @@ A segunda importação deve classificar as mesmas fichas como `inalterada`. Cons
 
 ### Homologação e produção com HTTPS
 
-Configure o DNS do domínio para o servidor e disponibilize as portas TCP 80 e 443 ao Caddy. Na primeira instalação, crie o arquivo de produção e preencha os campos obrigatórios antes de iniciar os serviços.
-
-```bash
-(umask 077 && cp -n .env.production.example .env.production)
-```
-
-| Variáveis | Uso |
-|---|---|
-| `ARBORIZA_DOMINIO` | Nome público do portal, por exemplo `arboriza.exemplo.org`. Define o host permitido, a origem HTTPS dos QR Codes e o domínio do certificado. |
-| `ARBORIZA_OWNER_DB_PASSWORD`, `ARBORIZA_APP_DB_PASSWORD` | Senhas distintas do proprietário das migrações e do papel de execução. Os papéis são provisionados na primeira inicialização do volume PostgreSQL. Para trocar as senhas de um banco existente, atualize também os papéis no PostgreSQL. |
-| `DJANGO_SECRET_KEY`, `ARBORIZA_DADOS_KEY`, `ARBORIZA_INDICE_KEY` | Chave secreta do Django, chave Fernet e segredo dos índices de busca. Preserve os valores entre implantações. |
-| `EMAIL_HOST`, `DEFAULT_FROM_EMAIL` | Servidor SMTP e remetente. Ajuste `EMAIL_PORT` (padrão 587), `EMAIL_USE_TLS` (padrão `true`), `EMAIL_HOST_USER` e `EMAIL_HOST_PASSWORD` conforme o provedor. |
-
-Em Bash, use a mesma seleção de arquivos e o mesmo nome de projeto para construir, operar e atualizar a instalação. Para homologação, escolha um nome de projeto e um domínio próprios.
-
-```bash
-producao=(docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml)
-"${producao[@]}" config --quiet
-"${producao[@]}" build web
-"${producao[@]}" up -d
-"${producao[@]}" logs migrate
-"${producao[@]}" exec web python manage.py check --deploy
-```
-
-O Caddy recebe as conexões HTTPS, serve `/static/` a partir do volume preenchido por `collectstatic` e encaminha as requisições do portal ao Gunicorn. O Django e o worker usam `config.settings.production` e o papel `arboriza_app`. O proprietário `arboriza_owner` executa as migrações. Para parar a instalação preservando banco, anexos e certificados, execute `"${producao[@]}" down`.
+O Compose de produção baixa do GHCR uma única imagem para o portal, o worker, as migrações e o importador. O guia inclui a configuração de DNS, HTTPS e SMTP, a atualização pela tag `latest`, os comandos de deploy e a validação do primeiro acesso. [Deploy em produção com Docker Compose](docs/producao.md)
 
 ### Usar a imagem hospedada no GitHub
 
@@ -103,18 +79,9 @@ git push origin refs/tags/v1.2.3
 
 A referência publicada será `ghcr.io/preflagarto/arboriza-lagarto:v1.2.3`. Após o push da imagem aprovada, **ci/release** cria um rascunho com notas automáticas e anexa `arboriza-lagarto-v1.2.3.tar.gz`, `SHA256SUMS` e a atestação assinada `arboriza-lagarto-v1.2.3.tar.gz.sigstore.json`. Em um segundo runner, baixa os anexos, confere o checksum e a proveniência, faz o pull anônimo da tag e compara a imagem obtida com o digest publicado e o conteúdo do arquivo. Quando todas as verificações passam, publica a Release com os comandos de pull por versão e por digest. O pacote contém a aplicação usada por web, worker, migrações e importador. PostgreSQL, Redis, Caddy e Mailpit vêm de seus registros de origem.
 
+O workflow **ci/latest** aponta `ghcr.io/preflagarto/arboriza-lagarto:latest` para o mesmo digest da maior release estável publicada. A promoção ocorre após a conclusão de **ci/release**. A integração inicial do workflow em `main` também cria a tag a partir da release existente. Para repetir essa sincronização, execute **ci/latest** em **Actions → Run workflow** na branch `main`.
+
 O teste anônimo exige visibilidade pública do **pacote** no GHCR. O toolkit assina a proveniência com a identidade OIDC do workflow e grava o bundle nos anexos da release usando `skipWrite: true`. O segundo runner usa `gh attestation verify --bundle` e exige o repositório, a referência da tag, o commit e o workflow de release esperados. Uma nova tentativa da mesma execução usa o workflow da tag original. [Toolkit de atestação](https://github.com/actions/toolkit/blob/main/packages/attest/README.md#storage)
-
-No host de produção, com as variáveis da seção anterior configuradas, defina `ARBORIZA_IMAGE` com a referência por digest copiada da Release. Execute na raiz do checkout correspondente à imagem.
-
-```bash
-export ARBORIZA_IMAGE='ghcr.io/preflagarto/arboriza-lagarto@sha256:<digest>'
-producao=(docker compose --env-file .env.production -p arboriza-producao -f compose.yaml -f compose.production.yaml -f compose.ghcr.yaml)
-"${producao[@]}" config --quiet
-"${producao[@]}" pull
-"${producao[@]}" up -d --no-build
-"${producao[@]}" logs migrate
-```
 
 ## Iniciar o Django diretamente no host
 
@@ -218,7 +185,7 @@ Envie as fotografias como `multipart/form-data`, repetindo o campo `fotos`. A ap
 
 O projeto usa Django 5.2 LTS e Django REST Framework. Diretamente no host, o Django lê `.env` da raiz do projeto. Variáveis já definidas no processo têm precedência. O comando `manage.py` seleciona `config.settings.local` por padrão. O WSGI e o worker Celery selecionam `config.settings.production`. Para usar outro perfil, defina `DJANGO_SETTINGS_MODULE` no processo que inicia o Django. [Configurações Django](config/settings/)
 
-Para usar o arquivo de produção diretamente no host, preencha também `DJANGO_ALLOWED_HOSTS` e `DATABASE_URL` nele. O comando abaixo seleciona o perfil e o arquivo para uma verificação. No Compose, use os comandos da seção de HTTPS acima.
+Para usar o arquivo de produção diretamente no host, preencha também `DJANGO_ALLOWED_HOSTS` e `DATABASE_URL` nele. O comando abaixo seleciona o perfil e o arquivo para uma verificação. Para a instalação com Docker, siga o [guia de deploy com Compose](docs/producao.md).
 
 ```bash
 DJANGO_SETTINGS_MODULE=config.settings.production ARBORIZA_ENV_FILE=.env.production uv run python manage.py check --deploy

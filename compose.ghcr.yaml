@@ -1,7 +1,7 @@
 # Aplicar após compose.yaml e compose.production.yaml.
 x-imagem: &imagem
-  image: ${ARBORIZA_IMAGE:?informe a referência da imagem do Arboriza}
-  pull_policy: missing
+  image: ghcr.io/preflagarto/arboriza-lagarto:latest
+  pull_policy: always
 
 services:
   web:
