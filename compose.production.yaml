@@ -44,8 +44,9 @@ services:
     environment:
       ARBORIZA_DOMINIO: ${ARBORIZA_DOMINIO:?}
     ports:
-      - "80:80"
-      - "443:443"
+      - target: 80
+        published: "${ARBORIZA_PORTA:-8080}"
+        host_ip: "127.0.0.1"
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - estaticos:/srv/static:ro
