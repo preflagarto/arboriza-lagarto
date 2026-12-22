@@ -1,10 +1,12 @@
-{$ARBORIZA_DOMINIO} {
+http://{$ARBORIZA_DOMINIO} {
     encode zstd gzip
     handle_path /static/* {
         root * /srv/static
         file_server
     }
     handle {
-        reverse_proxy web:8000
+        reverse_proxy web:8000 {
+            header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+        }
     }
 }
