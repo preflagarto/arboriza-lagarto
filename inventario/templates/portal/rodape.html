@@ -1,4 +1,5 @@
 {% load static %}
+{% static 'vendor/fontawesome-rodape.svg' as icones %}
 <footer id="rodape" class="rodape-publico" tabindex="-1">
   <div class="rodape-publico__conteudo">
     <div class="rodape-publico__identidade">
@@ -14,25 +15,70 @@
       <div>
         <h2>Arboriza</h2>
         <ul>
-          <li><a href="{% url 'catalogo-publico' %}#catalogo-arvores">Catálogo de espécies</a></li>
-          <li><a href="{% url 'transparencia' %}">Indicadores</a></li>
-          <li><a href="{% url 'denunciar' %}">Registrar ocorrência</a></li>
+          <li>
+            <a href="{% url 'catalogo-publico' %}#catalogo-arvores">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#tree"/></svg>
+              Catálogo de espécies
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'transparencia' %}">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#chart-column"/></svg>
+              Indicadores
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'denunciar' %}">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#bullhorn"/></svg>
+              Registrar ocorrência
+            </a>
+          </li>
         </ul>
       </div>
       <div>
         <h2>Transparência</h2>
         <ul>
-          <li><a href="{% url 'arvore-lista' %}?format=json">Dados abertos</a></li>
-          <li><a href="#rodape">Relatórios anuais</a></li>
-          <li><a href="#rodape">Legislação ambiental</a></li>
+          <li>
+            <a href="{% url 'arvore-lista' %}?format=json">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#database"/></svg>
+              Dados abertos
+            </a>
+          </li>
+          <li>
+            <a href="#rodape">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#file-lines"/></svg>
+              Relatórios anuais
+            </a>
+          </li>
+          <li>
+            <a href="#rodape">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#scale-balanced"/></svg>
+              Legislação ambiental
+            </a>
+          </li>
         </ul>
       </div>
       <div>
         <h2>Acessibilidade</h2>
         <ul>
-          <li><a href="#rodape">Declaração de acessibilidade</a></li>
-          <li><a href="#rodape">Atalhos de teclado</a></li>
-          <li><a href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras">VLibras</a></li>
+          <li>
+            <a href="#rodape">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#universal-access"/></svg>
+              Declaração de acessibilidade
+            </a>
+          </li>
+          <li>
+            <a href="#rodape">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#keyboard"/></svg>
+              Atalhos de teclado
+            </a>
+          </li>
+          <li>
+            <a href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras">
+              <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#hands-asl-interpreting"/></svg>
+              VLibras
+            </a>
+          </li>
         </ul>
       </div>
     </nav>

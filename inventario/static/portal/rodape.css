@@ -93,11 +93,19 @@
 .rodape-publico__colunas a {
   display: inline-flex;
   align-items: center;
+  gap: .5em;
   min-height: 36px;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+
+.rodape-publico__colunas a svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
 }
 
 .rodape-publico a:focus-visible {
