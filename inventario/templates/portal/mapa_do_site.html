@@ -1,0 +1,46 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}Mapa do site · Arboriza Lagarto{% endblock %}
+
+{% block conteudo %}
+<div class="guia-portal">
+  <header class="guia-portal__abertura">
+    <h1>Mapa do site</h1>
+    <p>Encontre as páginas e os serviços públicos do Arboriza Lagarto.</p>
+  </header>
+
+  <nav aria-label="Páginas e serviços do Arboriza Lagarto">
+    <ul class="guia-portal__mapa">
+      <li class="guia-portal__secao">
+        <h2>Inventário de árvores</h2>
+        <ul>
+          <li><a href="{% url 'catalogo-publico' %}">Catálogo público de árvores</a></li>
+          <li><a href="{% url 'mapa' %}">Mapa arbóreo</a></li>
+        </ul>
+      </li>
+      <li class="guia-portal__secao">
+        <h2>Transparência ambiental</h2>
+        <ul>
+          <li><a href="{% url 'transparencia' %}">Indicadores e intervenções</a></li>
+          <li><a href="{% url 'arvore-lista' %}?format=json">Dados abertos do inventário (JSON)</a></li>
+        </ul>
+      </li>
+      <li class="guia-portal__secao">
+        <h2>Participação cidadã</h2>
+        <ul>
+          <li><a href="{% url 'denunciar' %}">Registrar denúncia sobre uma árvore</a></li>
+          <li><a href="{% url 'minha-conta' %}">Acompanhar minhas denúncias</a></li>
+          <li><a href="{% url 'conta-login' %}">Entrar na conta</a></li>
+          <li><a href="{% url 'recuperar-senha' %}">Recuperar a senha</a></li>
+        </ul>
+      </li>
+      <li class="guia-portal__secao">
+        <h2>Acessibilidade</h2>
+        <ul>
+          <li><a href="{% url 'acessibilidade' %}">Declaração de acessibilidade</a></li>
+          <li><a href="{% url 'acessibilidade' %}#atalhos-de-teclado">Atalhos de teclado</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</div>
+{% endblock %}

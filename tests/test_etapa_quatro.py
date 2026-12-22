@@ -475,13 +475,25 @@ def test_fluxos_de_campo_pelos_formularios(tecnico, cidadao, client):
         "endereco_referencia": "Praça",
         "porte_estimado": "MEDIO",
         "estado_fitossanitario": "SAUDAVEL",
-        "fotos": imagem(),
+        "observacoes": "Plantada na entrada da praça.",
     }
-    nova = client.post(reverse("nova-arvore"), dados)
+    nova = client.post(reverse("nova-arvore"), {**dados, "fotos": imagem()})
     assert nova.status_code == 302, nova.content
     arvore = Arvore.objects.get()
     ficha = reverse("arvore-publica", args=[arvore.uuid])
     assert nova.url == ficha
+    assert dados["observacoes"] in client.get(ficha).content.decode()
+    editar = reverse("editar-arvore", args=[arvore.uuid])
+    assert (
+        client.get(editar).context["form"]["observacoes"].value()
+        == dados["observacoes"]
+    )
+    alteracao = {**dados, "observacoes": "Vistoria em campo.\nCopa < 3 m."}
+    assert client.post(editar, alteracao).url == ficha
+    for url in (reverse("catalogo-publico"), ficha):
+        html = client.get(url).content.decode()
+        assert "Copa &lt; 3 m." in html
+        assert dados["observacoes"] not in html
     resposta = client.post(
         reverse("nova-intervencao", args=[arvore.uuid]),
         {

@@ -1,0 +1,21 @@
+{% load static %}
+{% static 'vendor/fontawesome-rodape.svg' as icones %}
+{% url 'catalogo-publico' as catalogo %}
+{% with rota=request.resolver_match.url_name %}
+<div class="atalhos-portal">
+  <div class="atalhos-portal__linha">
+    <nav aria-label="Atalhos de navegação">
+      <ul>
+        <li><a href="#conteudo" accesskey="1">Ir para o conteúdo <kbd aria-hidden="true">1</kbd></a></li>
+        <li><a href="{% if not menu_local %}{{ catalogo }}{% endif %}#menu-principal" accesskey="2">Menu <kbd aria-hidden="true">2</kbd></a></li>
+        <li><a href="{% if rota != 'catalogo-publico' and rota != 'mapa' %}{{ catalogo }}{% endif %}#id_busca" accesskey="3">Busca <kbd aria-hidden="true">3</kbd></a></li>
+        <li><a href="#rodape" accesskey="4">Rodapé <kbd aria-hidden="true">4</kbd></a></li>
+      </ul>
+    </nav>
+    <a class="atalhos-portal__acessibilidade" href="{% url 'acessibilidade' %}"{% if rota == 'acessibilidade' %} aria-current="page"{% endif %}>
+      <svg aria-hidden="true" focusable="false" width="21" height="21"><use href="{{ icones }}#universal-access"/></svg>
+      Acessibilidade
+    </a>
+  </div>
+</div>
+{% endwith %}

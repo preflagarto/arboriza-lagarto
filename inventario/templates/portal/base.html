@@ -1,16 +1,13 @@
-{% load static %}<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
+{% extends 'portal/documento.html' %}
+{% load static %}
+{% block cabeca %}
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
-  <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/atalhos.css' %}">
   <script defer src="{% static 'portal/cabecalho-publico.js' %}"></script>
   {% block recursos %}{% endblock %}
-</head>
-<body>
-  <a class="pular" href="#conteudo" accesskey="1">Ir para o conteúdo</a>
+{% endblock %}
+{% block pagina %}
+  {% include 'portal/atalhos.html' with menu_local=True %}
 
   <header class="site-header">
     <div class="portal-container site-header__inner">
@@ -27,16 +24,15 @@
 
       <div class="site-header__actions">
         {% with rota=request.resolver_match.url_name %}
-        <nav aria-label="Navegação principal" class="site-nav">
-          <a href="{% url 'catalogo-publico' %}" class="site-nav__link{% if rota == 'catalogo-publico' %} is-active{% endif %}">Catálogo</a>
-          <a href="{% url 'mapa' %}" class="site-nav__link{% if rota == 'mapa' %} is-active{% endif %}">Mapa arbóreo</a>
-          <a href="{% url 'transparencia' %}" class="site-nav__link{% if rota == 'transparencia' %} is-active{% endif %}">Transparência</a>
+        <nav id="menu-principal" tabindex="-1" aria-label="Navegação principal" class="site-nav">
+          <a href="{% url 'catalogo-publico' %}" class="site-nav__link"{% if rota == 'catalogo-publico' %} aria-current="page"{% endif %}>Catálogo</a>
+          <a href="{% url 'mapa' %}" class="site-nav__link"{% if rota == 'mapa' %} aria-current="page"{% endif %}>Mapa arbóreo</a>
+          <a href="{% url 'transparencia' %}" class="site-nav__link"{% if rota == 'transparencia' %} aria-current="page"{% endif %}>Transparência</a>
         </nav>
-        {% endwith %}
 
         <div class="auth-actions">
           {% if user.is_authenticated %}
-            <a href="{% url 'minha-conta' %}" class="btn btn--secondary">{% if user.is_staff %}Gestão{% else %}Minha conta{% endif %}</a>
+            <a href="{% url 'minha-conta' %}" class="btn btn--secondary"{% if rota == 'minha-conta' %} aria-current="page"{% endif %}>{% if user.is_staff %}Gestão{% else %}Minha conta{% endif %}</a>
             <form action="{% url 'conta-logout' %}" method="post" class="inline-form">
               {% csrf_token %}
               <button type="submit" class="btn btn--ghost">Sair</button>
@@ -45,6 +41,7 @@
             <a href="{% url 'conta-login' %}" class="btn btn--secondary">Entrar</a>
           {% endif %}
         </div>
+        {% endwith %}
       </div>
     </div>
   </header>
@@ -52,7 +49,4 @@
   <main id="conteudo" tabindex="-1" class="{% block main_class %}portal-main{% endblock %}">
     {% block conteudo %}{% endblock %}
   </main>
-
-  {% include 'portal/rodape.html' %}
-</body>
-</html>
+{% endblock %}

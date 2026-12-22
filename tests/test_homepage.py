@@ -121,7 +121,11 @@ def test_homepage_renderiza_secoes_e_estados_vazios(client, tecnico):
 
 
 def test_ficha_publica_identifica_apenas_o_exemplar_solicitado(client):
-    arvores = ArvoreFactory.create_batch(2)
+    nota = "Raízes próximas à calçada. " * 6 + "Vistoriar no próximo verão."
+    arvores = [ArvoreFactory.create(observacoes=nota), ArvoreFactory.create()]
+    catalogo = client.get(reverse("catalogo-publico")).content.decode()
+    assert "Raízes próximas à calçada." in catalogo
+    assert "Nenhuma observação registrada." in catalogo
     for arvore in arvores:
         resposta = client.get(reverse("arvore-publica", args=[arvore.uuid]))
         assert resposta.status_code == 200
@@ -130,6 +134,8 @@ def test_ficha_publica_identifica_apenas_o_exemplar_solicitado(client):
         assert reverse("qr-arvore", args=[arvore.uuid, "svg"]) in html
         assert reverse("editar-arvore", args=[arvore.uuid]) not in html
         assert sum(item.codigo_identificador in html for item in arvores) == 1
+        assert (nota in html) == bool(arvore.observacoes)
+        assert ("Nenhuma observação registrada." in html) == (not arvore.observacoes)
 
 
 def test_mapa_publico_filtra_nativas_e_identifica_o_exemplar(client):
