@@ -1,15 +1,11 @@
+{% extends 'portal/documento.html' %}
 {% load static %}
-<!doctype html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Entrar · Arboriza Lagarto</title>
+{% block titulo %}Entrar · Arboriza Lagarto{% endblock %}
+{% block cabeca %}
     <link rel="stylesheet" href="{% static 'identidade/login.css' %}">
-    <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
     <script defer src="{% static 'identidade/login.js' %}"></script>
-</head>
-<body>
+{% endblock %}
+{% block pagina %}
     <header><div class="barra">
         <a href="{% url 'catalogo-publico' %}">← Voltar ao portal público</a>
     </div></header>
@@ -42,6 +38,4 @@
             {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a>{% endif %}
         </div>
     </main>
-    {% include 'portal/rodape.html' %}
-</body>
-</html>
+{% endblock %}

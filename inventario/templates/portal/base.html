@@ -1,15 +1,11 @@
-{% load static %}<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Arboriza Lagarto{% endblock %}</title>
+{% extends 'portal/documento.html' %}
+{% load static %}
+{% block cabeca %}
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
-  <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
   <script defer src="{% static 'portal/cabecalho-publico.js' %}"></script>
   {% block recursos %}{% endblock %}
-</head>
-<body>
+{% endblock %}
+{% block pagina %}
   <a class="pular" href="#conteudo" accesskey="1">Ir para o conteúdo</a>
 
   <header class="site-header">
@@ -52,7 +48,4 @@
   <main id="conteudo" tabindex="-1" class="{% block main_class %}portal-main{% endblock %}">
     {% block conteudo %}{% endblock %}
   </main>
-
-  {% include 'portal/rodape.html' %}
-</body>
-</html>
+{% endblock %}
