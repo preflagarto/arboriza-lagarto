@@ -62,17 +62,18 @@
         <h2>Acessibilidade</h2>
         <ul>
           <li>
-            <a href="#rodape">
+            <a href="{% url 'acessibilidade' %}"{% if request.resolver_match.url_name == 'acessibilidade' %} aria-current="page"{% endif %}>
               <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#universal-access"/></svg>
               Declaração de acessibilidade
             </a>
           </li>
           <li>
-            <a href="#rodape">
+            <a href="{% url 'acessibilidade' %}#atalhos-de-teclado">
               <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#keyboard"/></svg>
               Atalhos de teclado
             </a>
           </li>
+          <li><a href="{% url 'mapa-do-site' %}"{% if request.resolver_match.url_name == 'mapa-do-site' %} aria-current="page"{% endif %}>Mapa do site</a></li>
           <li>
             <a href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras">
               <svg aria-hidden="true" focusable="false"><use href="{{ icones }}#hands-asl-interpreting"/></svg>

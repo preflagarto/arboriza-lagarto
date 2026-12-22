@@ -42,7 +42,11 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-block-start: .5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 body {
@@ -84,7 +88,9 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+.site-nav:focus-visible,
+.guia-portal [tabindex="-1"]:focus-visible {
   outline: 3px solid #0a66b0;
   outline-offset: 2px;
 }
@@ -128,20 +134,24 @@ a:focus-visible {
 
 /* Header */
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
   background: var(--background);
   border-bottom: 1px solid rgba(191, 201, 189, 0.7);
 }
 
-@media (max-width: 767px) {
+@media (min-height: 30rem) {
+  html { scroll-padding-block-start: calc(var(--altura-cabecalho, 0px) + .5rem); }
+  .site-header { position: var(--posicao-cabecalho, relative); top: 0; }
+}
+
+@media (max-width: 767px) and (min-height: 30rem) {
   .site-header--recolhido:not(:focus-within) {
     transform: translateY(-100%);
   }
 }
 
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 767px) and (min-height: 30rem) and (prefers-reduced-motion: no-preference) {
   .site-header:not(:focus-within) {
     transition: transform 180ms ease-out;
   }
@@ -228,7 +238,7 @@ a:focus-visible {
   color: var(--primary);
 }
 
-.site-nav__link.is-active {
+.site-nav__link[aria-current="page"] {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
@@ -343,6 +353,55 @@ a:focus-visible {
   max-width: none;
   padding: 0;
 }
+
+.guia-portal {
+  max-width: 46rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.guia-portal__abertura {
+  border-block-end: 3px solid var(--primary);
+  padding-block-end: 1rem;
+}
+
+.guia-portal__abertura h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.guia-portal__secao { margin-block: 2rem; }
+.guia-portal__secao li + li { margin-block-start: .45rem; }
+
+.guia-portal__atalhos div {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: .5rem;
+  padding-block: .5rem;
+  border-block-end: 1px solid var(--outline-variant);
+}
+
+.guia-portal__atalhos dd { margin: 0; }
+
+.guia-portal kbd {
+  padding: .12em .32em;
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+  border-radius: .25em;
+  font-family: var(--font-mono);
+}
+
+.guia-portal__contato {
+  background: var(--surface);
+  border-inline-start: 4px solid var(--primary);
+  padding: 1.1rem 1.25rem;
+  margin-block-end: 0;
+}
+
+.guia-portal__contato h2 { margin-block-start: 0; }
+.guia-portal__contato .btn { white-space: normal; }
+.guia-portal__contato > :last-child { margin-block-end: 0; }
+.guia-portal__mapa > li::marker { color: var(--primary); }
 
 /* Standard form / inner page styling */
 .portal-main h1,
