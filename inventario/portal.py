@@ -210,7 +210,6 @@ class DadosArvore(forms.ModelForm):
         widgets = {
             "observacoes": forms.Textarea(attrs={"rows": 3}),
         }
-        help_texts = {"observacoes": "Texto exibido no catálogo público da árvore."}
         fields = (
             "especie",
             "bairro",

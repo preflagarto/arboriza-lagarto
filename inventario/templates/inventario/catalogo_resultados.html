@@ -42,7 +42,6 @@
             <h3 class="tree-card__title">{{ arvore.especie.nome_popular }}</h3>
             <p class="tree-card__scientific">{{ arvore.especie.nome_cientifico }}</p>
             <p class="tree-card__address">{{ arvore.endereco_referencia }}</p>
-            <p class="tree-card__observacoes"><strong>Observações:</strong> {{ arvore.observacoes|default:"Nenhuma observação registrada."|truncatechars:140 }}</p>
             <div class="tree-card__meta">
               <span class="tree-card__bairro">{{ arvore.bairro.nome }}</span>
               <span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">

@@ -6,7 +6,7 @@
   background: #f7faf3;
 }
 .gestao > .lateral { grid-row: 1 / -1; }
-.gestao > footer { grid-column: 2; }
+.gestao > .site-footer { grid-column: 2; }
 .lateral, .resumo div, .registros {
   background: white;
   border: 1px solid #dbe5d9;
@@ -19,7 +19,7 @@
 .sessao { margin-top: auto; display: grid; gap: 1rem; }
 .gestao main { padding: clamp(1rem, 4vw, 3.5rem); }
 .gestao h1, .gestao h2, .gestao p { margin: 0; }
-.gestao :where(main) p { color: #404940; margin-top: .35rem; }
+.gestao p { color: #404940; margin-top: .35rem; }
 .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin: 2rem 0; }
 .resumo div, .registros { padding: 1.25rem; border-radius: .75rem; }
 .resumo dd { margin: .5rem 0 0; color: #005127; font-size: 2rem; font-weight: 650; }

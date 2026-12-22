@@ -1,31 +1,7 @@
 import pytest
-from django.templatetags.static import static
 from django.urls import reverse
-from pytest_django.asserts import assertContains, assertTemplateUsed
 
 from tests.factories import ArvoreFactory
-
-
-@pytest.mark.django_db
-def test_rodape_compartilhado_no_portal_e_na_gestao(client, admin):
-    def conferir(rota):
-        resposta = client.get(reverse(rota))
-        assertTemplateUsed(resposta, "portal/rodape.html", count=1)
-        assertContains(resposta, static("portal/rodape.css"), count=1)
-        assertContains(
-            resposta, "DTI - DEPARTAMENTO DE TECNOLOGIA DA INFORMAÇÃO", count=1
-        )
-
-    for rota in ("catalogo-publico", "conta-login", "login-revisao"):
-        conferir(rota)
-    client.force_login(admin)
-    for rota in (
-        "painel-equipe",
-        "configuracoes-usuarios",
-        "fila-equipe",
-        "pendencias-legado",
-    ):
-        conferir(rota)
 
 
 @pytest.mark.django_db

@@ -1,14 +1,16 @@
-{% extends 'portal/documento.html' %}
 {% load static %}
-{% block titulo %}Visão geral{% endblock %}
-{% block sufixo_titulo %} · Gestão SEMDU · Arboriza{% endblock %}
-{% block cabeca %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Visão geral{% endblock %} · Gestão SEMDU · Arboriza</title>
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
   <link rel="stylesheet" href="{% static 'portal/gestao.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
   {% block recursos %}{% endblock %}
-{% endblock %}
-{% block atributos_body %} class="gestao {% block classe_pagina %}{% endblock %}"{% endblock %}
-{% block pagina %}
+</head>
+<body class="gestao {% block classe_pagina %}{% endblock %}">
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
   <aside class="lateral">
     <div class="marca"><img src="{% static 'portal/brasao_lagarto.webp' %}" width="44" alt="">
@@ -56,4 +58,6 @@
     </div>
   </aside>
   <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
-{% endblock %}
+  {% include 'portal/rodape.html' %}
+</body>
+</html>

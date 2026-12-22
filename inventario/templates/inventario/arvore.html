@@ -75,10 +75,6 @@
       <details><summary>Visualizar QR Code da placa</summary><img width="200" height="200" loading="lazy" alt="QR Code da ficha {{ arvore.codigo_identificador }}" src="{% url 'qr-arvore' arvore.uuid 'svg' %}"></details>
       <p>Baixar QR Code · <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG</a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG</a></p>
     </section>
-    <section class="cartao-ficha">
-      <h2>Observações</h2>
-      <p>{{ arvore.observacoes|default:"Nenhuma observação registrada."|linebreaksbr }}</p>
-    </section>
     {% if user.is_staff %}<section class="cartao-ficha">
       <h2>Gestão do exemplar</h2>
       <a href="{% url 'editar-arvore' arvore.uuid %}">Editar exemplar</a> · <a href="{% url 'nova-intervencao' arvore.uuid %}">Registrar intervenção</a>

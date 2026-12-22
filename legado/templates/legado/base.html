@@ -1,15 +1,19 @@
-{% extends 'portal/documento.html' %}
-{% block titulo %}Revisão do catálogo histórico{% endblock %}
-{% block sufixo_titulo %} · Arboriza Lagarto{% endblock %}
-{% block cabeca %}
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Revisão do catálogo histórico{% endblock %} · Arboriza Lagarto</title>
+    <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
     <style>
-      body { min-height: 100vh; display: flex; flex-direction: column; margin: 0; font: 1rem/1.5 Arial, sans-serif; color: #173d30 }
-      main { box-sizing: border-box; flex: 1; width: 100%; max-width: 58rem; margin: 0 auto; padding: 2rem 1rem }
+      body { box-sizing: border-box; max-width: 58rem; min-height: 100vh; display: flex; flex-direction: column; margin: 0 auto; padding: 2rem 1rem; font: 1rem/1.5 Arial, sans-serif; color: #173d30 }
+      main { flex: 1; margin-block-end: 2rem }
       fieldset { margin: 1rem 0; border: 1px solid #bccfc3 } label { display: block; margin: .6rem 0 }
       input, select, button { max-width: 100%; font: inherit } img { max-width: 12rem; max-height: 9rem; vertical-align: middle }
       a { color: #215a42 } button { cursor: pointer } [role=alert] { color: #8a251a }
     </style>
-{% endblock %}
-{% block pagina %}
+</head>
+<body>
   <main>{% block conteudo %}{% endblock %}</main>
-{% endblock %}
+  {% include 'portal/rodape.html' %}
+</body>
+</html>

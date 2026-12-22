@@ -1,6 +1,5 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path, register_converter
-from django.views.generic import TemplateView
 
 from auditoria.gestao import historico
 from auditoria.views import Auditoria
@@ -17,16 +16,6 @@ from participacao.portal import denunciar, escrever_comentario
 from participacao.views import ComentariosArvore, FilaModeracao, MeuComentario, Moderar
 
 urlpatterns = [
-    path(
-        "acessibilidade/",
-        TemplateView.as_view(template_name="portal/acessibilidade.html"),
-        name="acessibilidade",
-    ),
-    path(
-        "mapa-do-site/",
-        TemplateView.as_view(template_name="portal/mapa_do_site.html"),
-        name="mapa-do-site",
-    ),
     path(
         "instalacao/administrador/",
         primeiro_administrador,

@@ -1,17 +1,19 @@
-{% extends 'portal/documento.html' %}
 {% load static %}
-{% block titulo %}Entrar · Arboriza Lagarto{% endblock %}
-{% block cabeca %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar · Arboriza Lagarto</title>
     <link rel="stylesheet" href="{% static 'identidade/login.css' %}">
-    <link rel="stylesheet" href="{% static 'portal/atalhos.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
     <script defer src="{% static 'identidade/login.js' %}"></script>
-{% endblock %}
-{% block pagina %}
-    {% include 'portal/atalhos.html' %}
+</head>
+<body>
     <header><div class="barra">
         <a href="{% url 'catalogo-publico' %}">← Voltar ao portal público</a>
     </div></header>
-    <main id="conteudo" tabindex="-1">
+    <main>
         <div class="marca">
             <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="Brasão de Lagarto">
             <div><strong>Arboriza</strong> <span>Lagarto • SE</span><br>Gestão de Arborização Urbana</div>
@@ -40,4 +42,6 @@
             {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a>{% endif %}
         </div>
     </main>
-{% endblock %}
+    {% include 'portal/rodape.html' %}
+</body>
+</html>
