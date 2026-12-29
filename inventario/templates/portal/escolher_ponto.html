@@ -1,3 +1,4 @@
-<p>Selecione um ponto no mapa ou preencha as coordenadas no formulário.</p>
-<button type="button" id="gps">Usar minha localização</button><p id="situacao" role="status"></p>
-<div id="mapa" data-selecao aria-label="Escolher localização"></div>
+<p id="instrucao-ponto">Toque no mapa, use sua localização ou preencha a latitude e a longitude no formulário.</p>
+<p><button type="button" class="btn btn--secondary" id="gps">Usar minha localização</button></p>
+<p id="situacao" role="status"></p>
+<div id="mapa" role="region" data-selecao aria-label="Mapa para escolher a localização" aria-describedby="instrucao-ponto"></div>

@@ -18,17 +18,3 @@ function atualizarPrevia() {
 formulario.addEventListener("input", atualizarPrevia);
 atualizarPrevia();
 previa.hidden = false;
-
-const fotos = document.getElementById("fotos-arvore");
-const miniaturas = document.getElementById("miniaturas");
-fotos.addEventListener("change", () => {
-    for (const imagem of miniaturas.children) URL.revokeObjectURL(imagem.src);
-    miniaturas.replaceChildren();
-    for (const arquivo of fotos.files) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(arquivo.type) || arquivo.size > 5 * 1024 * 1024) continue;
-        const imagem = document.createElement("img");
-        imagem.src = URL.createObjectURL(arquivo);
-        imagem.alt = arquivo.name;
-        miniaturas.append(imagem);
-    }
-});

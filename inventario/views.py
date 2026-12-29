@@ -120,6 +120,7 @@ class ArvoresPublicas(ReadOnlyModelViewSet):
                 uuid=uuid,
                 substituir=dados.pop("substituir_foto", None),
                 fotos=tuple(request.FILES.getlist("fotos")),
+                descricoes=tuple(request.POST.getlist("descricoes")),
                 dados=dados,
             )
         except Arvore.DoesNotExist as erro:
@@ -151,6 +152,7 @@ class Intervencoes(APIView):
                 autor=request.user,
                 arvore_uuid=uuid,
                 fotos=tuple(request.FILES.getlist("fotos")),
+                descricoes=tuple(request.POST.getlist("descricoes")),
                 **entrada.validated_data,
             )
         except Arvore.DoesNotExist as exc:

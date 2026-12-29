@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from io import BytesIO
 
 from django.core.exceptions import ValidationError
@@ -30,3 +31,11 @@ def webp(arquivo: UploadedFile) -> bytes:
         ValueError,
     ) as erro:
         raise ValidationError("A fotografia não pôde ser lida.") from erro
+
+
+def descricao_da_foto(descricoes: Sequence[str], indice: int, padrao: str) -> str:
+    """Usa o texto alternativo de quem enviou a foto ou a descrição padrão."""
+    texto = descricoes[indice].strip() if indice < len(descricoes) else ""
+    if len(texto) > 255:
+        raise ValidationError("A descrição de cada foto deve ter até 255 caracteres.")
+    return texto or padrao[:255]

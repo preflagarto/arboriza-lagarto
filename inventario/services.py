@@ -13,7 +13,7 @@ from django.utils.crypto import salted_hmac
 from auditoria.models import AcaoAuditoria
 from auditoria.services import registrar_acao
 from catalogos.models import Bairro, Especie
-from comum.imagens import webp
+from comum.imagens import descricao_da_foto, webp
 from identidade.models import Usuario
 from identidade.permissoes import servidor_responsavel
 
@@ -30,13 +30,16 @@ def registrar_intervencao(
     parecer_tecnico: str,
     estado_resultante: str,
     fotos: tuple[UploadedFile, ...] = (),
+    descricoes: tuple[str, ...] = (),
 ) -> Intervencao:
     servidor = servidor_responsavel(autor)
     arvore = Arvore.objects.select_for_update().get(uuid=arvore_uuid)
     if arvore.estado_fitossanitario == Estado.SUPRIMIDA:
         raise ValidationError("A árvore já foi suprimida.")
     if (tipo_acao == Acao.SUPRESSAO) != (estado_resultante == Estado.SUPRIMIDA):
-        raise ValidationError("A supressão deve resultar no estado Suprimida.")
+        raise ValidationError(
+            {"estado_resultante": "A supressão deve resultar no estado Suprimida."}
+        )
     intervencao = Intervencao(
         arvore=arvore,
         servidor=servidor,
@@ -48,13 +51,18 @@ def registrar_intervencao(
     )
     intervencao.full_clean()
     intervencao.save()
-    for arquivo in fotos:
+    for indice, arquivo in enumerate(fotos):
         dados = webp(arquivo)
         foto = FotoIntervencao(
             intervencao=intervencao,
             conteudo=dados,
             tamanho_bytes=len(dados),
-            texto_alternativo=f"{tipo_acao} · {arvore.codigo_identificador}",
+            texto_alternativo=descricao_da_foto(
+                descricoes,
+                indice,
+                f"{intervencao.get_tipo_acao_display()} na árvore "
+                f"{arvore.codigo_identificador}",
+            ),
         )
         foto.url_arquivo = reverse("foto-intervencao", args=[foto.uuid])
         foto.save()
@@ -97,6 +105,21 @@ def atribuir_rotas_qr(arvore: Arvore) -> None:
     arvore.qr_code_png_url = reverse("qr-arvore", args=[arvore.uuid, "png"])
 
 
+def descrever_fotos(arvore: Arvore, textos: dict[UUID, str]) -> int:
+    """Atualiza o texto alternativo das fotos ativas que mudaram."""
+    alteradas = 0
+    fotos = FotoArvore.objects.defer("conteudo").filter(
+        arvore=arvore, ativa=True, uuid__in=textos
+    )
+    for foto in fotos:
+        texto = descricao_da_foto((textos[foto.uuid],), 0, foto.texto_alternativo)
+        if texto != foto.texto_alternativo:
+            foto.texto_alternativo = texto
+            foto.save(update_fields=["texto_alternativo"])
+            alteradas += 1
+    return alteradas
+
+
 @transaction.atomic
 def gravar_arvore(
     *,
@@ -105,6 +128,8 @@ def gravar_arvore(
     uuid: UUID | None = None,
     fotos: tuple[UploadedFile, ...] = (),
     substituir: UUID | None = None,
+    descricoes: tuple[str, ...] = (),
+    textos_fotos: dict[UUID, str] | None = None,
 ) -> Arvore:
     servidor = servidor_responsavel(autor)
     if uuid:
@@ -136,7 +161,9 @@ def gravar_arvore(
                 and campo == "estado_fitossanitario"
                 and valor == Estado.SUPRIMIDA
             ):
-                raise ValidationError("Registre a supressão pelas intervenções.")
+                raise ValidationError(
+                    {campo: "Registre a supressão pelas intervenções."}
+                )
             anterior = getattr(arvore, campo)
             if uuid:
                 antes[campo] = str(anterior)
@@ -147,7 +174,9 @@ def gravar_arvore(
                 and Estado.SUPRIMIDA in (anterior, valor)
             ):
                 raise ValidationError(
-                    "Registre a supressão pelas intervenções. O histórico de uma árvore suprimida é permanente."
+                    {
+                        campo: "Registre a supressão pelas intervenções. O histórico de uma árvore suprimida é permanente."
+                    }
                 )
             setattr(arvore, campo, valor)
         else:
@@ -175,14 +204,20 @@ def gravar_arvore(
     principal = not FotoArvore.objects.filter(
         arvore=arvore, ativa=True, principal=True
     ).exists()
-    for arquivo in fotos:
+    textos_alterados = descrever_fotos(arvore, textos_fotos or {})
+    for indice, arquivo in enumerate(fotos):
         conteudo = webp(arquivo)
         foto = FotoArvore(
             arvore=arvore,
             servidor_upload=servidor,
             conteudo=conteudo,
             tamanho_bytes=len(conteudo),
-            texto_alternativo=f"{arvore.especie.nome_popular} · {arvore.codigo_identificador}",
+            texto_alternativo=descricao_da_foto(
+                descricoes,
+                indice,
+                f"{arvore.especie.nome_popular}, árvore {arvore.codigo_identificador}, "
+                f"em {arvore.endereco_referencia}",
+            ),
             principal=principal,
         )
         foto.url_arquivo = reverse("foto-arvore", args=[foto.uuid])
@@ -198,6 +233,7 @@ def gravar_arvore(
             **{k: str(v) for k, v in dados.items()},
             "fotos_adicionadas": len(fotos),
             "foto_substituida": str(substituir) if substituir else None,
+            "descricoes_alteradas": textos_alterados,
         },
     )
     return arvore

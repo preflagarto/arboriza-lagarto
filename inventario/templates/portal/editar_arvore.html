@@ -5,6 +5,7 @@
   {{ block.super }}
   {% include 'portal/recursos_mapa.html' %}
   <link rel="stylesheet" href="{% static 'portal/cadastro-arvore.css' %}">
+  <script defer src="{% static 'portal/fotos.js' %}"></script>
   <script defer src="{% static 'portal/cadastro-arvore.js' %}"></script>
 {% endblock %}
 {% block conteudo %}
@@ -14,15 +15,15 @@
     <p>Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano</p>
   </div>
   <div class="acoes-painel">
-    <a class="btn btn--secondary" href="{% url 'painel-equipe' %}">← Voltar ao painel</a>
+    <a class="btn btn--secondary" href="{% url 'painel-equipe' %}"><span aria-hidden="true">←</span> Voltar ao painel</a>
   </div>
 </header>
 <form id="cadastro-arvore" class="corpo-painel" method="post" enctype="multipart/form-data">
   {% csrf_token %}
-  {% if form.errors %}<div class="aviso-cadastro" role="alert"><strong>Revise o cadastro antes de salvar.</strong>{{ form.non_field_errors }}</div>{% endif %}
+  {% include 'portal/erros.html' %}
   <div class="coluna-cadastro">
     <section class="bloco-cadastro">
-      <h2>Identificação botânica</h2>
+      <h2>Espécie e endereço</h2>
       <div class="campo">{{ form.especie.as_field_group }}</div>
       <div class="campo">{{ form.bairro.as_field_group }}</div>
       <div class="campo">{{ form.endereco_referencia.as_field_group }}</div>
@@ -38,18 +39,24 @@
     <section class="bloco-cadastro">
       <h2>Fotografias do exemplar</h2>
       {% if fotos %}
+        <ul class="fotos-atuais">
+          {% for foto in fotos %}<li class="campo-fotos__item">
+            <img src="{{ foto.url_arquivo }}" alt="" loading="lazy">
+            <div><label for="descricao-{{ foto.uuid }}">Descrição da foto {{ forloop.counter }}</label>
+              <input type="text" id="descricao-{{ foto.uuid }}" name="descricao-{{ foto.uuid }}" maxlength="255" value="{{ foto.texto_alternativo }}"></div>
+          </li>{% endfor %}
+        </ul>
         <div class="campo"><label for="foto-atual">Substituir fotografia</label>
           <select id="foto-atual" name="substituir_foto"><option value="">Apenas adicionar</option>
-            {% for foto in fotos %}<option value="{{ foto.uuid }}">{{ foto.texto_alternativo }} · {{ forloop.counter }}</option>{% endfor %}
+            {% for foto in fotos %}<option value="{{ foto.uuid }}">Foto {{ forloop.counter }} · {{ foto.texto_alternativo }}</option>{% endfor %}
           </select>
         </div>
       {% endif %}
-      <div class="envio-fotos">
-        <label for="fotos-arvore">{% if fotos %}Adicionar fotografias{% else %}Selecione ao menos uma fotografia{% endif %}</label>
-        <small id="formatos-foto">JPEG, PNG ou WebP, até 5 MB por imagem.</small>
-        <input id="fotos-arvore" type="file" name="fotos" aria-describedby="formatos-foto" accept="image/jpeg,image/png,image/webp" multiple {% if not fotos %}required{% endif %}>
-      </div>
-      <div id="miniaturas"></div>
+      {% if fotos %}
+        {% include 'portal/campo_fotos.html' with rotulo='Adicionar fotografias' %}
+      {% else %}
+        {% include 'portal/campo_fotos.html' with rotulo='Selecione ao menos uma fotografia' obrigatorio=True %}
+      {% endif %}
     </section>
   </div>
   <div class="coluna-cadastro">

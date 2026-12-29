@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django import forms
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -16,6 +17,7 @@ from django.views.decorators.http import (
 from django.views.decorators.vary import vary_on_headers
 
 from catalogos.selectors import opcoes_fitossanitarias
+from comum.formularios import adicionar_erros
 from legado.formato import FIELDS
 from participacao.models import StatusDenuncia
 from participacao.selectors import (
@@ -25,7 +27,12 @@ from participacao.selectors import (
     resolucao_publica,
 )
 
-from .forms import FiltrosCatalogo, filtros_visuais
+from .forms import (
+    AJUDA_LATITUDE,
+    AJUDA_LONGITUDE,
+    FiltrosCatalogo,
+    filtros_visuais,
+)
 from .models import Arvore, Intervencao
 from .selectors import (
     arvores_publicas,
@@ -211,7 +218,12 @@ class DadosArvore(forms.ModelForm):
         widgets = {
             "observacoes": forms.Textarea(attrs={"rows": 3}),
         }
-        help_texts = {"observacoes": "Texto exibido no catálogo público da árvore."}
+        help_texts = {
+            "endereco_referencia": "Rua, praça ou ponto conhecido próximo à árvore.",
+            "latitude": AJUDA_LATITUDE,
+            "longitude": AJUDA_LONGITUDE,
+            "observacoes": "Texto exibido no catálogo público da árvore.",
+        }
         fields = (
             "especie",
             "bairro",
@@ -244,6 +256,7 @@ def editar_arvore(request, uuid=None):
             and campo_catalogo.queryset is not None
         ):
             campo_catalogo.queryset = campo_catalogo.queryset.filter(ativo=True)
+    fotos = arvore.fotos.defer("conteudo").filter(ativa=True) if arvore else []
     if form.is_valid():
         dados = form.cleaned_data.copy()
         for campo in ("especie", "bairro"):
@@ -254,17 +267,28 @@ def editar_arvore(request, uuid=None):
                 uuid=uuid,
                 dados=dados,
                 fotos=tuple(request.FILES.getlist("fotos")),
+                descricoes=tuple(request.POST.getlist("descricoes")),
+                textos_fotos={
+                    foto.uuid: request.POST[f"descricao-{foto.uuid}"]
+                    for foto in fotos
+                    if f"descricao-{foto.uuid}" in request.POST
+                },
                 substituir=forms.UUIDField(required=False).clean(
                     request.POST.get("substituir_foto")
                 ),
             )
         except ValidationError as erro:
-            form.add_error(None, " ".join(erro.messages))
+            adicionar_erros(form, erro)
         except IntegrityError:
             form.add_error(None, "Já existe uma árvore nessas coordenadas.")
         else:
+            messages.success(
+                request,
+                f"Alterações salvas na árvore {exemplar.codigo_identificador}."
+                if uuid
+                else f"Árvore cadastrada com o código {exemplar.codigo_identificador}.",
+            )
             return redirect("arvore-publica", uuid=exemplar.uuid)
-    fotos = arvore.fotos.defer("conteudo").filter(ativa=True) if arvore else []
     return render(
         request,
         "portal/editar_arvore.html",
@@ -286,6 +310,11 @@ class DadosIntervencao(forms.ModelForm):
             "estado_resultante",
             "parecer_tecnico",
         )
+        labels = {
+            "tipo_acao": "Tipo de ação",
+            "data_intervencao": "Data da intervenção",
+            "parecer_tecnico": "Parecer técnico",
+        }
         widgets = {
             "data_intervencao": forms.DateInput(
                 attrs={"type": "date"}, format="%Y-%m-%d"
@@ -308,10 +337,12 @@ def intervencao(request, uuid):
                 autor=request.user,
                 arvore_uuid=uuid,
                 fotos=tuple(request.FILES.getlist("fotos")),
+                descricoes=tuple(request.POST.getlist("descricoes")),
                 **form.cleaned_data,
             )
         except ValidationError as erro:
-            form.add_error(None, " ".join(erro.messages))
+            adicionar_erros(form, erro)
         else:
+            messages.success(request, "Intervenção registrada no histórico da árvore.")
             return redirect("arvore-publica", uuid=uuid)
     return render(request, "portal/intervencao.html", {"arvore": arvore, "form": form})

@@ -1,4 +1,15 @@
-{% extends 'portal/base_gestao.html' %}{% block titulo %}Registrar intervenção{% endblock %}{% block conteudo %}<h1>Registrar intervenção · {{ arvore.codigo_identificador }}</h1>
-<form class="registros form-arvore" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
-<label>Fotografias (opcional) <input type="file" name="fotos" multiple accept="image/jpeg,image/png,image/webp"></label>
-<button class="btn btn--primary">Registrar intervenção</button></form>{% endblock %}
+{% extends 'portal/estrutura_painel.html' %}
+{% load static %}
+{% block titulo %}Registrar intervenção{% endblock %}
+{% block recursos %}{{ block.super }}<script defer src="{% static 'portal/fotos.js' %}"></script>{% endblock %}
+{% block nome_painel %}Registrar intervenção · {{ arvore.codigo_identificador }}{% endblock %}
+{% block descricao %}O registro entra no histórico público da árvore.{% endblock %}
+{% block corpo_painel %}
+{% include 'portal/erros.html' %}
+<form class="form-arvore" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% include 'portal/campos.html' %}
+  {% include 'portal/campo_fotos.html' with rotulo='Fotografias' %}
+  <button class="btn btn--primary">Registrar intervenção</button>
+</form>
+{% endblock %}

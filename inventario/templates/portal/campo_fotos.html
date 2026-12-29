@@ -1,0 +1,6 @@
+<div class="campo-fotos" data-campo-fotos>
+  <label for="fotos">{{ rotulo }} {% if obrigatorio %}<span class="obrigatorio">(obrigatório)</span>{% else %}(opcional){% endif %}</label>
+  <div class="helptext" id="fotos-ajuda">JPEG, PNG ou WebP, até 5 MB por imagem. Depois de escolher as fotos, descreva o que cada uma mostra para quem não pode vê-las.</div>
+  <input type="file" id="fotos" name="fotos" aria-describedby="fotos-ajuda" accept="image/jpeg,image/png,image/webp" multiple{% if obrigatorio %} required{% endif %}>
+  <div class="campo-fotos__descricoes" data-descricoes></div>
+</div>
