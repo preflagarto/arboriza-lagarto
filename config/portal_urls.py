@@ -28,6 +28,16 @@ urlpatterns = [
         name="mapa-do-site",
     ),
     path(
+        "privacidade/",
+        TemplateView.as_view(template_name="portal/privacidade.html"),
+        name="privacidade",
+    ),
+    path(
+        "legislacao/",
+        TemplateView.as_view(template_name="portal/legislacao.html"),
+        name="legislacao",
+    ),
+    path(
         "instalacao/administrador/",
         primeiro_administrador,
         name="primeiro-administrador",

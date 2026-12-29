@@ -1,0 +1,47 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}Privacidade · Arboriza Lagarto{% endblock %}
+{% block conteudo %}
+<article class="guia-portal">
+  <header class="guia-portal__abertura">
+    <h1>Privacidade</h1>
+    <p>Saiba quais dados o Arboriza Lagarto usa, quem pode vê-los e como falar com a Prefeitura sobre eles.</p>
+  </header>
+
+  <section class="guia-portal__secao">
+    <h2>Consulta sem cadastro</h2>
+    <p>Você pode consultar o catálogo, o mapa, as fichas e a transparência sem criar conta. Cada ficha soma o total de acessos.</p>
+  </section>
+
+  <section class="guia-portal__secao">
+    <h2>Dados da sua conta</h2>
+    <ul>
+      <li><strong>Nome completo:</strong> identifica você nas denúncias e aparece ao lado dos comentários que você publica.</li>
+      <li><strong>CPF:</strong> garante uma única conta ativa por pessoa.</li>
+      <li><strong>E-mail:</strong> permite entrar, recuperar a senha e receber avisos sobre suas denúncias.</li>
+      <li><strong>Telefone:</strong> permite que a equipe entre em contato sobre a denúncia.</li>
+    </ul>
+    <p>O sistema guarda CPF, e-mail e telefone criptografados. A senha é armazenada de um modo que impede a leitura do texto original.</p>
+  </section>
+
+  <section class="guia-portal__secao">
+    <h2>Denúncias e comentários</h2>
+    <p>Só você e a equipe municipal veem suas denúncias e as fotos enviadas nelas. A transparência mostra apenas totais.</p>
+    <p>Os comentários publicados nas fichas são públicos. Você pode editar ou excluir os seus.</p>
+  </section>
+
+  <section class="guia-portal__secao">
+    <h2>Serviços de outros sites</h2>
+    <ul>
+      <li>O mapa usa imagens do OpenStreetMap, e as páginas usam fontes do Google Fonts. Esses serviços recebem o endereço de internet do seu aparelho.</li>
+      <li>O VLibras vem de vlibras.gov.br, que distribui parte dos arquivos pela rede jsDelivr. O serviço recebe o texto que você escolhe traduzir.</li>
+      <li>Sua localização só é usada quando você escolhe o botão de localização e autoriza o navegador.</li>
+    </ul>
+  </section>
+
+  <section class="guia-portal__secao guia-portal__contato">
+    <h2>Seus direitos</h2>
+    <p>A Lei Geral de Proteção de Dados Pessoais (<a href="https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html">Lei nº 13.709, de 2018</a>) garante o acesso aos seus dados e a correção deles.</p>
+    <p>Para fazer um pedido, escreva para <a href="mailto:ouvidoria@lagarto.se.gov.br">ouvidoria@lagarto.se.gov.br</a> ou ligue para <a href="tel:+557936319600">(79) 3631-9600</a>.</p>
+  </section>
+</article>
+{% endblock %}
