@@ -6,83 +6,99 @@
 <meta name="description" content="Catálogo público das árvores cadastradas no projeto de arborização de Lagarto, Sergipe.">
 <title>Catálogo público de árvores | Arboriza Lagarto</title>
 <style>
-:root{--forest:#173d30;--cream:#f4f7f1;--line:#dce6d9;--muted:#657c6b}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--forest);font:15px/1.65 Arial,Helvetica,sans-serif}
+:root{--forest:#173d30;--cream:#f4f7f1;--line:#dce6d9;--muted:#4d6355}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--forest);font:16px/1.65 Arial,Helvetica,sans-serif}
 a{color:inherit;text-decoration:none}.wrap{max-width:1160px;margin:0 auto;padding:0 30px}
 .institucional-strip{background:#f7faff;border-bottom:1px solid #d7e5f0}
 .institutional-wrap{max-width:1160px;margin:auto;padding:16px 28px;display:flex;align-items:center;justify-content:center}
 .institutional-seal{display:block;flex:none;width:74px;height:74px;object-fit:cover;border-radius:13px}
 .institucional-strip-bottom{border-top:1px solid #d7e5f0;border-bottom:0}
 .hero{padding:83px 0 80px;background:#173d30;color:white}
-.eyebrow{font-size:11px;letter-spacing:.18em;color:#cce6a1;font-weight:bold}
+.eyebrow{font-size:14px;color:#cce6a1;font-weight:bold}.eyebrow-claro{color:#3f6a4a}
 .hero h1{font:normal clamp(48px,6vw,75px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:16px 0}
-.hero p{font-size:15px;color:#bbd5c1;max-width:620px;margin:0}
+.hero p{font-size:17px;color:#d5e6d9;max-width:620px;margin:0}
 .catalog-main{padding-top:64px;padding-bottom:75px}
 .catalog-toolbar{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:25px}
-.count{font:normal 28px Georgia,serif;margin:0}.search{display:flex;align-items:center;gap:10px;border:1px solid #cbdccd;background:white;border-radius:7px;padding:13px 17px;min-width:290px}
-.search input{border:none;outline:none;background:transparent;color:#24452d;min-width:0;width:100%;font:inherit}
+.count{font:normal 28px Georgia,serif;margin:0}.search{display:flex;align-items:center;gap:10px;border:1px solid #6b786c;background:white;border-radius:7px;padding:0 12px;min-width:330px}
+.search input{border:0;min-height:46px;background:transparent;color:#24452d;min-width:0;width:100%;font:inherit}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .card[hidden]{display:none}.card{display:flex;flex-direction:column;border:1px solid #dee8d9;background:#fff;border-radius:10px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}
-.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 15px 35px #142e1520;outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 15px 35px #142e1520}
 .card-image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.6;background:radial-gradient(circle at 60% 25%,#8cb29b,#3a6850);overflow:hidden}
 .card-image img{width:100%;height:100%;object-fit:cover;display:block}
 .card-image-empty{font:86px Georgia,serif;color:#c9e4c480}
 .card-info{padding:23px 23px 25px;display:flex;flex-direction:column;flex:1}
-.card-family{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#72966e;font-weight:800}
+.card-family{font-size:14px;color:#3f6a4a;font-weight:800}
 .card h2{font:normal 27px/1.2 Georgia,serif;letter-spacing:-.03em;margin:11px 0 5px;overflow-wrap:anywhere}
-.card .scientific{font:italic 15px Georgia,serif;color:#7c9283;margin:0;overflow-wrap:anywhere}
-.card .link{color:#3b7752;display:block;margin-top:auto;padding-top:25px;font-size:11px;letter-spacing:.05em;font-weight:800}
-.no-results{padding:30px 0;color:#617769}.team{padding:65px 0 70px;background:#eaf1ed}
+.card .scientific{font:italic 16px Georgia,serif;color:#4d6355;margin:0;overflow-wrap:anywhere}
+.card .link{color:#3b7752;display:block;margin-top:auto;padding-top:25px;font-size:15px;text-decoration:underline;font-weight:700}
+.no-results{padding:30px 0;color:#4d6355}.team{padding:65px 0 70px;background:#eaf1ed}
 .team h2{font:normal clamp(30px,3.3vw,43px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:13px 0 28px}
 .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 24px}
 .team-member{background:#fff;border:1px solid #d8e7d8;border-left:3px solid #368165;padding:16px 18px;border-radius:4px}
-.team-member strong{display:block;font-size:14px}.team-member span{display:block;font-size:12px;line-height:1.45;color:#657c6a;margin-top:5px}
-.site-footer{padding:25px 0;background:#102f24;color:#c8e1ce;font-size:12px}
+.team-member strong{display:block;font-size:16px}.team-member span{display:block;font-size:14px;line-height:1.45;color:#4d6355;margin-top:5px}
+.site-footer{padding:25px 0;background:#102f24;color:#c8e1ce;font-size:14px}
+{% include '_acessibilidade_estilo.html' %}
 @media(max-width:850px){.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.wrap{padding:0 20px}.institutional-wrap{padding:12px}.institutional-seal{width:46px;height:46px;border-radius:7px}.hero{padding:58px 0}.catalog-main{padding-top:43px}.catalog-toolbar{display:block}.count{font-size:25px;margin-bottom:17px}.search{min-width:0;width:100%}.grid{grid-template-columns:1fr;gap:15px}.team{padding:45px 0}.team-grid{grid-template-columns:1fr;gap:10px}}
 </style>
+{% include '_acessibilidade_script.html' %}
 </head>
 <body>
+<nav class="barra-acesso" aria-label="Acessibilidade"><div class="wrap">
+ <a href="#conteudo" accesskey="1">Ir para o conteúdo</a><a href="#search-tree" accesskey="3">Ir para a busca</a><a href="#rodape" accesskey="4">Ir para o rodapé</a>
+ <button type="button" id="alto-contraste" aria-pressed="false" hidden>Alto contraste</button>
+</div></nav>
 <header>
  <div class="institucional-strip"><div class="institutional-wrap">
    <img class="institutional-seal" src="{{ logos.brasao }}" alt="Brasão do Município de Lagarto">
  </div></div>
- <div class="hero"><div class="wrap"><div class="eyebrow">✳ INVENTÁRIO BOTÂNICO · LAGARTO, SERGIPE</div>
+ <div class="hero"><div class="wrap"><div class="eyebrow"><span aria-hidden="true">✳</span> Inventário botânico · Lagarto, Sergipe</div>
   <h1>Nossas árvores,<br>nossa história.</h1>
   <p>Conheça as árvores cadastradas no levantamento realizado pela Secretaria Municipal de Desenvolvimento Urbano de Lagarto. Selecione uma ficha para conhecer suas características.</p>
  </div></div>
 </header>
-<main class="wrap catalog-main">
+<main class="wrap catalog-main" id="conteudo" tabindex="-1">
  <div class="catalog-toolbar"><h2 class="count" id="tree-count">{{ trees|length }} árvore{{ 's' if trees|length != 1 else '' }} cadastrada{{ 's' if trees|length != 1 else '' }}</h2>
- <label class="search">⌕ <input id="search-tree" type="search" placeholder="Buscar árvore, nome científico ou família" aria-label="Pesquisar árvores" autocomplete="off"></label></div>
+ <div><label for="search-tree">Buscar por nome, nome científico ou família</label>
+ <div class="search"><span aria-hidden="true">⌕</span> <input id="search-tree" type="search" autocomplete="off"></div></div></div>
+ <p id="search-status" class="apenas-leitor" role="status"></p>
  <div class="grid" id="tree-list">
  {% for tree in trees %}
  <a class="card" href="{{ tree_link(tree) }}" data-search="{{ (tree.nome_comum ~ ' ' ~ tree.nome_cientifico ~ ' ' ~ tree.familia)|lower }}">
-  <div class="card-image">{% if thumbnails.get(tree.id) %}<img src="{{ thumbnails[tree.id] }}" alt="Árvore: {{ tree.nome_comum }}" loading="lazy">{% else %}<span class="card-image-empty" aria-hidden="true">✳</span>{% endif %}</div>
-  <div class="card-info"><span class="card-family">{{ tree.familia or 'FAMÍLIA NÃO INFORMADA' }}</span><h2>{{ tree.nome_comum }}</h2><p class="scientific">{{ tree.nome_cientifico }}</p><span class="link">CONHECER ESPÉCIE ↗</span></div>
+  <div class="card-image">{% if thumbnails.get(tree.id) %}<img src="{{ thumbnails[tree.id] }}" alt="" loading="lazy">{% else %}<span class="card-image-empty" aria-hidden="true">✳</span>{% endif %}</div>
+  <div class="card-info"><span class="card-family">{{ tree.familia or 'Família não informada' }}</span><h2>{{ tree.nome_comum }}</h2><p class="scientific">{{ tree.nome_cientifico }}</p><span class="link">Conhecer espécie</span></div>
  </a>
  {% endfor %}
  </div>
  <p id="no-results" class="no-results" {% if trees %}hidden{% endif %}>{% if trees %}Nenhuma árvore corresponde à pesquisa.{% else %}Ainda não há árvores cadastradas.{% endif %}</p>
 </main>
-<section class="team" aria-labelledby="team-heading"><div class="wrap"><div class="eyebrow" style="color:#618969">REALIZAÇÃO E RESPONSABILIDADE</div>
+<section class="team" aria-labelledby="team-heading"><div class="wrap"><div class="eyebrow eyebrow-claro">Realização e responsabilidade</div>
  <h2 id="team-heading">Equipe técnica do levantamento de dados</h2>
  <div class="team-grid">{% for name,role in team %}<div class="team-member"><strong>{{ name }}</strong><span>{{ role }}</span></div>{% endfor %}</div>
 </div></section>
-<footer class="site-footer"><div class="wrap">✳ ARBORIZA LAGARTO · SECRETARIA MUNICIPAL DE DESENVOLVIMENTO URBANO</div></footer>
-<div class="institucional-strip institucional-strip-bottom" aria-label="Identidade institucional no rodapé"><div class="institutional-wrap">
-  <img class="institutional-seal" src="{{ logos.brasao }}" alt="Brasão do Município de Lagarto" loading="lazy">
+<footer class="site-footer" id="rodape" tabindex="-1"><div class="wrap">Arboriza Lagarto · Secretaria Municipal de Desenvolvimento Urbano</div></footer>
+<div class="institucional-strip institucional-strip-bottom"><div class="institutional-wrap">
+  <img class="institutional-seal" src="{{ logos.brasao }}" alt="" loading="lazy">
 </div></div>
 <script>
 (function(){
+ let anuncio;
+ const status=document.getElementById('search-status');
  const search=document.getElementById('search-tree'),cards=Array.from(document.querySelectorAll('.card'));
  const counter=document.getElementById('tree-count'),empty=document.getElementById('no-results');
  search.addEventListener('input',()=>{
    const term=search.value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;
    for(const card of cards){const value=card.dataset.search.normalize('NFD').replace(/[\u0300-\u036f]/g,'');const visible=value.includes(term);card.hidden=!visible;if(visible)n++;}
    counter.textContent=n+' árvore'+(n===1?'':'s')+' encontrada'+(n===1?'':'s');empty.hidden=n!==0;
+   // Espera a digitação terminar para que o leitor de tela anuncie um único resultado.
+   clearTimeout(anuncio);anuncio=setTimeout(()=>{status.textContent=counter.textContent;},600);
  });
 })();
 </script>
+{% if vlibras %}
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>if(window.VLibras)new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+{% endif %}
 </body>
 </html>

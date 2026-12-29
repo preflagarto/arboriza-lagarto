@@ -35,6 +35,7 @@ def html_ficha(
             "legada": True,
             "municipal": ficha.arvore,
             "rotulo_estado": getattr(ficha, "rotulo_estado", None),
+            "vlibras": not offline,
             "catalog_href": "index.html" if offline else reverse("catalogo-legado"),
         },
         using="legado",
@@ -78,6 +79,7 @@ def catalogo(*, offline: bool, arquivo: ZipFile | None = None) -> str:
             "logos": logos,
             "team": EQUIPE_TECNICA,
             "thumbnails": miniaturas,
+            "vlibras": not offline,
             "tree_link": filename_for
             if offline
             else lambda linha: reverse("ficha-legada", args=[linha["id"]]),

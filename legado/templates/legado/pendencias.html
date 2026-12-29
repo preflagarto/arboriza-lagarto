@@ -1,13 +1,13 @@
-{% extends "legado/base.html" %}
-{% block conteudo %}
-<h1>Fichas pendentes de revisão</h1>
+{% extends 'legado/base.html' %}
+{% block nome_painel %}Fichas pendentes de revisão{% endblock %}
+{% block descricao %}Confirme se cada ficha do catálogo histórico descreve uma espécie ou uma árvore existente.{% endblock %}
+{% block corpo_painel %}
 {% if fichas %}<ul>{% for ficha in fichas %}
-    <li><a href="{% url 'revisao-web' ficha.uuid %}">Ficha {{ ficha.id_origem }} · {{ ficha.dados.nome_comum|default:"Nome ausente" }}</a> <i>{{ ficha.dados.nome_cientifico }}</i></li>
+  <li><a href="{% url 'revisao-web' ficha.uuid %}">Ficha {{ ficha.id_origem }} · {{ ficha.dados.nome_comum|default:"Nome ausente" }}</a> <i>{{ ficha.dados.nome_cientifico }}</i></li>
 {% endfor %}</ul>{% else %}<p>Nenhuma ficha pendente.</p>{% endif %}
 {% if is_paginated %}<nav aria-label="Paginação">
-    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-    {{ page_obj.number }} de {{ paginator.num_pages }}
-    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+  Página {{ page_obj.number }} de {{ paginator.num_pages }}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
 </nav>{% endif %}
-<form method="post" action="{% url 'logout-revisao' %}">{% csrf_token %}<button type="submit">Sair</button></form>
 {% endblock %}

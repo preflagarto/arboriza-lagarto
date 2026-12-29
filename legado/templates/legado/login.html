@@ -1,9 +1,12 @@
-{% extends "legado/base.html" %}
+{% extends 'portal/base.html' %}
+{% block titulo %}Acesso à revisão técnica · Arboriza Lagarto{% endblock %}
 {% block conteudo %}
 <h1>Acesso à revisão técnica</h1>
-<form method="post">{% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Entrar</button>
+{% include 'portal/erros.html' %}
+<form method="post">
+  {% csrf_token %}
+  {% include 'portal/campos.html' %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn--primary">Entrar</button>
 </form>
 {% endblock %}

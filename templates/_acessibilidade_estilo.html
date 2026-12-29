@@ -1,0 +1,16 @@
+/* Barra e alto contraste conforme o eMAG 3.1. Tudo fica nesta página porque ela também é exportada para uso offline. */
+.barra-acesso{background:#2d322d;color:#eef2eb;font:16px/1.5 Arial,Helvetica,sans-serif}
+.barra-acesso .wrap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-top:4px;padding-bottom:4px}
+.barra-acesso a,.barra-acesso button{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:inherit;text-decoration:underline}
+.barra-acesso button{margin-left:auto;padding:0 12px;border:1px solid currentColor;border-radius:6px;background:transparent;font-weight:700;text-decoration:none;cursor:pointer}
+.barra-acesso button[hidden]{display:none}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #0a66b0;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.apenas-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root[data-contrast="high"]{color-scheme:dark;background:#000}
+:root[data-contrast="high"] :where(body,body *:not(img)){background:#000!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important}
+:root[data-contrast="high"] :where(a,a *:not(img)){color:#fff333!important;text-decoration:underline!important}
+:root[data-contrast="high"] button{border:1px solid #fff!important}
+:root[data-contrast="high"] button[aria-pressed="true"]{background:#fff!important;color:#000!important}
+:root[data-contrast="high"] :focus-visible{outline:3px solid #fff333!important;outline-offset:3px}
+:root[data-contrast="high"] .hero-photo:before{display:none}
+:root[data-contrast="high"] ::placeholder{color:#fff!important;opacity:1}

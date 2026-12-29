@@ -241,7 +241,8 @@ def test_revisao_publicacao_e_exportacao_offline(copia, tecnico, client, tmp_pat
         recursos = RecursosHTML()
         recursos.feed(pagina_offline.read_text())
         if pagina_offline.name == "index.html":
-            assert set(recursos.links) == {"arvore-0001.html", "arvore-0002.html"}
+            fichas = {link for link in recursos.links if not link.startswith("#")}
+            assert fichas == {"arvore-0001.html", "arvore-0002.html"}
         else:
             assert "index.html" in recursos.links
         assert recursos.imagens and all(

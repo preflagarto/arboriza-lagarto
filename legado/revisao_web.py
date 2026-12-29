@@ -14,6 +14,21 @@ from .selectors import fichas_revisao
 from .services import revisar_ficha
 from .views import EntradaRevisao
 
+ROTULOS = {
+    "situacao": "Esta ficha descreve",
+    "especie": "Espécie confirmada",
+    "bairro": "Bairro",
+    "endereco_referencia": "Endereço de referência",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "porte_estimado": "Porte",
+    "estado_fitossanitario": "Estado fitossanitário",
+    "foto_confirmada": "Fotografia principal",
+    "foto_sha256": "Fotografia principal",
+}
+# A tela reúne os dois dados da foto em um único grupo.
+CAMPOS_DA_TELA = {"foto_sha256": "foto_confirmada"}
+
 
 class AcessoRevisao(LoginRequiredMixin, UserPassesTestMixin):
     request: HttpRequest
@@ -61,11 +76,21 @@ class RevisarNoCampo(AcessoRevisao, TemplateView):
                     ficha_uuid=uuid, autor=request.user, **entrada.validated_data
                 )
             except ValidationError as erro:
-                contexto["erros"] = {"revisão": erro.messages}
+                contexto["erros"] = [{"texto": texto} for texto in erro.messages]
             else:
                 if ficha.arvore:
                     return redirect("arvore-publica", uuid=ficha.arvore.uuid)
                 return redirect("pendencias-legado")
         else:
-            contexto["erros"] = entrada.errors
+            contexto["erros"] = [
+                {
+                    "campo": CAMPOS_DA_TELA.get(campo, campo)
+                    if campo in ROTULOS
+                    else None,
+                    "rotulo": ROTULOS.get(campo, ""),
+                    "texto": texto,
+                }
+                for campo, textos in entrada.errors.items()
+                for texto in textos
+            ]
         return self.render_to_response(contexto, status=400)

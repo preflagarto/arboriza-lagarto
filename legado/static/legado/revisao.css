@@ -1,0 +1,15 @@
+.revisao-ficha { max-width: 58rem; }
+.revisao-ficha fieldset { min-width: 0; margin: 1rem 0; border: 1px solid var(--outline); }
+.revisao-ficha label { display: block; margin: .9rem 0; font-weight: 600; }
+.revisao-ficha :is(input:not([type="radio"]), select) {
+  display: block;
+  width: min(100%, 32rem);
+  min-height: 2.75rem;
+  margin-top: .3rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--on-surface);
+}
+.revisao-ficha img { max-width: 12rem; max-height: 9rem; vertical-align: middle; }

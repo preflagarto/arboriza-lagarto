@@ -1,0 +1,22 @@
+<script>
+(function(){
+  const chave='arboriza-contraste',pagina=document.documentElement;
+  const ler=()=>{try{return localStorage.getItem(chave)==='alto';}catch(erro){return false;}};
+  const aplicar=ativo=>{
+    if(ativo)pagina.dataset.contrast='high';else delete pagina.dataset.contrast;
+    const botao=document.getElementById('alto-contraste');
+    if(botao)botao.setAttribute('aria-pressed',String(ativo));
+  };
+  aplicar(ler());
+  document.addEventListener('DOMContentLoaded',()=>{
+    const botao=document.getElementById('alto-contraste');
+    botao.hidden=false;
+    aplicar(ler());
+    botao.addEventListener('click',()=>{
+      const ativo=pagina.dataset.contrast!=='high';
+      try{localStorage.setItem(chave,ativo?'alto':'padrao');}catch(erro){/* sem armazenamento */}
+      aplicar(ativo);
+    });
+  });
+})();
+</script>
