@@ -1,0 +1,9 @@
+{% extends user.is_staff|yesno:'portal/base_gestao.html,portal/base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<div class="pagina-aviso">
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensagem }}</p>
+  <p><a class="btn btn--primary" href="{{ voltar }}">{{ rotulo_voltar }}</a></p>
+</div>
+{% endblock %}

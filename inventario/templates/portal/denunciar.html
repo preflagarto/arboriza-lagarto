@@ -1,6 +1,24 @@
-{% extends 'portal/base.html' %}{% block titulo %}Registrar denúncia · Arboriza Lagarto{% endblock %}{% block recursos %}{% if not arvore %}{% include 'portal/recursos_mapa.html' %}{% endif %}{% endblock %}
-{% block conteudo %}<h1>Registrar denúncia</h1>{% if arvore %}<p>Exemplar {{ arvore.codigo_identificador }} · {{ arvore.especie }}</p>
-{% else %}{% include 'portal/escolher_ponto.html' %}{% endif %}
-<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
-<p><label>Fotografias (opcional) <input type="file" name="fotos" multiple accept="image/jpeg,image/png,image/webp"></label></p>
-<button>Registrar e obter protocolo</button></form>{% endblock %}
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block titulo %}Registrar denúncia · Arboriza Lagarto{% endblock %}
+{% block recursos %}
+  {% if not arvore %}{% include 'portal/recursos_mapa.html' %}{% endif %}
+  <script defer src="{% static 'portal/fotos.js' %}"></script>
+{% endblock %}
+{% block conteudo %}
+<h1>Registrar denúncia</h1>
+{% include 'portal/erros.html' %}
+<p>Conte à equipe da Secretaria Municipal de Desenvolvimento Urbano (SEMDU) o problema que você encontrou. Ao concluir, você recebe um número de protocolo. Só você e a equipe veem a denúncia.</p>
+{% if arvore %}
+<p>Árvore {{ arvore.codigo_identificador }} · {{ arvore.especie }}</p>
+{% else %}
+<h2>Onde fica o problema</h2>
+{% include 'portal/escolher_ponto.html' %}
+{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% include 'portal/campos.html' %}
+  {% include 'portal/campo_fotos.html' with rotulo='Fotografias' %}
+  <button class="btn btn--primary">Registrar e obter protocolo</button>
+</form>
+{% endblock %}

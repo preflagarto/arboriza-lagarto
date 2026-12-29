@@ -1,6 +1,24 @@
-{% extends 'portal/base_gestao.html' %}{% block titulo %}Fila de denúncias{% endblock %}{% block conteudo %}<h1>Fila de denúncias</h1>
-<form class="filtros">{{ filtros.as_p }}<button>Filtrar</button></form>
-<p>Exportar seleção · <a href="{% url 'exportar-denuncias' %}{% querystring formato='csv' page=None %}">CSV</a> · <a href="{% url 'exportar-denuncias' %}{% querystring formato='pdf' page=None %}">PDF</a></p>
-<ul>{% for d in pagina %}<li><a href="{% url 'consulta-denuncia' d.uuid %}">{{ d.protocolo }}</a> · {{ d.get_status_display }} · {{ d.bairro }}</li>{% empty %}<li>Nenhuma denúncia encontrada.</li>{% endfor %}</ul>
-{% if pagina.has_previous %}<a href="{% querystring page=pagina.previous_page_number %}">Anterior</a>{% endif %}
-{% if pagina.has_next %}<a href="{% querystring page=pagina.next_page_number %}">Próxima</a>{% endif %}{% endblock %}
+{% extends 'portal/base_listagem.html' %}
+{% block titulo %}Fila de denúncias{% endblock %}
+{% block nome_painel %}Fila de denúncias{% endblock %}
+{% block descricao %}Consulte as denúncias dos cidadãos e registre os pareceres.{% endblock %}
+{% block exportacao %}
+  <div class="exportar-listagem">Exportar seleção
+    <a href="{% url 'exportar-denuncias' %}{% querystring formato='csv' page=None %}">CSV</a>
+    <a href="{% url 'exportar-denuncias' %}{% querystring formato='pdf' page=None %}">PDF</a>
+  </div>
+{% endblock %}
+{% block legenda %}Denúncias encontradas{% endblock %}
+{% block tabela %}
+  <thead><tr><th scope="col">Protocolo</th><th scope="col">Situação</th><th scope="col">Categoria</th><th scope="col">Bairro</th><th scope="col">Abertura</th></tr></thead>
+  <tbody>{% for d in pagina %}
+    <tr>
+      <th scope="row"><a href="{% url 'consulta-denuncia' d.uuid %}">{{ d.protocolo }}</a></th>
+      <td>{{ d.get_status_display }}</td>
+      <td>{{ d.categoria }}</td>
+      <td>{{ d.bairro }}</td>
+      <td>{{ d.criado_em|date:"d/m/Y" }}</td>
+    </tr>
+  {% endfor %}</tbody>
+{% endblock %}
+{% block vazio %}Nenhuma denúncia encontrada.{% endblock %}

@@ -1,4 +1,5 @@
 from io import BytesIO
+from uuid import UUID
 
 from django import forms
 from django.core.exceptions import SuspiciousFileOperation
@@ -27,11 +28,40 @@ from .services import (
 )
 
 
+class ArvoreDaDenuncia(forms.CharField):
+    """Aceita o código da placa, usado pela equipe, ou o UUID usado pela API."""
+
+    def clean(self, value):
+        texto = super().clean(value)
+        if not texto:
+            return None
+        try:
+            return UUID(texto)
+        except ValueError:
+            pass
+        uuid = (
+            Arvore.objects.filter(codigo_identificador__iexact=texto)
+            .values_list("uuid", flat=True)
+            .first()
+        )
+        if uuid is None:
+            raise forms.ValidationError(
+                "Nenhuma árvore tem este código. Exemplo de código: LAG-000001."
+            )
+        return uuid
+
+
 class FiltrosDenuncias(forms.Form):
-    status = forms.ChoiceField(choices=StatusDenuncia.choices, required=False)
+    status = forms.ChoiceField(
+        label="Situação", choices=StatusDenuncia.choices, required=False
+    )
     bairro = forms.UUIDField(required=False)
-    data_abertura = forms.DateField(required=False)
-    arvore = forms.UUIDField(required=False)
+    data_abertura = forms.DateField(
+        label="Data de abertura",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    arvore = ArvoreDaDenuncia(label="Código da árvore", required=False)
 
 
 def fila_filtrada(request):
@@ -71,6 +101,7 @@ class FilaDenuncias(ListAPIView):
         denuncia = abrir_denuncia(
             autor=request.user,
             fotos=tuple(request.FILES.getlist("fotos")),
+            descricoes=tuple(request.POST.getlist("descricoes")),
             **entrada.validated_data,
         )
         return Response(DenunciaSerializer(denuncia).data, status=201)
@@ -165,6 +196,7 @@ class Tramitacoes(APIView):
                 autor=request.user,
                 denuncia_uuid=uuid,
                 fotos=tuple(request.FILES.getlist("fotos")),
+                descricoes=tuple(request.POST.getlist("descricoes")),
                 **entrada.validated_data,
             )
         except Denuncia.DoesNotExist as exc:

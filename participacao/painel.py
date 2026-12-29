@@ -1,12 +1,14 @@
 from django import forms
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
 from catalogos.models import Bairro
+from comum.formularios import adicionar_erros
 
 from .models import Denuncia, StatusDenuncia
 from .selectors import denuncias_visiveis
@@ -45,9 +47,13 @@ def fila(request):
 
 class Parecer(forms.Form):
     status_novo = forms.ChoiceField(choices=StatusDenuncia.choices, label="Situação")
-    parecer_tecnico = forms.CharField(label="Parecer técnico", widget=forms.Textarea)
+    parecer_tecnico = forms.CharField(
+        label="Parecer técnico", widget=forms.Textarea(attrs={"rows": 5})
+    )
     observacoes_vistoria = forms.CharField(
-        label="Observações da vistoria", required=False, widget=forms.Textarea
+        label="Observações da vistoria",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 5}),
     )
 
 
@@ -59,7 +65,17 @@ def consulta_denuncia(request, uuid):
     if request.method == "POST" and not request.user.is_staff:
         raise PermissionDenied
     if request.method == "POST" and denuncia.status not in PROXIMOS_STATUS:
-        return HttpResponse("Esta denúncia já foi encerrada.", status=409)
+        return render(
+            request,
+            "portal/operacao_recusada.html",
+            {
+                "titulo": "Esta denúncia já foi encerrada",
+                "mensagem": "Denúncias concluídas ou improcedentes não recebem novos pareceres.",
+                "voltar": reverse("consulta-denuncia", args=[uuid]),
+                "rotulo_voltar": "Voltar à denúncia",
+            },
+            status=409,
+        )
     if request.user.is_staff and denuncia.status in PROXIMOS_STATUS:
         form = Parecer(
             request.POST if request.method == "POST" else None,
@@ -78,11 +94,15 @@ def consulta_denuncia(request, uuid):
                     autor=request.user,
                     denuncia_uuid=uuid,
                     fotos=tuple(request.FILES.getlist("fotos")),
+                    descricoes=tuple(request.POST.getlist("descricoes")),
                     **form.cleaned_data,
                 )
             except ValidationError as erro:
-                form.add_error(None, " ".join(erro.messages))
+                adicionar_erros(form, erro)
             else:
+                messages.success(
+                    request, "Parecer registrado. O cidadão será avisado por e-mail."
+                )
                 return redirect("consulta-denuncia", uuid=uuid)
     return render(
         request,

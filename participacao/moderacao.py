@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.http import Http404
@@ -64,6 +65,7 @@ def comentarios(request):
     )
     if form.is_valid():
         configurar_comentarios(autor=request.user, **form.cleaned_data)
+        messages.success(request, "Política de comentários atualizada.")
         return redirect("configuracoes-comentarios")
     filtros = FiltrosModeracao(request.GET)
     itens = fila_moderacao(
@@ -105,6 +107,12 @@ def moderar(request, uuid):
         except ValidationError as erro:
             form.add_error(None, " ".join(erro.messages))
         else:
+            messages.success(
+                request,
+                "Comentário ocultado."
+                if dados["acao"] == "ocultar"
+                else "Comentário publicado.",
+            )
             return redirect("configuracoes-comentarios")
     return render(
         request, "participacao/moderar.html", {"form": form, "comentario": item}

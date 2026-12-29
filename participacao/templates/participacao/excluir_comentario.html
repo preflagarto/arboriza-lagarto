@@ -1,0 +1,16 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}Excluir comentário · Arboriza Lagarto{% endblock %}
+{% block conteudo %}
+<div class="pagina-aviso">
+  <h1>Excluir este comentário?</h1>
+  <p>Comentário sobre a árvore {{ arvore.codigo_identificador }}. Você não poderá recuperá-lo depois.</p>
+  <blockquote>{{ comentario.texto|linebreaksbr }}</blockquote>
+  <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="comentario" value="{{ comentario.uuid }}">
+    <input type="hidden" name="excluir" value="1">
+    <button class="btn btn--primary" name="confirmar" value="1">Excluir comentário</button>
+    <a class="btn btn--secondary" href="{% url 'arvore-publica' arvore.uuid %}#comentarios">Manter comentário</a>
+  </form>
+</div>
+{% endblock %}

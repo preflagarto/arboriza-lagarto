@@ -4,7 +4,7 @@
   </header>
   <form method="post" aria-labelledby="titulo-politica-comentarios">
     {% csrf_token %}
-    {{ form.non_field_errors }}
+    {% include 'portal/erros.html' %}
     <div class="politica-comentarios-opcoes">
       {% for campo in form %}
         <div class="politica-comentarios-campo">

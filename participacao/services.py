@@ -11,7 +11,7 @@ from django.utils import timezone
 from auditoria.models import AcaoAuditoria
 from auditoria.services import registrar_acao
 from catalogos.models import Bairro, CategoriaDenuncia
-from comum.imagens import webp
+from comum.imagens import descricao_da_foto, webp
 from identidade.models import Cidadao, Perfil, Usuario
 from identidade.permissoes import servidor_responsavel
 from inventario.models import Arvore
@@ -52,6 +52,7 @@ def tramitar_denuncia(
     parecer_tecnico: str,
     observacoes_vistoria: str = "",
     fotos: tuple[UploadedFile, ...] = (),
+    descricoes: tuple[str, ...] = (),
 ) -> TramitacaoDenuncia:
     from .tasks import enviar_email_notificacao
 
@@ -73,7 +74,7 @@ def tramitar_denuncia(
     )
     evento.full_clean()
     evento.save()
-    anexar_fotos(denuncia, fotos, evento)
+    anexar_fotos(denuncia, fotos, evento, descricoes)
     denuncia.status = status_novo
     if status_novo in (StatusDenuncia.CONCLUIDA, StatusDenuncia.IMPROCEDENTE):
         denuncia.parecer_final = evento.parecer_tecnico
@@ -250,8 +251,9 @@ def anexar_fotos(
     denuncia: Denuncia,
     fotos: tuple[UploadedFile, ...],
     evento: TramitacaoDenuncia | None = None,
+    descricoes: tuple[str, ...] = (),
 ) -> None:
-    for arquivo in fotos:
+    for indice, arquivo in enumerate(fotos):
         dados = webp(arquivo)
         foto = FotoDenuncia(
             denuncia=denuncia,
@@ -261,7 +263,9 @@ def anexar_fotos(
             origem=OrigemFoto.PROVIDENCIA_TECNICA
             if evento
             else OrigemFoto.EVIDENCIA_CIDADAO,
-            texto_alternativo=f"Fotografia da denúncia {denuncia.protocolo}",
+            texto_alternativo=descricao_da_foto(
+                descricoes, indice, f"Fotografia da denúncia {denuncia.protocolo}"
+            ),
         )
         foto.url_arquivo = f"{foto.uuid}.webp"
         foto.save()
@@ -279,6 +283,7 @@ def abrir_denuncia(
     longitude: Decimal | None = None,
     endereco_referencia: str = "",
     fotos: tuple[UploadedFile, ...] = (),
+    descricoes: tuple[str, ...] = (),
 ) -> Denuncia:
     cidadao = cidadao_responsavel(autor)
     classe = CategoriaDenuncia.objects.filter(uuid=categoria, ativo=True).first()
@@ -295,10 +300,24 @@ def abrir_denuncia(
         local = exemplar.bairro
     else:
         if bairro is None or latitude is None or longitude is None:
-            raise ValidationError("Informe bairro e coordenadas do ponto.")
+            faltantes = {
+                "bairro": (bairro, "Selecione o bairro."),
+                "latitude": (latitude, "Marque o ponto no mapa ou informe a latitude."),
+                "longitude": (
+                    longitude,
+                    "Marque o ponto no mapa ou informe a longitude.",
+                ),
+            }
+            raise ValidationError(
+                {
+                    campo: texto
+                    for campo, (valor, texto) in faltantes.items()
+                    if valor is None
+                }
+            )
         local = Bairro.objects.filter(uuid=bairro, ativo=True).first()
         if local is None:
-            raise ValidationError("Bairro inválido.")
+            raise ValidationError({"bairro": "Selecione um bairro ativo."})
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT nextval(pg_get_serial_sequence(%s, 'id'))",
@@ -319,5 +338,5 @@ def abrir_denuncia(
     )
     denuncia.full_clean()
     denuncia.save(force_insert=True)
-    anexar_fotos(denuncia, fotos)
+    anexar_fotos(denuncia, fotos, descricoes=descricoes)
     return denuncia
