@@ -5,8 +5,9 @@
   <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"400","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
   <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
   <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+  <script defer src="{% static 'portal/atualizacao.js' %}"></script>
 {% endblock %}
-{% block titulo %}Arboriza — Catálogo Público de Árvores de Lagarto{% endblock %}
+{% block titulo %}{% if page_obj.number > 1 %}Página {{ page_obj.number }} · {% endif %}Arboriza — Catálogo Público de Árvores de Lagarto{% endblock %}
 {% block main_class %}portal-main portal-main--full{% endblock %}
 
 {% block conteudo %}
@@ -15,19 +16,21 @@
       <div class="catalogo-abertura__titulo">
         <h1 class="hero-title">Catálogo público das árvores de Lagarto</h1>
         <p>Encontre uma árvore da sua rua e consulte sua espécie, localização e estado de saúde.</p>
-        {% if user.is_staff %}<a href="{% url 'nova-arvore' %}" class="btn btn--secondary">+ Nova árvore</a>{% endif %}
+        {% if user.is_staff %}<a href="{% url 'nova-arvore' %}" class="btn btn--secondary"><span aria-hidden="true">+</span> Nova árvore</a>
+        {% else %}<a href="{% url 'denunciar' %}" class="btn btn--secondary">Registrar denúncia</a>{% endif %}
       </div>
       {% include 'inventario/catalogo_filtros.html' %}
     </div>
   </section>
   <div class="portal-container catalogo-colecao">
+    <p id="aviso-atualizacao" class="sr-only" role="status"></p>
     {% include 'inventario/catalogo_resultados.html' %}
   </div>
   <!-- Espécies Predominantes e Transparência por Bairro -->
   <section id="transparencia" class="section-block catalogo-panorama">
     <div class="portal-container">
       <h2 class="section-header__title">Panorama municipal</h2>
-      <div class="metrics-grid" aria-label="Resumo dos registros públicos">
+      <div class="metrics-grid" role="group" aria-label="Resumo dos registros públicos">
         <article class="metric-card">
           <div class="metric-card__header">
             <p class="metric-card__label">Árvores catalogadas</p>
@@ -52,18 +55,18 @@
 
         <article class="metric-card">
           <div class="metric-card__header">
-            <p class="metric-card__label">Índice fitossanitário</p>
+            <p class="metric-card__label">Árvores saudáveis</p>
             <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <div class="metric-card__value-row">
             <p class="metric-card__value">{{ resumo.percentual_saudaveis }}%</p>
-            <span class="metric-card__note metric-card__note--accent">{{ resumo.saudaveis }} em estado saudável</span>
+            <span class="metric-card__note metric-card__note--accent">{{ resumo.saudaveis }} saudáve{{ resumo.saudaveis|pluralize:"l,is" }} entre as árvores em pé</span>
           </div>
         </article>
 
         <article class="metric-card">
           <div class="metric-card__header">
-            <p class="metric-card__label">Setores mapeados</p>
+            <p class="metric-card__label">Bairros mapeados</p>
             <svg class="metric-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
           </div>
           <div class="metric-card__value-row">
@@ -80,7 +83,7 @@
               <h2 class="section-header__title">Espécies predominantes em Lagarto</h2>
               <p class="section-header__subtitle">Espécies com maior presença registrada no inventário municipal.</p>
             </div>
-            <span class="mono-text">Top {{ resumo.especies_destaque|length }} espécies</span>
+            <span class="mono-text">{{ resumo.especies_destaque|length }} espécie{{ resumo.especies_destaque|length|pluralize }}</span>
           </div>
 
           <div class="species-grid">
@@ -99,7 +102,7 @@
                 </div>
                 <div class="inspector-footer" style="border-top: 0; padding-top: 0;">
                   <span class="mono-text">{{ sp.total }} exemplar{{ sp.total|pluralize:"es" }}</span>
-                  <a href="{% url 'catalogo-publico' %}?especie={{ sp.especie__uuid }}#catalogo-arvores" class="card-link">Filtrar ↗</a>
+                  <a href="{% url 'catalogo-publico' %}?especie={{ sp.especie__uuid }}#catalogo-arvores" class="card-link">Ver árvores<span class="sr-only"> da espécie {{ sp.especie__nome_popular }}</span></a>
                 </div>
               </article>
             {% endfor %}
@@ -115,21 +118,21 @@
           </p>
 
           <div class="goal-card">
-            <strong style="font-size: 0.95rem;">Atendimento às solicitações cidadãs</strong>
+            <strong style="font-size: 0.95rem;">Atendimento às denúncias</strong>
             <p class="section-header__subtitle">
               {{ resolucao.concluidas }} concluída{{ resolucao.concluidas|pluralize }} de {{ resolucao.total }} recebida{{ resolucao.total|pluralize }} pela equipe técnica.
             </p>
             <progress class="progress-bar" value="{{ resolucao.percentual|unlocalize }}" max="100" aria-hidden="true"></progress>
             <div class="inspector-footer" style="border-top: 0; padding-top: 0.25rem;">
               <span class="mono-text">{{ resolucao.percentual }}% concluído</span>
-              <a href="{% url 'transparencia' %}" class="card-link">Ver indicadores completos ↗</a>
+              <a href="{% url 'transparencia' %}" class="card-link">Ver indicadores completos</a>
             </div>
           </div>
         </div>
 
         <div class="sectors-card">
           <div class="sectors-card__head">
-            <h3 class="sectors-card__title">Distribuição nos principais setores</h3>
+            <h3 class="sectors-card__title">Distribuição nos principais bairros</h3>
             <span class="badge badge--neutral">Inventário municipal</span>
           </div>
 
@@ -144,7 +147,7 @@
               </div>
             {% endfor %}
           {% else %}
-            <p class="section-header__subtitle">Nenhum setor com exemplares cadastrados até o momento.</p>
+            <p class="section-header__subtitle">Nenhum bairro com exemplares cadastrados até o momento.</p>
           {% endif %}
         </div>
       </div>

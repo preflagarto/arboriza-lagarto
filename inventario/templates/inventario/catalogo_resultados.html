@@ -1,8 +1,10 @@
-<section id="resultados" aria-labelledby="titulo-resultados">
+<section id="resultados" aria-labelledby="titulo-resultados"
+  data-titulo-pagina="{% if page_obj.number > 1 %}Página {{ page_obj.number }} · {% endif %}Arboriza — Catálogo Público de Árvores de Lagarto"
+  data-resumo="{% if filtros.errors %}Parâmetros de filtro inválidos.{% else %}{{ page_obj.paginator.count }} árvore{{ page_obj.paginator.count|pluralize }} na lista. Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.{% endif %}">
   <div class="collection-header">
-    <h2 id="titulo-resultados" class="section-header__title">Árvores cadastradas <span class="count-chip">{{ page_obj.paginator.count }}</span></h2>
+    <h2 id="titulo-resultados" tabindex="-1" class="section-header__title">Árvores cadastradas <span class="count-chip">{{ page_obj.paginator.count }}</span></h2>
     <div class="flex flex-wrap items-center gap-3">
-      <a class="btn btn--secondary" href="{% url 'mapa' %}{% querystring page=None %}">Ver no mapa</a>
+      <a class="btn btn--secondary" href="{% url 'mapa' %}{% querystring page=None %}">Ver lista no mapa</a>
       {% if filtros_ativos %}<a href="{% url 'catalogo-publico' %}" class="card-link">Limpar pesquisa</a>{% endif %}
       {% if user.is_staff %}
         <div class="staff-exports">
@@ -30,8 +32,8 @@
                 <img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy">
               {% endfor %}
             {% else %}
-              <div class="tree-card__placeholder" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
+              <div class="tree-card__placeholder">
+                <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22v-5"/><path d="M7 17h10l-5-8-5 8z"/><path d="M8.5 11h7L12 4l-3.5 7z"/></svg>
                 <span>Sem foto</span>
               </div>
             {% endif %}
@@ -52,10 +54,10 @@
           </div>
 
           <footer class="tree-card__footer">
-            <a href="{% url 'arvore-publica' arvore.uuid %}" class="card-link">Ver ficha ↗</a>
-            <a href="{% url 'mapa' %}?busca={{ arvore.codigo_identificador|urlencode }}" class="card-link">Ver no mapa</a>
+            <a href="{% url 'arvore-publica' arvore.uuid %}" class="card-link">Ver ficha<span class="sr-only"> de {{ arvore.especie.nome_popular }}, {{ arvore.codigo_identificador }}</span></a>
+            <a href="{% url 'mapa' %}?busca={{ arvore.codigo_identificador|urlencode }}" class="card-link">Ver no mapa<span class="sr-only">, {{ arvore.codigo_identificador }}</span></a>
             {% if user.is_staff %}
-              <a href="{% url 'editar-arvore' arvore.uuid %}" class="card-link">Editar</a>
+              <a href="{% url 'editar-arvore' arvore.uuid %}" class="card-link">Editar<span class="sr-only"> {{ arvore.codigo_identificador }}</span></a>
             {% endif %}
           </footer>
         </article>
@@ -65,11 +67,11 @@
     {% if is_paginated %}
       <nav aria-label="Páginas do catálogo" class="pagination" hx-boost="true" hx-target="#resultados" hx-swap="outerHTML show:top">
         {% if page_obj.has_previous %}
-          <a href="{% querystring view.request.GET page=page_obj.previous_page_number %}" class="btn btn--secondary btn--sm">← Anterior</a>
+          <a href="{% querystring view.request.GET page=page_obj.previous_page_number %}" class="btn btn--secondary btn--sm"><span aria-hidden="true">←</span> Anterior</a>
         {% endif %}
         <span class="mono-text">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-          <a href="{% querystring view.request.GET page=page_obj.next_page_number %}" class="btn btn--secondary btn--sm">Próxima →</a>
+          <a href="{% querystring view.request.GET page=page_obj.next_page_number %}" class="btn btn--secondary btn--sm">Próxima <span aria-hidden="true">→</span></a>
         {% endif %}
       </nav>
     {% endif %}

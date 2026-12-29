@@ -35,8 +35,10 @@
 .participacao-arvore .btn { max-width: 100%; white-space: normal; text-align: center; }
 .comentarios-arvore article { margin-bottom: 1rem; border-bottom: 1px solid var(--outline-variant); padding-bottom: .75rem; }
 .comentarios-arvore textarea { margin: .5rem 0; }
+.galeria-arvore figure { margin: 0; }
 @media (max-width: 48rem) {
   .identidade-arvore, .colunas-ficha { grid-template-columns: minmax(0, 1fr); }
-  .retrato-arvore { aspect-ratio: 16/9; }
+  /* A altura fixa evita que a proporção alargue a foto além da tela. */
+  .retrato-arvore { height: 14rem; }
   .dados-exemplar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

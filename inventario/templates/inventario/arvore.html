@@ -7,7 +7,7 @@
 {% block titulo %}{{ arvore.codigo_identificador }} · {{ arvore.especie.nome_popular }} · Arboriza Lagarto{% endblock %}
 {% block main_class %}portal-main ficha-arvore{% endblock %}
 {% block conteudo %}
-<a class="voltar-catalogo" href="{% url 'catalogo-publico' %}#catalogo-arvores">← Voltar ao catálogo</a>
+<a class="voltar-catalogo" href="{% url 'catalogo-publico' %}#catalogo-arvores"><span aria-hidden="true">←</span> Voltar ao catálogo</a>
 <header class="identidade-arvore">
   <figure class="retrato-arvore">
     {% with foto=arvore.fotos_publicas.0 %}
@@ -38,7 +38,7 @@
       <h2>Localização da árvore</h2>
       <p>{{ arvore.endereco_referencia }} · {{ arvore.bairro }}</p>
       <p class="coordenadas">Latitude {{ arvore.latitude|unlocalize }} · Longitude {{ arvore.longitude|unlocalize }}</p>
-      <div id="mapa" data-lat="{{ arvore.latitude|unlocalize }}" data-lon="{{ arvore.longitude|unlocalize }}" aria-label="Localização da árvore"></div>
+      <div id="mapa" role="region" data-lat="{{ arvore.latitude|unlocalize }}" data-lon="{{ arvore.longitude|unlocalize }}" aria-label="Mapa com a localização da árvore"></div>
     </section>
     <section class="cartao-ficha">
       <h2>Histórico de intervenções</h2>
@@ -46,16 +46,16 @@
         {% for i in intervencoes %}<li>
           <time datetime="{{ i.data_intervencao|date:'Y-m-d' }}">{{ i.data_intervencao|date:"d/m/Y" }}</time>
           <h3>{{ i.get_tipo_acao_display }}</h3><p>{{ i.parecer_tecnico }}</p>
-          <p>{{ i.rotulo_estado_anterior }} → {{ i.rotulo_estado_resultante }}</p>
+          <p>Estado antes: {{ i.rotulo_estado_anterior }}. Estado depois: {{ i.rotulo_estado_resultante }}.</p>
           <div class="galeria-arvore">{% for foto in i.fotos.all %}
-            <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy"></a>
+            <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="Ampliar foto. {{ foto.texto_alternativo }}" loading="lazy"></a>
           {% endfor %}</div>
         </li>{% endfor %}
       </ol>{% else %}<p>Nenhuma intervenção registrada.</p>{% endif %}
     </section>
     {% if arvore.fotos_publicas %}<section class="cartao-ficha">
       <h2>Galeria</h2><div class="galeria-arvore">{% for foto in arvore.fotos_publicas %}
-        <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="{{ foto.texto_alternativo }}" loading="lazy"></a>
+        <a href="{{ foto.url_arquivo }}"><img src="{{ foto.url_arquivo }}" alt="Ampliar foto. {{ foto.texto_alternativo }}" loading="lazy"></a>
       {% endfor %}</div>
     </section>{% endif %}
   </div>
@@ -65,15 +65,15 @@
       <dl class="botanica-legada">{% for campo,valor in botanica %}<dt>{{ campo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
       <a href="/arvores/{{ ficha.id_origem }}/exportar">Baixar ficha histórica</a>
     </section>{% endif %}
-    <section class="cartao-ficha participacao-arvore">
+    {% if not user.is_staff %}<section class="cartao-ficha participacao-arvore">
       <h2>Participação cidadã</h2>
-      <p>Identificou um problema com esta árvore? Envie um relato para a equipe da SEMDU.</p>
+      <p>Identificou um problema com esta árvore? Envie um relato para a equipe da Secretaria Municipal de Desenvolvimento Urbano (SEMDU).</p>
       <a class="btn btn--primary" href="{% url 'denunciar' %}?arvore={{ arvore.uuid }}">Registrar denúncia sobre esta árvore</a>
-    </section>
+    </section>{% endif %}
     <section class="cartao-ficha">
       <h2>Placa da árvore</h2>
       <details><summary>Visualizar QR Code da placa</summary><img width="200" height="200" loading="lazy" alt="QR Code da ficha {{ arvore.codigo_identificador }}" src="{% url 'qr-arvore' arvore.uuid 'svg' %}"></details>
-      <p>Baixar QR Code · <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG</a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG</a></p>
+      <p>Baixar QR Code · <a download href="{% url 'qr-arvore' arvore.uuid 'svg' %}">SVG<span class="sr-only"> do QR Code</span></a> · <a download href="{% url 'qr-arvore' arvore.uuid 'png' %}">PNG<span class="sr-only"> do QR Code</span></a></p>
     </section>
     <section class="cartao-ficha">
       <h2>Observações</h2>
@@ -85,17 +85,17 @@
     </section>{% endif %}
   </div>
 </div>
-<section class="cartao-ficha comentarios-arvore">
+<section class="cartao-ficha comentarios-arvore" id="comentarios" tabindex="-1">
   <h2>Comentários</h2>
   {% for c in comentarios %}<article>
     <strong>{{ c.cidadao.usuario.nome_completo }}</strong> · <time datetime="{{ c.criado_em|date:'c' }}">{{ c.criado_em }}</time>
     <p>{{ c.texto }}</p>
-    {% if c.pendente_moderacao %}<p role="status">Aguardando moderação.</p>{% endif %}
+    {% if c.pendente_moderacao %}<p>Aguardando moderação.</p>{% endif %}
     {% if user.cidadao_id == c.cidadao_id %}
       <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">
         {% csrf_token %}<input type="hidden" name="comentario" value="{{ c.uuid }}">
-        <label>Editar comentário <textarea name="texto" required>{{ c.texto }}</textarea></label>
-        <button class="btn btn--primary">Salvar</button> <button class="btn btn--secondary" name="excluir" formnovalidate>Excluir</button>
+        <label>Editar seu comentário <textarea name="texto" required>{{ c.texto }}</textarea></label>
+        <button class="btn btn--primary">Salvar</button> <button class="btn btn--secondary" name="excluir" value="1" formnovalidate>Excluir</button>
       </form>
     {% endif %}
   </article>{% empty %}<p>Nenhum comentário publicado.</p>{% endfor %}
@@ -103,7 +103,8 @@
     <p>O envio de novos comentários está desativado.</p>
   {% elif user.cidadao_id %}
     <form action="{% url 'escrever-comentario' arvore.uuid %}" method="post">{% csrf_token %}
-      <label>Seu comentário <textarea name="texto" required></textarea></label>
+      <label>Seu comentário <span class="obrigatorio">(obrigatório)</span> <textarea name="texto" required aria-describedby="aviso-comentario"></textarea></label>
+      <p id="aviso-comentario">Seu nome completo aparece junto ao comentário.</p>
       {% if politica_comentarios.moderacao_previa %}
         <button class="btn btn--primary">Enviar para moderação</button>
       {% else %}
