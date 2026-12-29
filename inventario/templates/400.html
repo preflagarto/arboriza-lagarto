@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}Não entendemos o pedido · Arboriza Lagarto{% endblock %}
+{% block conteudo %}
+<div class="pagina-aviso">
+  <h1>Não entendemos o pedido</h1>
+  <p>O endereço ou os dados enviados estão incorretos. Volte à página anterior e tente de novo.</p>
+  <p><a class="btn btn--primary" href="{% url 'catalogo-publico' %}">Ir para o catálogo</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}Acesso não permitido · Arboriza Lagarto{% endblock %}
+{% block conteudo %}
+<div class="pagina-aviso">
+  <h1>Acesso não permitido</h1>
+  <p>{{ exception|default:"Sua conta não tem permissão para abrir esta página." }}</p>
+  <ul>
+    {% if user.is_staff %}
+      <li><a href="{% url 'painel-equipe' %}">Voltar à gestão</a></li>
+      <li><a href="{% url 'fila-equipe' %}">Abrir a fila de denúncias</a></li>
+    {% elif user.is_authenticated %}
+      <li><a href="{% url 'minha-conta' %}">Abrir minha conta</a></li>
+    {% endif %}
+    <li><a href="{% url 'catalogo-publico' %}">Ir para o catálogo</a></li>
+  </ul>
+</div>
+{% endblock %}

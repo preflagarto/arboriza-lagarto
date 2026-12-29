@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}
+{% block titulo %}O formulário expirou · Arboriza Lagarto{% endblock %}
+{% block conteudo %}
+<div class="pagina-aviso">
+  <h1>O formulário expirou</h1>
+  <p>Por segurança, o envio não foi concluído. Volte à página anterior, recarregue e envie de novo. O navegador precisa aceitar cookies deste site.</p>
+  <p><a class="btn btn--primary" href="{% url 'catalogo-publico' %}">Ir para o catálogo</a></p>
+</div>
+{% endblock %}
