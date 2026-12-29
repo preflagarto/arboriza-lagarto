@@ -2,8 +2,9 @@
 {% block titulo %}Histórico de alterações{% endblock %}
 {% block nome_painel %}Histórico de alterações{% endblock %}
 {% block descricao %}Consulte os registros de auditoria por responsável, ação e período.{% endblock %}
+{% block legenda %}Alterações encontradas{% endblock %}
 {% block tabela %}
-  <thead><tr><th>Data e hora</th><th>Responsável</th><th>Ação</th><th>Registro</th><th>Alteração</th></tr></thead>
+  <thead><tr><th scope="col">Data e hora</th><th scope="col">Responsável</th><th scope="col">Ação</th><th scope="col">Registro</th><th scope="col">Alteração</th></tr></thead>
   <tbody>
     {% for log in pagina %}
       <tr>
@@ -13,7 +14,7 @@
         <td>{{ log.entidade_afetada }}<br><code>{{ log.id_registro_afetado }}</code></td>
         <td>
           <details class="dados-auditoria">
-            <summary>Ver alteração</summary>
+            <summary>Ver alteração<span class="sr-only"> em {{ log.entidade_afetada }}, {{ log.criado_em|date:'d/m/Y H:i:s' }}</span></summary>
             {% if log.dados_anteriores is not None %}<p>Antes</p><pre>{{ log.dados_anteriores|pprint }}</pre>{% endif %}
             {% if log.dados_novos is not None %}<p>Depois</p><pre>{{ log.dados_novos|pprint }}</pre>{% endif %}
             {% if log.ip_origem %}<p>IP de origem {{ log.ip_origem }}</p>{% endif %}

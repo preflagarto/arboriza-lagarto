@@ -7,7 +7,7 @@
 {% block nome_painel %}Espécies botânicas{% endblock %}
 {% block descricao %}Consulte o catálogo de espécies do inventário municipal.{% endblock %}
 {% block adicionar %}
-  {% if user.is_superuser %}<a class="btn btn--primary" id="adicionar-especie" aria-haspopup="dialog" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}">＋ Adicionar espécie</a>{% endif %}
+  {% if user.is_superuser %}<a class="btn btn--primary" id="adicionar-especie" aria-haspopup="dialog" href="{% url 'gestao-especies' %}{% querystring cadastro='1' %}"><span aria-hidden="true">+</span> Adicionar espécie</a>{% endif %}
 {% endblock %}
 {% block formulario_registro %}
   {% if user.is_superuser %}
@@ -15,7 +15,8 @@
       <form class="cadastro-especie" method="post">
         <h2 id="titulo-formulario">{% if editando %}Editar espécie{% else %}Adicionar espécie{% endif %}</h2>
         {% csrf_token %}
-        {{ cadastro.as_p }}
+        {% include 'portal/erros.html' with form=cadastro %}
+        {% include 'portal/campos.html' with form=cadastro %}
         <div class="acoes-especie">
           <a id="cancelar-especie" class="btn btn--secondary" href="{% url 'gestao-especies' %}{% querystring cadastro=None %}">Cancelar</a>
           <button type="submit" class="btn btn--primary">{% if editando %}Salvar alterações{% else %}Cadastrar espécie{% endif %}</button>
@@ -29,11 +30,12 @@
     <a href="{% querystring situacao=valor page=None %}" {% if filtros.situacao.value|default:'' == valor %}aria-current="true"{% endif %}>{{ rotulo }}</a>
   {% endfor %}
 {% endblock %}
+{% block legenda %}Espécies encontradas{% endblock %}
 {% block tabela %}
-  <thead><tr><th>Nome popular</th><th>Nome científico</th><th>Família botânica</th><th>Nativa</th><th>Situação</th></tr></thead>
+  <thead><tr><th scope="col">Nome popular</th><th scope="col">Nome científico</th><th scope="col">Família botânica</th><th scope="col">Nativa</th><th scope="col">Situação</th></tr></thead>
   <tbody>{% for especie in pagina %}
     <tr>
-      <td>{% if user.is_superuser %}<a href="{% url 'editar-especie' especie.uuid %}">{{ especie.nome_popular }}</a>{% else %}{{ especie.nome_popular }}{% endif %}</td>
+      <th scope="row">{% if user.is_superuser %}<a href="{% url 'editar-especie' especie.uuid %}">{{ especie.nome_popular }}</a>{% else %}{{ especie.nome_popular }}{% endif %}</th>
       <td><i>{{ especie.nome_cientifico }}</i></td>
       <td>{{ especie.familia_botanica|default:"—" }}</td>
       <td>{{ especie.nativa|yesno:"Sim,Não,Não informada" }}</td>

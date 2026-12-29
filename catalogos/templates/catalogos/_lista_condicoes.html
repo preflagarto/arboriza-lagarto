@@ -5,7 +5,8 @@
       <span class="condicoes-total">{{ total }} registro{{ total|pluralize }}</span>
     </header>
     {% if total %}
-      <table aria-labelledby="titulo-condicoes-cadastradas">
+      <table>
+        <caption class="sr-only">Condições cadastradas</caption>
         <thead>
           <tr>
             <th scope="col">Nome da condição</th>

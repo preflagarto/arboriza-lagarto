@@ -6,7 +6,6 @@ if (modalEspecie.open) {
     // A edição, os links diretos e os erros de validação chegam do servidor.
     modalEspecie.close();
     modalEspecie.showModal();
-    modalEspecie.querySelector('[aria-invalid="true"]')?.focus();
     modalEspecie.addEventListener("cancel", (evento) => {
         evento.preventDefault();
         window.location.replace(cancelarEspecie.href);

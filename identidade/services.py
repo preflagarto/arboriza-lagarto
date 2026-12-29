@@ -40,7 +40,7 @@ def validar_cpf(cpf: str) -> None:
                 break
         else:
             return
-    raise ValidationError("Informe um CPF válido com 11 dígitos.")
+    raise ValidationError({"cpf": "Informe um CPF válido com 11 dígitos."})
 
 
 def criar_usuario(
@@ -118,7 +118,7 @@ def criar_usuario(
             servidor=servidor,
         )
         if autor is not None and password is not None:
-            validate_password(password, usuario)
+            validar_senha("password", password, usuario)
         usuario.set_password(password)
         usuario.full_clean(exclude=["cpf_hash"] if cpf_hash is None else [])
         usuario.save(using=using, force_insert=True)
@@ -139,6 +139,13 @@ def criar_usuario(
         return usuario
 
 
+def validar_senha(campo: str, senha: str, conta: Usuario) -> None:
+    try:
+        validate_password(senha, conta)
+    except ValidationError as erro:
+        raise ValidationError({campo: erro.messages}) from erro
+
+
 @transaction.atomic
 def cadastrar_cidadao(
     *, nome_completo: str, email: str, cpf: str, telefone: str, senha: str
@@ -146,7 +153,7 @@ def cadastrar_cidadao(
     politica, _ = ConfiguracaoCidadaos.objects.select_for_update().get_or_create(pk=1)
     if not politica.acesso_ativo:
         raise PermissionDenied("O cadastro de contas de cidadão está desativado.")
-    validate_password(senha, Usuario(nome_completo=nome_completo, email=email))
+    validar_senha("senha", senha, Usuario(nome_completo=nome_completo, email=email))
     cidadao = Cidadao(cpf=cpf, telefone=telefone, aceite_lgpd_em=timezone.now())
     return criar_usuario(
         email=email, nome_completo=nome_completo, password=senha, cidadao=cidadao
@@ -159,12 +166,14 @@ def atualizar_perfil(
 ) -> Usuario:
     conta = Usuario.objects.select_for_update().get(pk=autor.pk, is_active=True)
     if conta.cidadao is None or not conta.check_password(senha_atual):
-        raise ValidationError("Confira a senha atual da conta de cidadão.")
+        raise ValidationError(
+            {"senha_atual": "Confira a senha atual da conta de cidadão."}
+        )
     conta.cidadao.telefone = telefone
     conta.cidadao.full_clean()
     conta.cidadao.save(update_fields=["telefone"])
     if nova_senha:
-        validate_password(nova_senha, conta)
+        validar_senha("nova_senha", nova_senha, conta)
         conta.set_password(nova_senha)
         conta.save(update_fields=["password", "atualizado_em"])
         TokenRecuperacaoSenha.objects.filter(usuario=conta).delete()
@@ -221,7 +230,7 @@ def redefinir_senha(token: str, senha: str) -> None:
         or not tokens.filter(usuario=conta).update(usado_em=timezone.now())
     ):
         raise ValidationError("Link inválido ou expirado.")
-    validate_password(senha, conta)
+    validar_senha("senha", senha, conta)
     conta.set_password(senha)
     conta.save(update_fields=["password", "atualizado_em"])
 

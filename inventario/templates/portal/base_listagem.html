@@ -5,11 +5,10 @@
 {% endblock %}
 {% block classe_corpo %}listagem{% endblock %}
 {% block corpo_painel %}
-  {% if aviso %}<p class="aviso-listagem" role="status">{{ aviso }}</p>{% endif %}
+  {% include 'portal/erros.html' with form=filtros %}
   {% block formulario_registro %}{% endblock %}
   <section class="registros" aria-label="Filtros da listagem">
     <form method="get" class="filtros-listagem">
-      {{ filtros.non_field_errors }}
       {% for campo in filtros %}<div>{{ campo.as_field_group }}</div>{% endfor %}
       <div class="acoes-filtro">
         <button class="btn btn--primary">Filtrar</button>
@@ -18,14 +17,14 @@
     </form>
     <div class="resumo-listagem">
       <nav class="atalhos-listagem" aria-label="Filtros rápidos">{% block atalhos %}{% endblock %}</nav>
-      <span>Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
+      <span>{% if pagina %}Mostrando de {{ pagina.start_index }} a {{ pagina.end_index }}, total de {{ pagina.paginator.count }}{% else %}Nenhum resultado{% endif %}</span>
     </div>
   </section>
   <section class="registros" aria-label="Resultados">
     {% if pagina %}
       {% block exportacao %}{% endblock %}
       <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de resultados">
-        <table>{% block tabela %}{% endblock %}</table>
+        <table><caption class="sr-only">{% block legenda %}Resultados{% endblock %}</caption>{% block tabela %}{% endblock %}</table>
       </div>
     {% else %}
       <div class="sem-resultados"><h2>{% block vazio %}{% endblock %}</h2><a href="{{ request.path }}">Limpar filtros</a></div>

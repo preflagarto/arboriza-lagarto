@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError
@@ -6,6 +7,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
+
+from comum.formularios import adicionar_erros
 
 from .models import Perfil, Servidor, Usuario
 from .permissoes import administrador_requerido
@@ -81,6 +84,7 @@ def usuarios(request):
     )
     if acesso.is_valid():
         configurar_cidadaos(autor=request.user, **acesso.cleaned_data)
+        messages.success(request, "Acesso de cidadãos atualizado.")
         return redirect("configuracoes-usuarios")
     contas = Usuario.objects.select_related("servidor").order_by("nome_completo", "pk")
     filtros = FiltrosUsuarios(request.GET)
@@ -151,7 +155,7 @@ def usuario(request, uuid=None):
                 )
                 criar_usuario(autor=request.user, servidor=servidor, **campos)
         except ValidationError as erro:
-            form.add_error(None, " ".join(erro.messages))
+            adicionar_erros(form, erro)
         except IntegrityError as erro:
             if getattr(erro.__cause__, "sqlstate", None) != "23505":
                 raise
@@ -162,6 +166,9 @@ def usuario(request, uuid=None):
                 else "Já existe uma conta com essa matrícula ou uma conta ativa com esse e-mail.",
             )
         else:
+            messages.success(
+                request, "Conta atualizada." if uuid else "Usuário cadastrado."
+            )
             return redirect("configuracoes-usuarios")
     return render(
         request,
@@ -186,6 +193,7 @@ def remover(request, uuid):
         except ValidationError as erro:
             form.add_error(None, erro)
         else:
+            messages.success(request, "Usuário removido.")
             return redirect("configuracoes-usuarios")
     return render(
         request,

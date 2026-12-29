@@ -14,6 +14,7 @@
 {% block formulario_registro %}
   {% include 'identidade/_acesso_cidadaos.html' %}
 {% endblock %}
+{% block legenda %}Contas encontradas{% endblock %}
 {% block tabela %}
   <thead>
     <tr>
@@ -42,7 +43,7 @@
             {{ conta.is_active|yesno:"Ativa,Inativa" }}
           </span>
         </td>
-        <td><a class="btn btn--sm btn--secondary" href="{% url 'configuracoes-editar-usuario' conta.uuid %}" aria-label="Editar {{ conta.nome_completo }}">Editar</a></td>
+        <td><a class="btn btn--sm btn--secondary" href="{% url 'configuracoes-editar-usuario' conta.uuid %}" >Editar<span class="sr-only"> {{ conta.nome_completo }}</span></a></td>
       </tr>
     {% endfor %}
   </tbody>

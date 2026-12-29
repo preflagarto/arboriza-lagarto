@@ -1,0 +1,4 @@
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+{% for campo in form.visible_fields %}
+  <div class="campo-formulario">{{ campo.as_field_group }}</div>
+{% endfor %}

@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -6,6 +7,8 @@ from django.db import IntegrityError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
+
+from comum.formularios import adicionar_erros
 
 from .models import Especie
 from .services import gravar_parametro
@@ -68,7 +71,7 @@ def gerir(request, uuid=None):
                 dados=cadastro.cleaned_data,
             )
         except ValidationError as erro:
-            cadastro.add_error(None, " ".join(erro.messages))
+            adicionar_erros(cadastro, erro)
         except IntegrityError:
             if (
                 not Especie.objects.filter(
@@ -83,9 +86,7 @@ def gerir(request, uuid=None):
             )
         else:
             resultado = "atualizada" if uuid else "cadastrada"
-            request.session["aviso_especie"] = (
-                f"Espécie {resultado}: {especie.nome_popular}."
-            )
+            messages.success(request, f"Espécie {resultado}: {especie.nome_popular}.")
             return redirect("gestao-especies")
 
     filtros = FiltrosEspecie(request.GET)
@@ -117,6 +118,5 @@ def gerir(request, uuid=None):
             or request.GET.get("cadastro") == "1",
             "editando": uuid is not None,
             "pagina": pagina.get_page(request.GET.get("page")),
-            "aviso": request.session.pop("aviso_especie", ""),
         },
     )

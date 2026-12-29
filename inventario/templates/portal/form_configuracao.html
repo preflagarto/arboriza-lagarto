@@ -5,11 +5,12 @@
 {% endblock %}
 {% block corpo_painel %}
   <section class="registros formulario-configuracao">
+    {% include 'portal/erros.html' %}
     {% block detalhe %}{% endblock %}
     {% block formulario %}
       <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
+        {% include 'portal/campos.html' %}
         <button class="btn btn--primary">{% block salvar %}Salvar{% endblock %}</button>
         {% block voltar %}{% endblock %}
       </form>

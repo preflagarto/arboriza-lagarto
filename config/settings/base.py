@@ -25,7 +25,10 @@ INSTALLED_APPS = [
     "participacao",
     "auditoria",
     "legado",
+    # Depois dos apps do projeto, que sobrescrevem o template de campo.
+    "django.forms",
 ]
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 # Os avisos citam protocolos. A sessão mantém o conteúdo no servidor.
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 MIDDLEWARE = [

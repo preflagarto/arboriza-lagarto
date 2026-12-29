@@ -2,12 +2,15 @@ import csv
 from io import TextIOWrapper
 
 from django import forms
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
+
+from comum.formularios import adicionar_erros
 
 from .models import Bairro
 from .services import gravar_parametro
@@ -63,7 +66,6 @@ def listar(request):
         {
             "filtros": filtros,
             "pagina": Paginator(bairros, 50).get_page(request.GET.get("page")),
-            "aviso": request.session.pop("aviso_bairros", ""),
         },
     )
 
@@ -129,7 +131,7 @@ def cadastrar(request):
                 )
                 aviso = "Bairro cadastrado."
         except ValidationError as erro:
-            formulario.add_error(None, " ".join(erro.messages))
+            adicionar_erros(formulario, erro)
         except (UnicodeDecodeError, csv.Error):
             formulario.add_error(
                 None, "Confira a formatação do CSV e use a codificação UTF-8."
@@ -140,7 +142,7 @@ def cadastrar(request):
                 "Não foi possível concluir o cadastro. Verifique se o nome já existe.",
             )
         else:
-            request.session["aviso_bairros"] = aviso
+            messages.success(request, aviso)
             return redirect("listar-bairros")
     return render(
         request,

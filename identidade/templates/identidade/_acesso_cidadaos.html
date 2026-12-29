@@ -5,8 +5,7 @@
   </div>
   <form method="post">
     {% csrf_token %}
-    {{ acesso.non_field_errors }}
-    {{ acesso.acesso_ativo.errors }}
+    {% include 'portal/erros.html' with form=acesso %}
     <label class="acesso-cidadaos-controle">
       {{ acesso.acesso_ativo }}
       <span>{{ acesso.acesso_ativo.label }}</span>

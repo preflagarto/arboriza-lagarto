@@ -4,7 +4,7 @@
     <h2 id="cadastro-individual">Cadastro individual</h2>
   </header>
   <div class="bairro-form-campos">
-    {{ cadastro.non_field_errors }}
+    {% include 'portal/erros.html' with form=cadastro %}
     <div class="bairro-campo">{{ cadastro.nome.as_field_group }}</div>
     <div class="bairro-campo">{{ cadastro.tipo_localidade.as_field_group }}</div>
     <div class="bairro-campo">

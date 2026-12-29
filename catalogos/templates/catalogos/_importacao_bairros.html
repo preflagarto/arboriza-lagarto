@@ -4,7 +4,7 @@
     <h2 id="importar-bairros">Importar bairros por CSV</h2>
   </header>
   <div class="bairro-form-campos">
-    {{ importacao.non_field_errors }}
+    {% include 'portal/erros.html' with form=importacao %}
     <div class="bairro-campo">{{ importacao.arquivo.as_field_group }}</div>
     <section class="bairro-formato-csv" aria-labelledby="formato-csv">
       <h3 id="formato-csv">Formato do CSV</h3>

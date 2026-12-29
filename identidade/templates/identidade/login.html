@@ -1,43 +1,45 @@
 {% extends 'portal/documento.html' %}
-{% load static %}
+{% load portal static %}
 {% block titulo %}Entrar · Arboriza Lagarto{% endblock %}
 {% block cabeca %}
     <link rel="stylesheet" href="{% static 'identidade/login.css' %}">
-    <link rel="stylesheet" href="{% static 'portal/atalhos.css' %}">
     <script defer src="{% static 'identidade/login.js' %}"></script>
 {% endblock %}
 {% block pagina %}
     {% include 'portal/atalhos.html' %}
     <header><div class="barra">
-        <a href="{% url 'catalogo-publico' %}">← Voltar ao portal público</a>
+        <a href="{% url 'catalogo-publico' %}"><span aria-hidden="true">←</span> Voltar ao portal público</a>
     </div></header>
+    {% trilha %}
     <main id="conteudo" tabindex="-1">
         <div class="marca">
             <img src="{% static 'portal/brasao_lagarto.webp' %}" alt="Brasão de Lagarto">
             <div><strong>Arboriza</strong> <span>Lagarto • SE</span><br>Gestão de Arborização Urbana</div>
         </div>
-        <h1>Acesso institucional</h1>
-        <p>Entre com seu e-mail para acessar sua conta. A equipe da SEMDU pode cadastrar árvores, registrar vistorias e gerenciar o inventário.</p>
+        <h1>Entrar</h1>
+        {% include 'portal/mensagens.html' %}
+        {% if para_denunciar %}<p>Para registrar uma denúncia, entre com sua conta{% if acesso_cidadaos_ativo %} ou <a href="{% url 'cadastrar-cidadao' %}?next={{ next|urlencode:'' }}">cadastre-se</a>{% endif %}. A conta permite enviar o protocolo e avisar você sobre o andamento.</p>
+        {% else %}<p>Cidadãos acompanham suas denúncias e comentam nas fichas. A equipe municipal acessa a gestão do inventário.</p>{% endif %}
+        {% include 'portal/erros.html' %}
         <form method="post">
             {% csrf_token %}
-            {{ form.non_field_errors }}
             <input type="hidden" name="next" value="{{ next }}">
-            <label for="id_username">E-mail</label>
+            <label for="id_username">E-mail <span class="obrigatorio">(obrigatório)</span></label>
             <input id="id_username" name="username" type="email" autocomplete="username" required
-                   value="{{ form.username.value|default_if_none:'' }}" placeholder="nome.sobrenome@lagarto.se.gov.br">
+                   value="{{ form.username.value|default_if_none:'' }}"{% if form.errors %} aria-invalid="true"{% endif %}{% if form.username.errors %} aria-describedby="id_username_error"{% endif %}>
             {{ form.username.errors }}
-            <div class="linha"><label for="id_password">Senha</label>
+            <div class="linha"><label for="id_password">Senha <span class="obrigatorio">(obrigatório)</span></label>
                 <a href="{% url 'recuperar-senha' %}">Esqueci minha senha</a></div>
             <div class="senha">
-                <input id="id_password" name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+                <input id="id_password" name="password" type="password" autocomplete="current-password" required{% if form.errors %} aria-invalid="true"{% endif %}{% if form.password.errors %} aria-describedby="id_password_error"{% endif %}>
                 <button id="alternar-senha" type="button" aria-controls="id_password" hidden>Mostrar senha</button>
             </div>
             {{ form.password.errors }}
             <label class="lembrar"><input type="checkbox" name="lembrar" {% if request.POST.lembrar %}checked{% endif %}> Manter sessão ativa neste equipamento</label>
-            <button class="entrar" type="submit">Entrar no sistema</button>
+            <button class="entrar" type="submit">Entrar</button>
         </form>
-        <div class="ajuda">Precisa de acesso técnico? Solicite à coordenação de TI da SEMDU.
-            {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}">Cadastrar conta de cidadão</a>{% endif %}
+        <div class="ajuda">Trabalha na equipe municipal? Peça o acesso à coordenação de tecnologia da Secretaria Municipal de Desenvolvimento Urbano (SEMDU).
+            {% if acesso_cidadaos_ativo %}<br><a href="{% url 'cadastrar-cidadao' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Cadastrar conta de cidadão</a>{% endif %}
         </div>
     </main>
 {% endblock %}

@@ -9,6 +9,7 @@
 body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 a { color: var(--verde); }
 header, main { background: white; }
+.trilha { max-width: 1280px; }
 header { border-bottom: 1px solid var(--borda); }
 .barra, .linha, .marca { display: flex; align-items: center; gap: 1rem; }
 .barra, .linha { justify-content: space-between; flex-wrap: wrap; }
@@ -32,7 +33,7 @@ p { margin: 0 0 1.5rem; }
 form { display: grid; gap: .5rem; }
 .linha, .lembrar { margin-top: .5rem; }
 input:not([type=checkbox]), .entrar { width: 100%; padding: .65rem .8rem; border-radius: .3rem; font: inherit; }
-input { border: 1px solid var(--borda); accent-color: var(--verde); }
+input { border: 1px solid #707a6f; accent-color: var(--verde); }
 .senha { position: relative; }
 .senha input { padding-right: 7rem; }
 .senha button { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); padding: .45rem; background: white; color: var(--verde); border: 0; }
