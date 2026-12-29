@@ -1,7 +1,7 @@
 {% extends 'portal/estrutura_painel.html' %}
 {% block nome_painel %}Painel de gestão arbórea{% endblock %}
 {% block descricao %}Prefeitura de Lagarto • Secretaria Municipal de Desenvolvimento Urbano{% endblock %}
-{% block adicionar %}<a class="btn btn--primary" href="{% url 'nova-arvore' %}"><span aria-hidden="true">＋</span> Cadastrar árvore</a>{% endblock %}
+{% block adicionar %}<a class="btn btn--primary" href="{% url 'nova-arvore' %}"><span aria-hidden="true">+</span> Cadastrar árvore</a>{% endblock %}
 {% block corpo_painel %}
 <dl class="resumo">
   <div>
@@ -30,18 +30,19 @@
   {% if recentes %}
   <div class="rolagem" role="region" aria-label="Registros recentes" tabindex="0">
     <table>
+      <caption class="sr-only">Registros recentes no catálogo</caption>
       <thead>
         <tr>
-          <th>Código</th>
-          <th>Espécie</th>
-          <th>Setor</th>
-          <th>Estado</th>
-          <th>Cadastro</th>
+          <th scope="col">Código</th>
+          <th scope="col">Espécie</th>
+          <th scope="col">Bairro</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Cadastro</th>
         </tr>
       </thead>
       <tbody>{% for arvore in recentes %}
         <tr>
-          <td><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></td>
+          <th scope="row"><a href="{% url 'arvore-publica' arvore.uuid %}">{{ arvore.codigo_identificador }}</a></th>
           <td>{{ arvore.especie.nome_popular }}<small><i>{{ arvore.especie.nome_cientifico }}</i></small></td>
           <td>{{ arvore.bairro.nome }}</td>
           <td><span class="badge {% if arvore.estado_fitossanitario == 'SAUDAVEL' %}badge--success{% elif arvore.estado_fitossanitario == 'EM_TRATAMENTO' %}badge--warning{% elif arvore.estado_fitossanitario == 'RISCO_DE_QUEDA' %}badge--error{% else %}badge--neutral{% endif %}">{{ arvore.rotulo_estado }}</span></td>

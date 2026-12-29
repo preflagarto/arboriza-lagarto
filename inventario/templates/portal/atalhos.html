@@ -7,15 +7,21 @@
     <nav aria-label="Atalhos de navegação">
       <ul>
         <li><a href="#conteudo" accesskey="1">Ir para o conteúdo <kbd aria-hidden="true">1</kbd></a></li>
-        <li><a href="{% if not menu_local %}{{ catalogo }}{% endif %}#menu-principal" accesskey="2">Menu <kbd aria-hidden="true">2</kbd></a></li>
-        <li><a href="{% if rota != 'catalogo-publico' and rota != 'mapa' %}{{ catalogo }}{% endif %}#id_busca" accesskey="3">Busca <kbd aria-hidden="true">3</kbd></a></li>
+        <li><a href="{% if menu %}#{{ menu }}{% else %}{{ catalogo }}#menu-principal{% endif %}" accesskey="2">Menu <kbd aria-hidden="true">2</kbd></a></li>
+        <li><a href="{% if rota != 'catalogo-publico' and rota != 'mapa' and rota != 'listar-arvores' and rota != 'gestao-especies' and rota != 'editar-especie' %}{{ catalogo }}{% endif %}#id_busca" accesskey="3">Busca <kbd aria-hidden="true">3</kbd></a></li>
         <li><a href="#rodape" accesskey="4">Rodapé <kbd aria-hidden="true">4</kbd></a></li>
       </ul>
     </nav>
-    <a class="atalhos-portal__acessibilidade" href="{% url 'acessibilidade' %}"{% if rota == 'acessibilidade' %} aria-current="page"{% endif %}>
-      <svg aria-hidden="true" focusable="false" width="21" height="21"><use href="{{ icones }}#universal-access"/></svg>
-      Acessibilidade
-    </a>
+    <section class="atalhos-portal__recursos" aria-label="Recursos de acessibilidade">
+      <button type="button" class="atalhos-portal__contraste" data-alternar-contraste aria-pressed="false" hidden>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        Alto contraste
+      </button>
+      <a class="atalhos-portal__acessibilidade" href="{% url 'acessibilidade' %}"{% if rota == 'acessibilidade' %} aria-current="page"{% endif %}>
+        <svg aria-hidden="true" focusable="false" width="21" height="21"><use href="{{ icones }}#universal-access"/></svg>
+        Acessibilidade
+      </a>
+    </section>
   </div>
 </div>
 {% endwith %}

@@ -1,7 +1,8 @@
 .visao-geral { grid-template-columns: 16rem minmax(0, 1fr); background: #f7faf3; }
 .visao-geral .lateral { position: sticky; top: 0; align-self: start; height: 100dvh; overflow: auto; border-width: 0 1px 0 0; }
 .visao-geral .marca { padding-bottom: 1rem; border-bottom: 1px solid #dbe5d9; }
-#alternar-menu { margin-left: auto; padding: .45rem; border: 1px solid #bfc9bd; border-radius: .35rem; background: white; color: #005127; line-height: 0; }
+#alternar-menu { display: grid; place-items: center; margin-left: auto; min-width: 2.5rem; min-height: 2.5rem; padding: 0; border: 1px solid var(--outline); border-radius: .35rem; background: var(--background); color: var(--primary); line-height: 0; }
+#alternar-menu[hidden] { display: none; }
 .visao-geral .lateral nav a { text-decoration: none; }
 .visao-geral .lateral nav a:hover { text-decoration: underline; }
 .visao-geral .sessao { padding-top: 1rem; border-top: 1px solid #dbe5d9; }
@@ -28,7 +29,7 @@
 .cabecalho-secao a, .link-fila { font-size: .875rem; font-weight: 600; }
 .visao-geral .rolagem { margin: 0; }
 .visao-geral table { font-size: .875rem; }
-.visao-geral th { background: #f1f5ed; }
+.visao-geral thead th { background: #f1f5ed; }
 .visao-geral .registros td, .visao-geral .registros th { padding: .85rem 1rem; }
 .visao-geral .registros th { white-space: nowrap; color: #404940; }
 .visao-geral .registros tbody tr:hover { background: #f7faf3; }

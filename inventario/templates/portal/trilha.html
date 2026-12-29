@@ -1,0 +1,8 @@
+{% if atual %}
+<nav class="trilha" aria-label="Você está em">
+  <ol>
+    {% for nivel in niveis %}<li><a href="{{ nivel.url }}">{{ nivel.titulo }}</a></li>{% endfor %}
+    <li aria-current="page">{{ atual }}</li>
+  </ol>
+</nav>
+{% endif %}

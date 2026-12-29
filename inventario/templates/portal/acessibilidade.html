@@ -5,7 +5,7 @@
 <article class="guia-portal">
   <header class="guia-portal__abertura">
     <h1>Acessibilidade</h1>
-    <p>Consulte os atalhos do Arboriza Lagarto e saiba como comunicar uma dificuldade de acesso.</p>
+    <p>Conheça os recursos do Arboriza Lagarto, as limitações conhecidas e o canal para comunicar uma dificuldade de acesso.</p>
   </header>
 
   <section class="guia-portal__secao">
@@ -23,17 +23,26 @@
   <section class="guia-portal__secao">
     <h2>Recursos disponíveis</h2>
     <ul>
+      <li>Ative o botão <strong>Alto contraste</strong>, no topo de todas as páginas, para ver fundo preto, texto branco e links amarelos sublinhados. O navegador guarda a escolha.</li>
       <li>Use o zoom do navegador para ampliar textos e imagens.</li>
       <li>Localize as principais páginas e serviços no <a href="{% url 'mapa-do-site' %}">mapa do site</a>.</li>
       <li>Consulte as árvores por código, espécie ou endereço no <a href="{% url 'catalogo-publico' %}#id_busca">catálogo em lista</a>.</li>
-      <li>Conheça as ferramentas gratuitas de tradução para Libras no <a href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras">site do VLibras</a>.</li>
+      <li>Identifique a condição de cada árvore no mapa pelo símbolo do ponto, além da cor.</li>
     </ul>
   </section>
 
   <section class="guia-portal__secao">
+    <h2 id="vlibras" tabindex="-1">Tradução para Libras</h2>
+    <p>As páginas públicas têm o VLibras, ferramenta gratuita do governo federal. Escolha o botão com o símbolo de Libras, na lateral direita da tela, e depois o texto que deseja traduzir. O serviço vem de vlibras.gov.br, que distribui parte dos arquivos pela rede jsDelivr, e recebe o texto escolhido.</p>
+    <p>As telas da gestão exibem dados pessoais e não carregam o tradutor. Saiba mais no <a href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras">site do VLibras</a>.</p>
+  </section>
+
+  <section class="guia-portal__secao">
     <h2>Verificações e limitações</h2>
-    <p>A homologação de novembro de 2026 registrou verificações automatizadas de acessibilidade no catálogo, na transparência, na ficha da árvore, no mapa e no cadastro de conta. A avaliação completa com leitores de tela está pendente.</p>
-    <p>A navegação pelos pontos e grupos do mapa ainda precisa de avaliação com teclado e leitores de tela. Para consultar as árvores sem interagir com o mapa, use o <a href="{% url 'catalogo-publico' %}">catálogo</a>.</p>
+    <p>O portal adota o Modelo de Acessibilidade em Governo Eletrônico (eMAG 3.1) e as Diretrizes de Acessibilidade para Conteúdo Web (WCAG 2.1, nível AA) como referência. A conformidade é parcial.</p>
+    <p>A homologação de novembro de 2026 registrou verificações automatizadas de acessibilidade no catálogo, na transparência, na ficha da árvore, no mapa e no cadastro de conta. A avaliação completa com leitores de tela e com pessoas com deficiência está pendente.</p>
+    <p>A navegação pelos pontos e grupos do mapa ainda precisa de avaliação com leitores de tela. Para consultar as árvores sem interagir com o mapa, use o <a href="{% url 'catalogo-publico' %}">catálogo</a>.</p>
+    <p>Algumas fotos antigas têm descrição genérica, com espécie e código. As novas fotos podem receber uma descrição no envio.</p>
   </section>
 
   <section class="guia-portal__secao guia-portal__contato">

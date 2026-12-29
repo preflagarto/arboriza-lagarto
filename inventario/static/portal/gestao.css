@@ -1,11 +1,12 @@
 .gestao {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 100vh;
   background: #f7faf3;
 }
-.gestao > .lateral { grid-row: 1 / -1; }
+.gestao > .atalhos-portal { grid-column: 1 / -1; }
+.gestao > .lateral { grid-row: 2 / -1; }
 .gestao > footer { grid-column: 2; }
 .lateral, .resumo div, .registros {
   background: white;
@@ -23,12 +24,13 @@
 .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin: 2rem 0; }
 .resumo div, .registros { padding: 1.25rem; border-radius: .75rem; }
 .resumo dd { margin: .5rem 0 0; color: #005127; font-size: 2rem; font-weight: 650; }
-.rolagem { overflow-x: auto; margin-top: 1rem; }
+/* A posição relativa mantém os textos para leitor de tela dentro da área rolável. */
+.rolagem { position: relative; overflow-x: auto; margin-top: 1rem; }
 .registros table { border-collapse: collapse; width: 100%; text-align: left; }
 .registros td, .registros th { padding: .75rem; border-bottom: 1px solid #dbe5d9; }
 @media (max-width: 700px) {
   .gestao { display: flex; flex-direction: column; }
-  .gestao > main { flex: 1; }
+  .gestao > main { flex: 1; width: 100%; }
   .lateral, .sessao { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .75rem; }
   .sessao { display: flex; }
 }
@@ -43,5 +45,6 @@
 .lateral nav [aria-current] { background: #005127; color: white; }
 .form-arvore { margin: 1rem 0; }
 .form-arvore p { margin-bottom: .75rem; }
-.form-arvore label { display: block; }
+.gestao .corpo-painel > h2 { margin-block: 1.75rem .5rem; }
+.form-arvore > .campo-fotos { margin-block-end: 1rem; }
 .form-arvore :is(input, select, textarea) { max-width: 100%; }

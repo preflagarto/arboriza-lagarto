@@ -1,0 +1,5 @@
+{% if messages %}
+<div class="mensagens" role="status" tabindex="-1" data-focar>
+  {% for mensagem in messages %}<p class="mensagem mensagem--{{ mensagem.level_tag }}">{{ mensagem }}</p>{% endfor %}
+</div>
+{% endif %}

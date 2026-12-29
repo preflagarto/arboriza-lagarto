@@ -4,11 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Arboriza Lagarto{% endblock %}{% block sufixo_titulo %}{% endblock %}</title>
+  {# Executa antes da primeira pintura para que a página não pisque ao abrir em alto contraste. #}
+  <script src="{% static 'portal/contraste.js' %}"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap">
   {% block cabeca %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'portal/atalhos.css' %}">
   <link rel="stylesheet" href="{% static 'portal/rodape.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/acessibilidade.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/alto-contraste.css' %}">
+  <script defer src="{% static 'portal/acessibilidade.js' %}"></script>
+  {% block vlibras %}
+    <script defer src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script defer src="{% static 'portal/vlibras.js' %}"></script>
+  {% endblock %}
 </head>
 <body{% block atributos_body %}{% endblock %}>
   {% block pagina %}{% endblock %}

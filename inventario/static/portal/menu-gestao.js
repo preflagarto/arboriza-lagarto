@@ -9,6 +9,8 @@ function mostrarMenu(expandido) {
 
 botaoMenu.hidden = false;
 mostrarMenu(!window.matchMedia("(max-width: 700px)").matches);
+// O atalho do menu precisa de um destino visível.
+document.querySelector('a[href="#navegacao-gestao"]')?.addEventListener("click", () => mostrarMenu(true));
 botaoMenu.addEventListener("click", () => {
     mostrarMenu(botaoMenu.getAttribute("aria-expanded") !== "true");
 });

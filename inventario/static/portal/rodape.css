@@ -20,20 +20,6 @@
   --inverse-primary: #1c6c3b;
 }
 
-[data-contrast="high"] .rodape-publico {
-  --primary: #00341a;
-  --inverse-surface: #000;
-  --inverse-on-surface: #fff;
-  --inverse-primary: #ffe066;
-}
-
-[data-theme="dark"][data-contrast="high"] .rodape-publico {
-  --primary: #ffe066;
-  --inverse-surface: #fff;
-  --inverse-on-surface: #000;
-  --inverse-primary: #00341a;
-}
-
 .rodape-publico__conteudo {
   display: grid;
   gap: 32px;

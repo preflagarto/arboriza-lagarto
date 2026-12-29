@@ -1,5 +1,5 @@
 {% extends 'portal/documento.html' %}
-{% load static %}
+{% load portal static %}
 {% block titulo %}Visão geral{% endblock %}
 {% block sufixo_titulo %} · Gestão SEMDU · Arboriza{% endblock %}
 {% block cabeca %}
@@ -7,15 +7,17 @@
   <link rel="stylesheet" href="{% static 'portal/gestao.css' %}">
   {% block recursos %}{% endblock %}
 {% endblock %}
+{# O tradutor recebe o texto selecionado. As telas de gestão exibem dados pessoais e ficam fora dele. #}
+{% block vlibras %}{% endblock %}
 {% block atributos_body %} class="gestao {% block classe_pagina %}{% endblock %}"{% endblock %}
 {% block pagina %}
-  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  {% include 'portal/atalhos.html' with menu='navegacao-gestao' %}
   <aside class="lateral">
     <div class="marca"><img src="{% static 'portal/brasao_lagarto.webp' %}" width="44" alt="">
-      <div><strong>Arboriza</strong><small>Gestão SEMDU</small></div>
+      <div><strong>Arboriza</strong><small>Gestão <abbr title="Secretaria Municipal de Desenvolvimento Urbano">SEMDU</abbr></small></div>
       {% block controle_menu %}{% endblock %}
     </div>
-    <nav id="navegacao-gestao" aria-label="Gestão">
+    <nav id="navegacao-gestao" tabindex="-1" aria-label="Gestão">
       {% with rota=request.resolver_match.url_name %}
       <a href="{% url 'painel-equipe' %}" {% if rota == 'painel-equipe' %}aria-current="page"{% endif %}>Visão geral</a>
       {% if user.is_superuser %}
@@ -34,6 +36,13 @@
             <a href="{% url 'listar-arvores' %}" {% if rota == 'listar-arvores' %}aria-current="page"{% endif %}>Listagem de árvores</a>
             <a href="{% url 'nova-arvore' %}" {% if rota == 'nova-arvore' %}aria-current="page"{% endif %}>Cadastrar árvore</a>
             <a href="{% url 'gestao-especies' %}" {% if rota == 'gestao-especies' or rota == 'editar-especie' %}aria-current="page"{% endif %}>Espécies botânicas</a>
+            <a href="{% url 'pendencias-legado' %}" {% if rota == 'pendencias-legado' or rota == 'revisao-web' %}aria-current="page"{% endif %}>Revisão do catálogo histórico</a>
+          </div>
+        </details>
+        <details open>
+          <summary>Atendimento</summary>
+          <div class="links-grupo">
+            <a href="{% url 'fila-equipe' %}" {% if rota == 'fila-equipe' or rota == 'consulta-denuncia' %}aria-current="page"{% endif %}>Fila de denúncias</a>
           </div>
         </details>
       {% endif %}
@@ -55,5 +64,9 @@
       <form action="{% url 'conta-logout' %}" method="post">{% csrf_token %}<button class="btn btn--secondary">Sair da sessão</button></form>
     </div>
   </aside>
-  <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
+  <main id="conteudo" tabindex="-1">
+    {% trilha gestao=True %}
+    {% include 'portal/mensagens.html' %}
+    {% block conteudo %}{% endblock %}
+  </main>
 {% endblock %}

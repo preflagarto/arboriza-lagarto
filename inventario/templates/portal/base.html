@@ -1,13 +1,12 @@
 {% extends 'portal/documento.html' %}
-{% load static %}
+{% load portal static %}
 {% block cabeca %}
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
-  <link rel="stylesheet" href="{% static 'portal/atalhos.css' %}">
   <script defer src="{% static 'portal/cabecalho-publico.js' %}"></script>
   {% block recursos %}{% endblock %}
 {% endblock %}
 {% block pagina %}
-  {% include 'portal/atalhos.html' with menu_local=True %}
+  {% include 'portal/atalhos.html' with menu='menu-principal' %}
 
   <header class="site-header">
     <div class="portal-container site-header__inner">
@@ -28,6 +27,7 @@
           <a href="{% url 'catalogo-publico' %}" class="site-nav__link"{% if rota == 'catalogo-publico' %} aria-current="page"{% endif %}>Catálogo</a>
           <a href="{% url 'mapa' %}" class="site-nav__link"{% if rota == 'mapa' %} aria-current="page"{% endif %}>Mapa arbóreo</a>
           <a href="{% url 'transparencia' %}" class="site-nav__link"{% if rota == 'transparencia' %} aria-current="page"{% endif %}>Transparência</a>
+          {% if not user.is_staff %}<a href="{% url 'denunciar' %}" class="site-nav__link"{% if rota == 'denunciar' %} aria-current="page"{% endif %}>Registrar denúncia</a>{% endif %}
         </nav>
 
         <div class="auth-actions">
@@ -46,7 +46,10 @@
     </div>
   </header>
 
+  {% trilha %}
+
   <main id="conteudo" tabindex="-1" class="{% block main_class %}portal-main{% endblock %}">
+    {% include 'portal/mensagens.html' %}
     {% block conteudo %}{% endblock %}
   </main>
 {% endblock %}
