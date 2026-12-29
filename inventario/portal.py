@@ -30,6 +30,7 @@ from .models import Arvore, Intervencao
 from .selectors import (
     arvores_publicas,
     historico_arvore,
+    legenda_fitossanitaria,
     painel_transparencia,
     pontos_do_mapa,
 )
@@ -41,7 +42,7 @@ def mapa(request):
     return render(
         request,
         "portal/mapa.html",
-        {"filtros": filtros_visuais(request.GET), "estados": opcoes_fitossanitarias()},
+        {"filtros": filtros_visuais(request.GET), "legenda": legenda_fitossanitaria()},
     )
 
 

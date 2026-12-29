@@ -11,7 +11,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 function criarResumo(dados, marcador) {
     const painel = document.getElementById("modelo-resumo").content.firstElementChild.cloneNode(true);
     const nome = painel.querySelector("#nome-marcador");
-    painel.dataset.estado = dados.estado;
     nome.textContent = dados.especie;
     painel.querySelector("#codigo-marcador").textContent = dados.codigo;
     painel.querySelector("#cientifico-marcador").textContent = dados.cientifico;
@@ -22,7 +21,8 @@ function criarResumo(dados, marcador) {
     foto.hidden = !dados.foto;
     if (dados.foto) {
         foto.src = dados.foto;
-        foto.alt = dados.especie;
+        // O nome da espécie já aparece como título do resumo.
+        foto.alt = "";
     } else {
         foto.removeAttribute("src");
     }
@@ -33,8 +33,23 @@ function criarResumo(dados, marcador) {
     return painel;
 }
 
+function criarIconeDoGrupo(grupo) {
+    const total = grupo.getChildCount();
+    const tamanho = total < 10 ? "small" : total < 100 ? "medium" : "large";
+    return L.divIcon({
+        html: `<div><span aria-hidden="true">${total}</span><span class="sr-only">Grupo com ${total} árvores. Aproximar.</span></div>`,
+        className: `marker-cluster marker-cluster-${tamanho}`,
+        iconSize: [40, 40],
+    });
+}
+
 async function mostrarCatalogo() {
-    const aviso = document.getElementById("situacao");
+    const contagem = document.getElementById("situacao");
+    const aviso = document.getElementById("aviso-mapa");
+    const simbolos = new Map(Array.from(
+        document.querySelectorAll(".legenda [data-estado]"),
+        item => [item.dataset.estado, item.textContent],
+    ));
     const gps = document.getElementById("localizar");
     const avisoGps = document.getElementById("aviso-localizacao");
     gps.addEventListener("click", () => {
@@ -52,11 +67,19 @@ async function mostrarCatalogo() {
         const resposta = await fetch(area.dataset.pontos + location.search);
         if (!resposta.ok) throw new Error();
         const dados = await resposta.json();
-        const grupo = L.markerClusterGroup({chunkedLoading: true, animate: false});
+        const grupo = L.markerClusterGroup({chunkedLoading: true, animate: false, iconCreateFunction: criarIconeDoGrupo});
         const marcadores = dados.features.map(({geometry, properties}) => {
             const [lon, lat] = geometry.coordinates;
             const descricao = properties.codigo + " · " + properties.especie + " · " + properties.rotulo;
-            const icone = L.divIcon({className: "marcador ponto " + properties.estado, iconSize: [18, 18], popupAnchor: [0, -9]});
+            const simbolo = document.createElement("span");
+            simbolo.setAttribute("aria-hidden", "true");
+            simbolo.textContent = simbolos.get(properties.estado) || "?";
+            const icone = L.divIcon({
+                html: simbolo,
+                className: "marcador ponto " + properties.estado,
+                iconSize: [26, 26],
+                popupAnchor: [0, -13],
+            });
             const marcador = L.marker([lat, lon], {icon: icone, title: descricao, alt: descricao});
             marcador.bindPopup(() => criarResumo(properties, marcador), {
                 className: "popup-arvore",
@@ -77,12 +100,15 @@ async function mostrarCatalogo() {
         function atualizarContagem() {
             const limites = mapa.getBounds();
             const total = marcadores.reduce((n, marcador) => n + Number(limites.contains(marcador.getLatLng())), 0);
-            aviso.textContent = total === 1 ? "1 árvore visível" : total + " árvores visíveis";
+            contagem.textContent = total === 1 ? "1 árvore visível" : total + " árvores visíveis";
         }
         atualizarContagem();
         mapa.on("moveend", atualizarContagem);
+        // A contagem muda a cada movimento. O leitor de tela recebe só o total carregado.
+        aviso.textContent = marcadores.length === 1 ? "Mapa carregado com 1 árvore." : `Mapa carregado com ${marcadores.length} árvores.`;
     } catch {
-        aviso.textContent = "Não foi possível carregar os pontos. Consulte a lista de árvores.";
+        contagem.textContent = "Não foi possível carregar os pontos. Consulte a lista de árvores.";
+        aviso.textContent = contagem.textContent;
     }
 }
 
@@ -105,18 +131,21 @@ if (area.dataset.pontos) {
             mapa.setView([lat, lon], 16);
         }
     }
-    mapa.on("click", evento => selecionar(evento.latlng.lat, evento.latlng.lng));
     const aviso = document.getElementById("situacao");
+    mapa.on("click", ({latlng}) => {
+        selecionar(latlng.lat, latlng.lng);
+        aviso.textContent = `Ponto escolhido. Latitude ${latitude.value}, longitude ${longitude.value}.`;
+    });
     document.getElementById("gps").addEventListener("click", () => {
         if (!navigator.geolocation) {
-            aviso.textContent = "GPS indisponível. Selecione o ponto no mapa.";
+            aviso.textContent = "Localização indisponível. Toque no mapa ou preencha a latitude e a longitude.";
             return;
         }
         navigator.geolocation.getCurrentPosition(({coords}) => {
             selecionar(coords.latitude, coords.longitude);
             mapa.setView([coords.latitude, coords.longitude], 17);
-            aviso.textContent = "Coordenadas preenchidas.";
-        }, () => { aviso.textContent = "GPS indisponível. Selecione o ponto no mapa."; });
+            aviso.textContent = `Localização preenchida. Latitude ${latitude.value}, longitude ${longitude.value}.`;
+        }, () => { aviso.textContent = "Localização indisponível. Toque no mapa ou preencha a latitude e a longitude."; });
     });
 } else {
     const ponto = [Number(area.dataset.lat), Number(area.dataset.lon)];

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -7,6 +8,33 @@ from django.db.models import Count, OuterRef, Prefetch, Q, QuerySet, Subquery
 from catalogos.selectors import condicoes_fitossanitarias, opcoes_fitossanitarias
 
 from .models import Arvore, Estado, FotoArvore, FotoIntervencao, Intervencao
+
+SIMBOLOS_FITOSSANITARIOS: dict[str, str] = {
+    Estado.SAUDAVEL: "✓",
+    Estado.EM_TRATAMENTO: "+",
+    Estado.RISCO_DE_QUEDA: "!",
+    Estado.SUPRIMIDA: "×",
+}
+
+
+@dataclass(frozen=True)
+class CondicaoDaLegenda:
+    valor: str
+    nome: str
+    simbolo: str
+
+
+def legenda_fitossanitaria() -> list[CondicaoDaLegenda]:
+    """Dá a cada condição um símbolo próprio, para que a cor não seja o único sinal."""
+    legenda = []
+    adicionais = 0
+    for valor, nome in opcoes_fitossanitarias():
+        simbolo = SIMBOLOS_FITOSSANITARIOS.get(valor)
+        if simbolo is None:
+            adicionais += 1
+            simbolo = str(adicionais)
+        legenda.append(CondicaoDaLegenda(valor, nome, simbolo))
+    return legenda
 
 
 def rotulo_condicao(campo: str) -> Subquery:
@@ -126,6 +154,7 @@ def resumo_portal() -> dict[str, Any]:
     totais = Arvore.objects.aggregate(
         total=Count("pk"),
         saudaveis=Count("pk", filter=Q(estado_fitossanitario=Estado.SAUDAVEL)),
+        em_pe=Count("pk", filter=~Q(estado_fitossanitario=Estado.SUPRIMIDA)),
         nativas=Count("pk", filter=Q(especie__nativa=True)),
         especies_com_nativa=Count("pk", filter=Q(especie__nativa__isnull=False)),
         total_especies=Count("especie_id", distinct=True),
@@ -134,7 +163,7 @@ def resumo_portal() -> dict[str, Any]:
     com_foto = (
         FotoArvore.objects.filter(ativa=True).values("arvore_id").distinct().count()
     )
-    total = totais["total"]
+    em_pe = totais.pop("em_pe")
     base_nativas = totais["especies_com_nativa"]
     bairros_raw = list(
         Arvore.objects.values("bairro__uuid", "bairro__nome")
@@ -165,8 +194,8 @@ def resumo_portal() -> dict[str, Any]:
     return {
         **totais,
         "com_foto": com_foto,
-        "percentual_saudaveis": round(100 * totais["saudaveis"] / total, 1)
-        if total
+        "percentual_saudaveis": round(100 * totais["saudaveis"] / em_pe, 1)
+        if em_pe
         else 0,
         "percentual_nativas": round(100 * totais["nativas"] / base_nativas, 1)
         if base_nativas
@@ -188,6 +217,8 @@ def painel_transparencia(inicio: date | None, hoje: date) -> dict:
         for linha in arvores.values("estado_fitossanitario").annotate(total=Count("pk"))
     }
     total = sum(contagens.values())
+    # A árvore suprimida continua no inventário, mas não tem saúde a avaliar.
+    em_pe = total - contagens.get(Estado.SUPRIMIDA, 0)
     origens = {
         "nativas": Count("pk", filter=Q(especie__nativa=True)),
         "classificadas": Count("pk", filter=Q(especie__nativa__isnull=False)),
@@ -199,15 +230,19 @@ def painel_transparencia(inicio: date | None, hoje: date) -> dict:
     )
     estados = []
     acumulado = 0
-    for valor, nome in opcoes_fitossanitarias():
-        quantidade = contagens.get(valor, 0)
-        percentual = 100 * quantidade / total if total else 0
+    for condicao in legenda_fitossanitaria():
+        quantidade = contagens.get(condicao.valor, 0)
+        avaliada = condicao.valor != Estado.SUPRIMIDA
+        percentual = 100 * quantidade / em_pe if em_pe and avaliada else 0
         estados.append(
             dict(
-                valor=valor,
-                nome=nome,
+                valor=condicao.valor,
+                nome=condicao.nome,
+                simbolo=condicao.simbolo,
                 total=quantidade,
                 percentual=percentual,
+                # O intervalo separa os segmentos vizinhos do gráfico.
+                traco=percentual if percentual == 100 else max(percentual - 1, 0.5),
                 deslocamento=-acumulado,
             )
         )
@@ -215,6 +250,7 @@ def painel_transparencia(inicio: date | None, hoje: date) -> dict:
 
     return {
         "total": total,
+        "em_pe": em_pe,
         "bairros": bairros,
         "estados": estados,
         "saudaveis": contagens.get(Estado.SAUDAVEL, 0),

@@ -6,5 +6,6 @@
   <link rel="stylesheet" href="{% static 'portal/transparencia.css' %}">
   <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
   <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+  <script defer src="{% static 'portal/atualizacao.js' %}"></script>
 {% endblock %}
-{% block conteudo %}{% include 'portal/transparencia/painel.html' %}{% endblock %}
+{% block conteudo %}<p id="aviso-atualizacao" class="sr-only" role="status"></p>{% include 'portal/transparencia/painel.html' %}{% endblock %}

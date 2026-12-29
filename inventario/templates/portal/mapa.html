@@ -12,6 +12,7 @@
     <header><h1 id="titulo-mapa">Mapa arbóreo de Lagarto</h1>
       <a href="{% url 'catalogo-publico' %}{% querystring page=None %}#catalogo-arvores">Ver em lista</a>
     </header>
+    {% include 'portal/erros.html' with form=filtros %}
     <form method="get" class="consulta-mapa">
       <div><label for="{{ filtros.busca.id_for_label }}">Buscar por código, espécie ou endereço</label>{{ filtros.busca }}{{ filtros.busca.errors }}</div>
       <div><label for="{{ filtros.bairro.id_for_label }}">Bairro</label>{{ filtros.bairro }}{{ filtros.bairro.errors }}</div>
@@ -28,7 +29,8 @@
   </div>
 </section>
 <div class="area-cartografica">
-  <div id="mapa" data-pontos="{% url 'pontos-mapa' %}" aria-label="Mapa das árvores de Lagarto"></div>
+  <div id="mapa" role="region" data-pontos="{% url 'pontos-mapa' %}" aria-label="Mapa das árvores de Lagarto" aria-describedby="ajuda-mapa"></div>
+  <p id="ajuda-mapa" class="sr-only">Use Tab para percorrer os pontos e Enter para abrir o resumo. As mesmas árvores estão no link Ver em lista.</p>
   <button class="btn btn--secondary localizar-mapa" type="button" id="localizar">Minha localização</button>
   <p id="aviso-localizacao" role="status"></p>
   <template id="modelo-resumo">
@@ -36,7 +38,7 @@
       <div class="cabecalho-marcador">
         <img id="foto-marcador" width="48" height="48" alt="" hidden>
         <div class="identidade-marcador">
-          <div class="linha-codigo"><small id="codigo-marcador"></small><span class="indicador-estado" aria-hidden="true"></span></div>
+          <div class="linha-codigo"><small id="codigo-marcador"></small></div>
           <h2 id="nome-marcador" tabindex="-1"></h2>
           <i id="cientifico-marcador"></i>
           <span id="estado-marcador"></span>
@@ -44,11 +46,12 @@
         <button type="button" aria-label="Fechar resumo" id="fechar-resumo">×</button>
       </div>
       <p id="local-marcador"></p>
-      <a id="ficha-marcador">Abrir ficha <span aria-hidden="true">↗</span></a>
+      <a id="ficha-marcador">Abrir ficha</a>
     </section>
   </template>
-  <div class="legenda-mapa"><strong id="situacao" role="status">Carregando árvores…</strong>
-    <ul class="legenda">{% for valor,rotulo in estados %}<li><span class="ponto {{ valor }}" aria-hidden="true"></span>{{ rotulo }}</li>{% endfor %}</ul>
+  <p id="aviso-mapa" class="sr-only" role="status"></p>
+  <div class="legenda-mapa"><strong id="situacao">Carregando árvores…</strong>
+    <ul class="legenda">{% for condicao in legenda %}<li><span class="ponto {{ condicao.valor }}" data-estado="{{ condicao.valor }}" aria-hidden="true">{{ condicao.simbolo }}</span>{{ condicao.nome }}</li>{% endfor %}</ul>
   </div>
 </div>
 {% endblock %}
